@@ -130,4 +130,4 @@ A record of coding-agent sessions used to build this site.
   - Captions name the state only, except where the place is recognizable (St. Petersburg, Nashville).
   - Checked the page at 375 and 1280 px: no sideways scrolling, no console errors, all images load, every image has alt text.
 - **Changes:** `work/travel.html`, `images/travel/` (15 photos), `videos/travel-clip.mp4`, `index.html`, `css/base.css`, `AGENT_LOG.md`.
-- **Open items:** confirm the aquarium photo is in Tennessee; confirm the video is `IMG_2623.MOV`; dates for each trip; consent for any identifiable people (none of the selected photos show identifiable people other than the owner); the page has not been committed yet.
+- **Open items:** confirm the video is `IMG_2623.MOV`; dates for each trip; consent for any identifiable people (none of the selected photos show identifiable people other than the owner); the page has not been committed yet.
