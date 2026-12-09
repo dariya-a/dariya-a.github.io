@@ -80,3 +80,16 @@ A record of coding-agent sessions used to build this site.
   - Added both to the home grid as Creative items.
 - **Changes:** `work/youtube-channel.html`, `work/learning-spanish.html`, `index.html`, `AGENT_LOG.md`.
 - **Open items:** Spanish page details; three more work items for the eight-item minimum; design Round 3.
+
+## 2026-12-09: Leadership, AWG, and Instagram reels
+
+- **Tool:** Claude Code on the web
+- **Model:** Haiku 5.5
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - Added a leadership section to the About page from the owner's LinkedIn experience: SWE roles and the CSE Ambassador role.
+  - Added an AWG pricing page with the project description only. Slides are not used until the owner confirms they can be shared.
+  - Added an Instagram reels page from the owner's account screenshot. It lists five reels with captions and view counts as captured, and no screenshots, since they show other people.
+  - Removed the Society of Women Engineers bullet from Interests, since the leadership section covers it.
+- **Changes:** `about.html`, `index.html`, `work/awg-pricing.html`, `work/instagram-reels.html`, `AGENT_LOG.md`.
+- **Open items:** AWG slides (owner to confirm); filming videos (owner to add); a photo from Grace Hopper Celebration needs consent confirmed before use; two more work items to reach eight.
