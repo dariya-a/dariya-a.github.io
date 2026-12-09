@@ -57,3 +57,14 @@ A record of coding-agent sessions used to build this site.
   - The owner will add the YouTube link personally, so no video page was built yet.
 - **Changes:** `work/cooking-dumplings.html`, `AGENT_LOG.md`.
 - **Open items:** YouTube channel link (owner to add); design Round 2.
+
+## 2026-12-09: Design round 2
+
+- **Tool:** Claude Code on the web
+- **Model:** Haiku 5.5
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - Phone layout: the LinkedIn vs. Instagram p-value table now stacks into labeled rows on small screens, so nothing scrolls sideways.
+  - About page: the two community photos share one frame, so the grid lines up.
+  - Checked all five pages at phone width for sideways scrolling. None found.
+- **Changes:** `css/base.css`, `work/linkedin-vs-instagram.html`, `about.html`, `AGENT_LOG.md`.

@@ -402,6 +402,17 @@ th {
   border: 1px solid var(--line);
 }
 
+/* Photos in a grid share one frame so rows line up */
+.community-grid .work-figure {
+  max-width: none;
+}
+
+.community-grid .work-figure img {
+  max-width: none;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
 .work-figure figcaption {
   color: var(--muted);
   font-size: 0.95rem;
@@ -436,6 +447,38 @@ th {
 @media (max-width: 560px) {
   body {
     font-size: 1rem;
+  }
+
+  /* Stack table rows into labeled blocks so nothing scrolls sideways */
+  .table-wrap table,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td {
+    display: block;
+    width: 100%;
+  }
+
+  .table-wrap thead {
+    display: none;
+  }
+
+  .table-wrap tr {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table-wrap tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table-wrap td {
+    border: 0;
+    padding: 0.15rem 0;
+  }
+
+  .table-wrap td::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
   }
 
   .section {
