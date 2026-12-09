@@ -46,3 +46,14 @@ A record of coding-agent sessions used to build this site.
   - Could not open the manty reference page or the YouTube channel from this environment, so neither is reflected on the site yet.
 - **Changes:** `about.html`, `index.html`, `work/campustown-home-sales.html`, `work/cooking-dumplings.html`, `images/life/`, `AGENT_LOG.md`.
 - **Open items:** YouTube channel details for the creative work; manty dish details if the reference page becomes readable.
+
+## 2026-12-09: Manty background
+
+- **Tool:** Claude Code on the web
+- **Model:** Haiku 5.5
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - The owner pasted the text of the About Kazakhstan manty article. Added a short "About the dish" section to the cooking page, paraphrased in our own words and credited to the article and the sources it cites.
+  - The owner will add the YouTube link personally, so no video page was built yet.
+- **Changes:** `work/cooking-dumplings.html`, `AGENT_LOG.md`.
+- **Open items:** YouTube channel link (owner to add); design Round 2.
