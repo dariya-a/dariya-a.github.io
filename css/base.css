@@ -210,6 +210,31 @@ p {
   border: 1px solid var(--line);
 }
 
+.hero-inner {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+.hero-photo {
+  margin: 0;
+  max-width: 320px;
+}
+
+.hero-photo img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+
+@media (min-width: 720px) {
+  .hero-inner {
+    grid-template-columns: 1fr auto;
+  }
+}
+
 /* Filter tabs */
 
 .filters {
@@ -363,6 +388,24 @@ th {
   background: var(--tag-bg);
   border-radius: var(--radius);
   padding: 1rem 1.25rem;
+}
+
+.work-figure {
+  margin: 0 0 1.5rem;
+}
+
+.work-figure img {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+}
+
+.work-figure figcaption {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
 }
 
 .back-link {

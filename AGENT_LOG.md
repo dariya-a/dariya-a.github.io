@@ -16,4 +16,20 @@ A record of coding-agent sessions used to build this site.
   - Confirm the team and course credits for the LinkedIn vs. Instagram data.
   - Confirm the campustown data source for its credits.
   - Confirm the professional email and the Goldman Sachs title.
-  - Add the profile photo and the remaining work items.
+  - Add the remaining work items.
+
+## 2026-12-09: Photos, cooking page, and credits
+
+- **Tool:** Claude Code on the web
+- **Model:** Haiku 5.5
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - Used the owner's approval to add a profile photo to the home and About pages.
+  - Added a cooking page with three photos of homemade dumplings. Photos that show other people were left out until consent is confirmed.
+  - Stripped location metadata from every photo before adding it to the repo.
+  - Updated the About wording to "Master in Business Analytics student at UIUC" and added course credit to the LinkedIn vs. Instagram page.
+- **Changes:** `index.html`, `about.html`, `work/cooking-dumplings.html`, `work/linkedin-vs-instagram.html`, `css/base.css`, `images/`, `AGENT_LOG.md`.
+- **Open items before the final merge:**
+  - Campustown data source name for the credits.
+  - Dish name and recipe details for the dumplings page.
+  - Consent for any photo that shows other people.
