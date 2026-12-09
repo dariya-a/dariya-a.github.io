@@ -582,3 +582,13 @@ body.site .travel-grid .work-figure:hover {
     animation: none;
   }
 }
+
+/* Soft color washes behind the heading of each tab page */
+body.site .hero.tint-blue { background: #e4eaf4; }
+body.site .hero.tint-pink { background: #f7e3e9; }
+body.site .hero.tint-olive { background: #e9ecdc; }
+body.site .hero.tint-blue h1,
+body.site .hero.tint-pink h1,
+body.site .hero.tint-olive h1 {
+  color: #2b2823;
+}
