@@ -33,3 +33,16 @@ A record of coding-agent sessions used to build this site.
   - Campustown data source name for the credits.
   - Dish name and recipe details for the dumplings page.
   - Consent for any photo that shows other people.
+
+## 2026-12-09: Credits and community photos
+
+- **Tool:** Claude Code on the web
+- **Model:** Haiku 5.5
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - Read the campustown starter template to credit it and its dataset citation.
+  - Renamed the cooking page to "Manty," using the dish name the owner gave.
+  - Added two group photos approved by the owner to the About page, with metadata stripped.
+  - Could not open the manty reference page or the YouTube channel from this environment, so neither is reflected on the site yet.
+- **Changes:** `about.html`, `index.html`, `work/campustown-home-sales.html`, `work/cooking-dumplings.html`, `images/life/`, `AGENT_LOG.md`.
+- **Open items:** YouTube channel details for the creative work; manty dish details if the reference page becomes readable.
