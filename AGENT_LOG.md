@@ -106,3 +106,14 @@ A record of coding-agent sessions used to build this site.
   - Checked all eight pages at 320, 375, 768, and 1280 pixels, including touch target size and sideways scrolling. No problems found.
 - **Changes:** `about.html`, `work/campustown-home-sales.html`, `work/linkedin-vs-instagram.html`, `AGENT_LOG.md`.
 - **Open items:** confirm who wrote the campustown business questions (the starter template may supply them); AWG slides; two more work items to reach eight; the Software Engineering Analyst title.
+
+## 2026-12-09: Campustown authorship and title wording
+
+- **Tool:** Claude Code on the web
+- **Model:** Haiku 5.5
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - Confirmed with the owner that the campustown assignment was required by the course and built in collaboration with Claude. The starter template does not include business questions, so the campustown page now says the owner wrote the questions with Claude.
+  - Updated the title wording on the home and About pages to "Master's student in Business Analytics at UIUC," per the owner's instruction.
+  - Removed the language-practice reference from the home intro, since Spanish is no longer on the site.
+- **Changes:** `work/campustown-home-sales.html`, `index.html`, `about.html`, `AGENT_LOG.md`.
