@@ -68,3 +68,15 @@ A record of coding-agent sessions used to build this site.
   - About page: the two community photos share one frame, so the grid lines up.
   - Checked all five pages at phone width for sideways scrolling. None found.
 - **Changes:** `css/base.css`, `work/linkedin-vs-instagram.html`, `about.html`, `AGENT_LOG.md`.
+
+## 2026-12-09: YouTube channel and Spanish pages
+
+- **Tool:** Claude Code on the web
+- **Model:** Haiku 5.5
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - Added a YouTube channel page from the owner's channel link and a screenshot of the channel. It lists the channel's subscriber and video counts and three recent videos, with view counts as captured.
+  - Added a short Spanish page from the owner's note. It is thin and needs more detail from the owner before the final merge.
+  - Added both to the home grid as Creative items.
+- **Changes:** `work/youtube-channel.html`, `work/learning-spanish.html`, `index.html`, `AGENT_LOG.md`.
+- **Open items:** Spanish page details; three more work items for the eight-item minimum; design Round 3.
