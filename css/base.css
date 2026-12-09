@@ -403,6 +403,24 @@ th {
 }
 
 /* Photos in a grid share one frame so rows line up */
+.travel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 2rem;
+}
+.travel-grid .work-figure {
+  margin: 0;
+}
+.travel-grid .work-figure img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  height: auto;
+}
+.travel-grid .work-figure figcaption {
+  font-size: 0.85rem;
+}
 .community-grid .work-figure {
   max-width: none;
 }

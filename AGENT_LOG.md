@@ -117,3 +117,17 @@ A record of coding-agent sessions used to build this site.
   - Updated the title wording on the home and About pages to "Master's student in Business Analytics at UIUC," per the owner's instruction.
   - Removed the language-practice reference from the home intro, since Spanish is no longer on the site.
 - **Changes:** `work/campustown-home-sales.html`, `index.html`, `about.html`, `AGENT_LOG.md`.
+
+## 2026-12-09: Travel work item
+
+- **Tool:** Claude Code on the web
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - Added a travel page with 15 photos (8 Florida, 7 Tennessee) and a six-second aesthetic video. The owner said the beach photos are in Florida and the rest are in Tennessee.
+  - Left out the indoor flower photo, a photo of children playing on a field, a parking lot photo, and a near-duplicate aquarium photo.
+  - Removed metadata from every photo. Resized to 1200 px or less and saved as JPEG at quality 82.
+  - Compressed the video to 1080 px high H.264 (1.8 MB, no audio). The original is 40 MB.
+  - Captions name the state only, except where the place is recognizable (St. Petersburg, Nashville).
+  - Checked the page at 375 and 1280 px: no sideways scrolling, no console errors, all images load, every image has alt text.
+- **Changes:** `work/travel.html`, `images/travel/` (15 photos), `videos/travel-clip.mp4`, `index.html`, `css/base.css`, `AGENT_LOG.md`.
+- **Open items:** confirm the aquarium photo is in Tennessee; confirm the video is `IMG_2623.MOV`; dates for each trip; consent for any identifiable people (none of the selected photos show identifiable people other than the owner); the page has not been committed yet.
