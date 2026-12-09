@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dariya Alibi · Portfolio</title>
+  <meta name="description" content="Portfolio of Dariya Alibi: business analytics projects and creative work.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme-analytics.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/theme-creative.css">
+</head>
+<body class="theme-analytics">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Dariya Alibi</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Work</a>
+        <a href="about.html">About</a>
+        <a href="about.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <h1>Dariya Alibi</h1>
+        <p class="lede">Business analytics student at the University of Illinois Urbana-Champaign. I turn messy data into clear answers, and I make things on the side: videos, recipes, and language practice.</p>
+        <div class="button-row">
+          <a class="button" href="#work">See my work</a>
+          <a class="button secondary" href="about.html">About me</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work" aria-labelledby="work-heading">
+      <div class="wrap">
+        <h2 id="work-heading">Work</h2>
+        <div class="filters" role="group" aria-label="Filter work">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="analytics" aria-pressed="false">Analytics</button>
+          <button type="button" data-filter="creative" aria-pressed="false">Creative</button>
+        </div>
+
+        <div class="grid">
+          <a class="card" href="work/linkedin-vs-instagram.html" data-theme="analytics">
+            <span class="tag">Analytics</span>
+            <h3>LinkedIn vs. Instagram engagement</h3>
+            <p>What post topics, formats, and calls to action go with higher engagement at eight Big Ten business schools.</p>
+          </a>
+
+          <a class="card" href="work/campustown-home-sales.html" data-theme="analytics">
+            <span class="tag">Analytics</span>
+            <h3>College-town home sales</h3>
+            <p>An interactive report on 35,442 home sales near 11 university campuses, with ten business questions answered.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Dariya Alibi</span>
+      <a href="about.html#contact">Contact</a>
+    </div>
+  </footer>
+
+  <script src="js/nav.js"></script>
+  <script src="js/filter.js"></script>
+</body>
+</html>

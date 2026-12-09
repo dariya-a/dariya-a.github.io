@@ -1,0 +1,51 @@
+/* Creative theme: pastel scrapbook palette, rounded cards, a few slight tilts. */
+
+.theme-creative {
+  --bg: #fbf9fa;
+  --card: #ffffff;
+  --ink: #2b2430;
+  --muted: #5a5064;
+  --accent: #a3437a;
+  --accent-2: #7c9a6b;
+  --on-accent: #ffffff;
+  --line: #e7d9e0;
+  --tag-bg: #f1d9e5;
+  --radius: 16px;
+  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+/* Tilted cards with a tape strip, for creative work only */
+.card[data-theme="creative"] {
+  transform: rotate(-0.4deg);
+}
+
+.card[data-theme="creative"]:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+
+.card[data-theme="creative"]::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 72px;
+  height: 18px;
+  background: rgba(217, 179, 192, 0.75);
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.card[data-theme="creative"]:hover {
+  transform: none;
+}
+
+.card[data-theme="creative"]:hover h3 {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-theme="creative"],
+  .card[data-theme="creative"]:nth-child(even) {
+    transform: none;
+  }
+}

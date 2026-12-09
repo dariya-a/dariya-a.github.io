@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn vs. Instagram engagement · Dariya Alibi</title>
+  <meta name="description" content="Comparing what drives engagement on LinkedIn and Instagram across eight Big Ten business schools.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/theme-analytics.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/theme-creative.css">
+</head>
+<body class="theme-analytics">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">Dariya Alibi</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="../index.html">Work</a>
+        <a href="../about.html">About</a>
+        <a href="../about.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <article>
+      <header class="work-hero">
+        <div class="wrap">
+          <p class="meta"><span class="tag">Analytics</span><span class="tag">Data analysis</span><span class="tag">Fall 2026</span></p>
+          <h1>LinkedIn vs. Instagram engagement</h1>
+          <p class="lede">What post topics, formats, and calls to action go with higher engagement at eight Big Ten business schools, from 835 posts between August 24 and November 10, 2026.</p>
+          <p class="muted">Tools: Wolfram Mathematica, Tableau, Excel</p>
+        </div>
+      </header>
+
+      <div class="section">
+        <div class="wrap work-body">
+          <h2>The question</h2>
+          <p>Business schools post a lot on LinkedIn and Instagram. Which kinds of posts get the most engagement on each platform, and do the same patterns hold on both?</p>
+
+          <h2>What I did</h2>
+          <ul>
+            <li>Loaded three cleaned data files and kept missing values as missing instead of replacing them with zero.</li>
+            <li>Defined engagement rate as likes plus comments, divided by the account's follower count when the post was captured. I used this definition on both platforms, since Instagram has no repost counts.</li>
+            <li>Coded each post by topic, format (photo, carousel, video, link, or document), and whether it has a call to action.</li>
+            <li>Fit a regression on the log of engagement rate, controlling for topic, format, call to action, and school, with robust 95% confidence intervals.</li>
+            <li>Tested whether each effect differs between platforms, and built an interactive Tableau dashboard to explore the results.</li>
+          </ul>
+
+          <h2>Key results</h2>
+          <p>Each result is the percent difference in engagement rate compared with a baseline post: event posts for topic, photo posts for format, and posts with no call to action.</p>
+          <ul class="stat-list">
+            <li><strong>+175%</strong>Achievement posts vs. event posts on LinkedIn (95% CI +78% to +324%).</li>
+            <li><strong>+55%</strong>Carousels vs. photos on LinkedIn.</li>
+            <li><strong>+94%</strong>Carousels vs. photos on Instagram.</li>
+            <li><strong>−43%</strong>Calls to action on Instagram. On LinkedIn the effect is −4% and not statistically significant.</li>
+          </ul>
+
+          <h2>Do the platforms differ?</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Effect</th><th scope="col">Test result (p-value)</th><th scope="col">Reading</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Topic</td><td>0.36</td><td>No clear difference between platforms</td></tr>
+                <tr><td>Format</td><td>0.44</td><td>No clear difference between platforms</td></tr>
+                <tr><td>Call to action</td><td>0.006</td><td>The effect differs: negative on Instagram, near zero on LinkedIn</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2>Sample</h2>
+          <ul>
+            <li>LinkedIn: 252 original posts with complete engagement data.</li>
+            <li>Instagram: 322 posts with topic and call-to-action coding.</li>
+            <li>Posts with missing counts were excluded, not filled in.</li>
+          </ul>
+
+          <h2>Limits</h2>
+          <div class="note">
+            <p>These are associations in observational data, not causes. Some points are still provisional:</p>
+            <ul>
+              <li>The topic mapping between the two platforms is a working draft, not an agreed codebook.</li>
+              <li>Instagram face labels are unverified for 141 posts, so face was left out of the main models.</li>
+              <li>Instagram has no link or document posts, so format comparisons use photo, carousel, and video only.</li>
+            </ul>
+          </div>
+
+          <h2>Credits</h2>
+          <p>Data: public posts from eight Big Ten business school accounts, collected for a BDI 513 course project at the University of Illinois Urbana-Champaign.</p>
+
+          <a class="back-link" href="../index.html">← Back to all work</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© 2026 Dariya Alibi</span>
+      <a href="../about.html#contact">Contact</a>
+    </div>
+  </footer>
+
+  <script src="../js/nav.js"></script>
+</body>
+</html>

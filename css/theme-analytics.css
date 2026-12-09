@@ -1,0 +1,17 @@
+/* Analytics theme: navy from the data charts, cool neutrals, serif headings. */
+
+:root,
+.theme-analytics {
+  --bg: #f7f8fa;
+  --card: #ffffff;
+  --ink: #1b1f2a;
+  --muted: #4f5664;
+  --accent: #13294b;
+  --accent-2: #2a7f8e;
+  --on-accent: #ffffff;
+  --line: #d8dce4;
+  --tag-bg: #e3e9f3;
+  --radius: 10px;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
