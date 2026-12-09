@@ -93,3 +93,16 @@ A record of coding-agent sessions used to build this site.
   - Removed the Society of Women Engineers bullet from Interests, since the leadership section covers it.
 - **Changes:** `about.html`, `index.html`, `work/awg-pricing.html`, `work/instagram-reels.html`, `AGENT_LOG.md`.
 - **Open items:** AWG slides (owner to confirm); filming videos (owner to add); a photo from Grace Hopper Celebration needs consent confirmed before use; two more work items to reach eight.
+
+## 2026-12-09: Design round 3 (proofreading and checks)
+
+- **Tool:** Claude Code on the web
+- **Model:** Haiku 5.5
+- **Session:** https://claude.ai/code/session_01WzkVH4de7Ct5DGrrM12qBd
+- **What happened:**
+  - Checked every internal link and image, and confirmed every image has alt text. All resolve.
+  - Checked the numbers on each page against the source notebooks, spreadsheets, resume, and channel and account screenshots.
+  - Softened three statements that went beyond the sources: authorship of the campustown questions, the coding of posts in the LinkedIn study, and a claim about cooking recipes.
+  - Checked all eight pages at 320, 375, 768, and 1280 pixels, including touch target size and sideways scrolling. No problems found.
+- **Changes:** `about.html`, `work/campustown-home-sales.html`, `work/linkedin-vs-instagram.html`, `AGENT_LOG.md`.
+- **Open items:** confirm who wrote the campustown business questions (the starter template may supply them); AWG slides; two more work items to reach eight; the Software Engineering Analyst title.
