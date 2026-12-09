@@ -3,16 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dariya Alibi · Portfolio</title>
-  <meta name="description" content="Portfolio of Dariya Alibi: business analytics projects and creative work.">
+  <title>Home · Dariya Alibi</title>
+  <meta name="description" content="Dariya Alibi: profile, education, and work experience. Business analytics, creative work, and activities.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;600;700&family=Nunito:wght@400;700&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/theme-analytics.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/theme-creative.css">
+  <link rel="stylesheet" href="css/home.css">
 </head>
-<body class="theme-analytics">
+<body class="theme-analytics site">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -20,81 +21,98 @@
       <a class="brand" href="index.html">Dariya Alibi</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
-        <a href="index.html" aria-current="page">Work</a>
-        <a href="about.html">About</a>
-        <a href="about.html#contact">Contact</a>
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="projects.html">Projects</a>
+        <a href="work.html">Work</a>
+        <a href="activities.html">Activities</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
     <section class="hero">
-      <div class="wrap hero-inner">
-        <div>
+      <div class="wrap hero-grid">
+        <div class="tile intro">
           <h1>Dariya Alibi</h1>
           <p class="lede">Master's student in Business Analytics at the University of Illinois Urbana-Champaign. I turn messy data into clear answers, and I make things on the side: videos and recipes.</p>
           <div class="button-row">
-            <a class="button" href="#work">See my work</a>
-            <a class="button secondary" href="about.html">About me</a>
+            <a class="button" href="projects.html">See my projects</a>
+            <a class="button secondary" href="#contact">Contact me</a>
+          </div>
+          <div class="tagstrip" aria-label="Focus areas">
+            <span class="pill">Business analytics</span>
+            <span class="pill">Data storytelling</span>
+            <span class="pill">Videos</span>
+            <span class="pill">Cooking</span>
+            <span class="pill">Travel</span>
           </div>
         </div>
-        <figure class="hero-photo">
+        <figure class="tile profile">
           <img src="images/profile.jpg" width="675" height="900" alt="Dariya Alibi smiling with arms crossed on a wooden staircase landing in a university building">
         </figure>
       </div>
     </section>
 
-    <section class="section" id="work" aria-labelledby="work-heading">
+    <div class="wrap">
+      <div class="palette" aria-hidden="true">
+        <span style="background:#ffffff"></span><span style="background:#c9c9c6"></span><span style="background:#3f3a31"></span><span style="background:#7b8fb0"></span><span style="background:#9aa37a"></span><span style="background:#a5a88a"></span><span style="background:#5b7dbf"></span><span style="background:#e4c93a"></span><span style="background:#c48bc0"></span><span style="background:#f07a95"></span>
+      </div>
+    </div>
+
+    <section class="section" aria-labelledby="education-heading">
       <div class="wrap">
-        <h2 id="work-heading">Work</h2>
-        <div class="filters" role="group" aria-label="Filter work">
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="analytics" aria-pressed="false">Analytics</button>
-          <button type="button" data-filter="creative" aria-pressed="false">Creative</button>
+        <h2 id="education-heading">Education</h2>
+        <div class="tiles two">
+          <article class="tile">
+            <h3>University of Illinois Urbana-Champaign</h3>
+            <p class="muted">MS in Business Analytics · August 2026 to December 2027</p>
+            <p>Coursework includes data analytics in business, enterprise database management, and data storytelling.</p>
+          </article>
+          <article class="tile">
+            <h3>University of South Florida</h3>
+            <p class="muted">BS in Computer Science · 2019 to 2024</p>
+            <p>GPA 3.82 out of 4.00.</p>
+          </article>
         </div>
+      </div>
+    </section>
 
-        <div class="grid">
-          <a class="card" href="work/linkedin-vs-instagram.html" data-theme="analytics">
-            <span class="tag">Analytics</span>
-            <h3>LinkedIn vs. Instagram engagement</h3>
-            <p>What post topics, formats, and calls to action go with higher engagement at eight Big Ten business schools.</p>
-          </a>
+    <section class="section" aria-labelledby="experience-heading">
+      <div class="wrap">
+        <h2 id="experience-heading">Work experience</h2>
+        <div class="tiles">
+          <article class="tile tile-dark">
+            <h3>Software Engineering Analyst, Goldman Sachs</h3>
+            <p class="muted">Salt Lake City, UT · July 2024 to December 2025</p>
+            <ul>
+              <li>Launched an automated workflow product that supports more than 3,000 daily asset transfers and cut manual processing by 90%.</li>
+              <li>Ran five cross-functional product initiatives from requirements through security validation, on schedule.</li>
+              <li>Built an exception-management system that screens transfers, auto-approves routine cases, and routes exceptions to account managers.</li>
+            </ul>
+          </article>
+          <div class="tiles two">
+            <article class="tile">
+              <h3>Software Engineering Intern, Goldman Sachs</h3>
+              <p class="muted">2023</p>
+            </article>
+            <article class="tile">
+              <h3>Teaching Assistant, Advanced Database for IT</h3>
+              <p class="muted">University of South Florida · 2023 to 2024</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
 
-          <a class="card" href="work/campustown-home-sales.html" data-theme="analytics">
-            <span class="tag">Analytics</span>
-            <h3>College-town home sales</h3>
-            <p>An interactive report on 35,442 home sales near 11 university campuses, with ten business questions answered.</p>
-          </a>
-
-          <a class="card" href="work/awg-pricing.html" data-theme="analytics">
-            <span class="tag">Analytics</span>
-            <h3>AWG pricing and elasticity</h3>
-            <p>A business practicum on store order response to price changes across more than 3,300 products.</p>
-          </a>
-
-          <a class="card theme-creative" href="work/cooking-dumplings.html" data-theme="creative">
-            <span class="tag">Creative</span>
-            <h3>Manty</h3>
-            <p>Hand-cut dough, a ground-meat filling, and a dinner spread for friends and family.</p>
-          </a>
-
-          <a class="card theme-creative" href="work/youtube-channel.html" data-theme="creative">
-            <span class="tag">Creative</span>
-            <h3>My YouTube channel</h3>
-            <p>Everyday college life, family, and friends on video, with 496 subscribers and 67 videos so far.</p>
-          </a>
-
-          <a class="card theme-creative" href="work/instagram-reels.html" data-theme="creative">
-            <span class="tag">Creative</span>
-            <h3>Instagram reels</h3>
-            <p>Short personal videos on Instagram about everyday life, study, and travel.</p>
-          </a>
-
-          <a class="card theme-creative" href="work/travel.html" data-theme="creative">
-            <span class="tag">Creative</span>
-            <h3>Travel photos</h3>
-            <p>Beaches, skylines, and parks from trips to Florida and Tennessee, plus a short aesthetic video.</p>
-          </a>
+    <section class="section" id="contact" aria-labelledby="contact-heading">
+      <div class="wrap">
+        <h2 id="contact-heading">Contact</h2>
+        <div class="tile">
+          <p>The best way to reach me for work or internships is by email or LinkedIn.</p>
+          <ul>
+            <li>Email: <a href="mailto:dariyaalibi@gmail.com">dariyaalibi@gmail.com</a></li>
+            <li>LinkedIn: <a href="https://www.linkedin.com/in/dariya-alibi/">linkedin.com/in/dariya-alibi</a></li>
+          </ul>
         </div>
       </div>
     </section>
@@ -103,11 +121,10 @@
   <footer class="site-footer">
     <div class="wrap">
       <span>© 2026 Dariya Alibi</span>
-      <a href="about.html#contact">Contact</a>
+      <a href="#contact">Contact</a>
     </div>
   </footer>
 
   <script src="js/nav.js"></script>
-  <script src="js/filter.js"></script>
 </body>
 </html>

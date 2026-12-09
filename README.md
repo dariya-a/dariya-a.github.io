@@ -7,8 +7,11 @@ Live site: https://dariya-a.github.io
 ## Structure
 
 ```
-index.html            home page, work grid with Analytics and Creative filters
-about.html            about, experience, interests, contact
+index.html            Home: profile, education, work experience, contact
+projects.html         Projects: analytics work (links to work/ pages)
+work.html             Work: creative work (links to work/ pages)
+activities.html       Activities: leadership, interests, community photos
+about.html            redirects to index.html (kept so old links still work)
 work/                 one page per work item
 images/               profile, cooking, life, and travel photos (metadata stripped)
 videos/               travel aesthetic video (compressed MP4)

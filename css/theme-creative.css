@@ -13,26 +13,77 @@
   --radius: 16px;
   --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
   --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --gingham: repeating-linear-gradient(90deg, rgba(210, 129, 182, 0.5) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(0deg, rgba(210, 129, 182, 0.5) 0 8px, transparent 8px 16px),
+    rgba(255, 246, 250, 0.9);
 }
 
-/* Tilted cards with a tape strip, for creative work only */
+/* Journal paper: faint ruled lines behind the creative pages */
+body.theme-creative {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(163, 67, 122, 0.07) 31px 32px);
+}
+
+/* Tilted cards with a gingham tape strip, for creative work only */
 .card[data-theme="creative"] {
-  transform: rotate(-0.4deg);
+  transform: rotate(-0.6deg);
+  box-shadow: 3px 4px 0 rgba(163, 67, 122, 0.12), 0 10px 22px rgba(43, 36, 48, 0.08);
 }
 
 .card[data-theme="creative"]:nth-child(even) {
-  transform: rotate(0.5deg);
+  transform: rotate(0.7deg);
 }
 
 .card[data-theme="creative"]::before {
   content: "";
   position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 84px;
+  height: 20px;
+  background: var(--gingham);
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+/* Photos on creative pages print like scrapbook pictures with tape */
+.theme-creative .work-figure {
+  position: relative;
+  background: #fff;
+  padding: 10px 10px 14px;
+  margin: 0;
+  box-shadow: 3px 4px 0 rgba(163, 67, 122, 0.12), 0 8px 18px rgba(43, 36, 48, 0.08);
+  transform: rotate(-0.8deg);
+}
+
+.theme-creative .work-figure:nth-child(even) {
+  transform: rotate(0.9deg);
+}
+
+.theme-creative .work-figure::before {
+  content: "";
+  position: absolute;
   top: -9px;
   left: 50%;
-  width: 72px;
+  width: 70px;
   height: 18px;
-  background: rgba(217, 179, 192, 0.75);
-  transform: translateX(-50%) rotate(-3deg);
+  background: var(--gingham);
+  transform: translateX(-50%) rotate(2deg);
+}
+
+.theme-creative .work-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.theme-creative .work-figure:has(video) {
+  max-width: 380px;
+}
+
+.theme-creative .work-figure figcaption {
+  font-family: var(--font-body);
+  font-style: normal;
+  padding-top: 0.5rem;
 }
 
 .card[data-theme="creative"]:hover {
@@ -45,7 +96,96 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card[data-theme="creative"],
-  .card[data-theme="creative"]:nth-child(even) {
+  .card[data-theme="creative"]:nth-child(even),
+  .theme-creative .work-figure,
+  .theme-creative .work-figure:nth-child(even) {
+    transform: none;
+  }
+}
+
+/* ---- More movement: varied angles, hover lift, stickers, tape colors ---- */
+
+.theme-creative {
+  --tape-sage: repeating-linear-gradient(90deg, rgba(124, 154, 107, 0.45) 0 8px, transparent 8px 16px),
+    repeating-linear-gradient(0deg, rgba(124, 154, 107, 0.45) 0 8px, transparent 8px 16px),
+    rgba(251, 253, 248, 0.92);
+}
+
+.card[data-theme="creative"],
+.theme-creative .work-figure {
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Three angles across cards, so the grid does not look stacked */
+.card[data-theme="creative"]:nth-child(3n + 1) { transform: rotate(-1.4deg); }
+.card[data-theme="creative"]:nth-child(3n + 2) { transform: rotate(1deg); }
+.card[data-theme="creative"]:nth-child(3n) { transform: rotate(-0.4deg); }
+
+.card[data-theme="creative"]:hover {
+  transform: rotate(0deg) translateY(-6px);
+  box-shadow: 8px 12px 0 rgba(163, 67, 122, 0.16), 0 18px 30px rgba(43, 36, 48, 0.12);
+}
+
+/* Alternate tape colors */
+.card[data-theme="creative"]:nth-child(even)::before {
+  background: var(--tape-sage);
+}
+
+/* Round sticker in the corner of each creative card */
+.card[data-theme="creative"]::after {
+  content: "\2605";
+  position: absolute;
+  top: -14px;
+  right: -4px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f4c9dd;
+  color: var(--accent);
+  font-size: 1.1rem;
+  box-shadow: 2px 3px 0 rgba(163, 67, 122, 0.18);
+  transform: rotate(12deg);
+}
+
+.card[data-theme="creative"]:nth-child(even)::after {
+  background: #d9e6cf;
+  color: var(--accent-2);
+  transform: rotate(-10deg);
+}
+
+/* Photos: lift and straighten on hover */
+.theme-creative .work-figure:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 6px 9px 0 rgba(163, 67, 122, 0.14), 0 14px 26px rgba(43, 36, 48, 0.12);
+}
+
+.theme-creative .work-figure:nth-child(3n + 1) { transform: rotate(-1.6deg); }
+.theme-creative .work-figure:nth-child(3n + 2) { transform: rotate(1.2deg); }
+.theme-creative .work-figure:nth-child(3n) { transform: rotate(-0.5deg); }
+
+/* Highlighted marker behind the page title */
+.theme-creative .work-hero h1 {
+  display: inline;
+  background: linear-gradient(transparent 62%, #f4c9dd 62% 92%, transparent 92%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.15em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card[data-theme="creative"],
+  .card[data-theme="creative"]:nth-child(3n + 1),
+  .card[data-theme="creative"]:nth-child(3n + 2),
+  .card[data-theme="creative"]:nth-child(3n),
+  .card[data-theme="creative"]:hover,
+  .theme-creative .work-figure,
+  .theme-creative .work-figure:hover,
+  .theme-creative .work-figure:nth-child(3n + 1),
+  .theme-creative .work-figure:nth-child(3n + 2),
+  .theme-creative .work-figure:nth-child(3n) {
+    transition: none;
     transform: none;
   }
 }
