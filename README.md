@@ -10,6 +10,8 @@ Live site: https://dariya-a.github.io
 index.html            home page, work grid with Analytics and Creative filters
 about.html            about, experience, interests, contact
 work/                 one page per work item
+images/               profile, cooking, life, and travel photos (metadata stripped)
+videos/               travel aesthetic video (compressed MP4)
 css/
   base.css            layout, type, components (shared)
   theme-analytics.css navy and cool neutrals (data and business work)
@@ -23,4 +25,8 @@ Plain HTML, CSS, and JavaScript with no build step. Publish from the `main` bran
 
 ## Status
 
-Round 1 scaffold. Still to do: profile photo, remaining work items, mobile QA, proofreading, and sources check.
+Seven work items are live: three analytics (LinkedIn vs Instagram, Campustown home sales, AWG pricing in progress) and four creative (Manty, YouTube channel, Instagram reels, travel). The site needs one more work item to reach eight. The AWG slides and filming videos are still to come.
+
+Checks run on every page at 320, 375, 768, and 1280 px: no sideways scrolling, no console errors, no broken images, alt text on every image, and all local links resolve.
+
+Still to do: one more work item, AWG slides, a decision on the Grace Hopper photo (needs consent), the final merge to `main`, making the repo public, and enabling GitHub Pages.
