@@ -27,15 +27,28 @@
       if (Math.abs(video.currentTime - targetTime) > 0.01) requestSeek();
     });
 
-    window.addEventListener('mousemove', function (e) {
-      if (prevX === null) { prevX = e.clientX; return; }
-      var delta = e.clientX - prevX;
-      prevX = e.clientX;
+    var moveBy = function (x) {
+      if (prevX === null) { prevX = x; return; }
+      var delta = x - prevX;
+      prevX = x;
       if (!hasDuration()) return;
       var offset = (delta / window.innerWidth) * SENSITIVITY * video.duration;
       targetTime = Math.min(Math.max(targetTime + offset, 0), video.duration);
       requestSeek();
-    });
+    };
+
+    window.addEventListener('mousemove', function (e) { moveBy(e.clientX); });
+
+    // Touch screens: a horizontal finger drag scrubs the same way.
+    window.addEventListener('touchstart', function (e) {
+      // iOS shows a video frame only after it has been played once; unlock with a quick play and pause.
+      if (video.paused && video.readyState >= 1) {
+        var p = video.play();
+        if (p && p.then) p.then(function () { video.pause(); }).catch(function () {});
+      }
+      prevX = e.touches[0].clientX;
+    }, { passive: true });
+    window.addEventListener('touchmove', function (e) { moveBy(e.touches[0].clientX); }, { passive: true });
   }
 
   // Typewriter: starts after 600ms, one character every 38ms.
