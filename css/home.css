@@ -850,3 +850,9 @@ body.site .credit {
   height: 44px;
   opacity: 0.55;
 }
+
+/* Hide the normal cursor once the pink dot is following the pointer */
+html.has-cursor-dot,
+html.has-cursor-dot * {
+  cursor: none !important;
+}
