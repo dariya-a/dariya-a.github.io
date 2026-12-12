@@ -778,3 +778,75 @@ body.site .profile::after {
     animation: none;
   }
 }
+
+/* Home: education and work experience as plain rows (approved plan) */
+body.site .entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+body.site .entry {
+  border-top: 1px solid var(--ink);
+  padding: 1.25rem 0 1.5rem;
+  display: grid;
+  gap: 0.6rem 2rem;
+}
+
+@media (min-width: 800px) {
+  body.site .entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+}
+
+body.site .entry h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+body.site .entry > div p {
+  margin: 0 0 0.5rem;
+}
+
+body.site .entry > div .muted {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+body.site .entry ul {
+  margin-top: 0.4rem;
+}
+
+body.site .credit {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* Cursor dot (js/cursor-dot.js): follows the mouse with a slight delay */
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.2s ease, width 0.25s ease, height 0.25s ease;
+  will-change: transform;
+}
+
+.cursor-dot.is-visible {
+  opacity: 0.9;
+}
+
+.cursor-dot.is-active {
+  width: 44px;
+  height: 44px;
+  opacity: 0.55;
+}
