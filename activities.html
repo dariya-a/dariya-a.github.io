@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/theme-creative.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
-<body class="theme-analytics site">
+<body class="theme-analytics site home-landing landing-page">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -30,11 +30,16 @@
   </header>
 
   <main id="main">
-    <section class="hero tint-olive">
-      <div class="wrap">
-        <div class="tile intro">
-          <h1>Activities</h1>
-          <p class="lede">Leadership, service, interests, and the people I do things with.</p>
+    <section class="landing" aria-label="Activities">
+      <video class="landing-video" src="videos/travel-clip.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+      <div class="landing-scrim" aria-hidden="true"></div>
+      <div class="landing-inner">
+        <h1 class="landing-name">Activities</h1>
+        <p class="landing-typed" aria-label="Leadership, service, interests, and the people I do things with."><span class="typed-text" aria-hidden="true"></span><span class="typed-caret" aria-hidden="true"></span></p>
+        <div class="landing-pills">
+          <a class="landing-pill" href="projects.html">See my projects</a>
+          <a class="landing-pill" href="work.html">See my work</a>
+          <a class="landing-pill" href="index.html">Back to home</a>
         </div>
       </div>
     </section>
@@ -114,6 +119,10 @@
   </footer>
 
   <script src="js/nav.js"></script>
-  <script src="js/cursor-dot.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="js/landing.js"></script>
+  <script src="js/blur-reveal.js"></script>
+  <script src="js/scroll-circle.js"></script>
 </body>
 </html>

@@ -12,8 +12,10 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/theme-creative.css">
   <link rel="stylesheet" href="css/home.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
 </head>
-<body class="theme-analytics site">
+<body class="theme-analytics site home-landing">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -30,34 +32,26 @@
   </header>
 
   <main id="main">
-    <section class="hero">
-      <figure class="banner">
-        <img src="images/profile.jpg" width="675" height="900" alt="Dariya Alibi smiling with arms crossed on a wooden staircase landing in a university building">
-        <div class="banner-title"><h1>Dariya Alibi</h1></div>
-      </figure>
-      <div class="wrap intro-row">
-        <div class="intro">
-          <p class="lede">Master's student in Business Analytics at the University of Illinois Urbana-Champaign. I turn messy data into clear answers, and I make things on the side: videos and recipes.</p>
-          <div class="button-row">
-            <a class="button" href="projects.html">See my projects</a>
-            <a class="button secondary" href="#contact">Contact me</a>
-          </div>
-        </div>
-        <div class="tagstrip" aria-label="Focus areas">
-          <span class="pill">Business analytics</span>
-          <span class="pill">Data storytelling</span>
-          <span class="pill">Videos</span>
-          <span class="pill">Cooking</span>
-          <span class="pill">Travel</span>
+    <section class="landing" aria-label="Welcome">
+      <video class="landing-video" src="videos/travel-clip.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+      <div class="landing-scrim" aria-hidden="true"></div>
+      <div class="landing-inner">
+        <h1 class="landing-name">Dariya Alibi</h1>
+        <p class="landing-intro" aria-hidden="true">Hi, I'm Dariya.<br>Business analytics, data storytelling, and a few things I make on the side.</p>
+        <p class="landing-typed" aria-label="Master's student in Business Analytics at the University of Illinois Urbana-Champaign. I turn messy data into clear answers, and I make things on the side: videos and recipes.">
+          <span class="typed-text" aria-hidden="true"></span><span class="typed-caret" aria-hidden="true"></span>
+        </p>
+        <div class="landing-pills">
+          <a class="landing-pill" href="projects.html">See my projects</a>
+          <a class="landing-pill" href="work.html">See my work</a>
+          <a class="landing-pill" href="activities.html">See my activities</a>
+          <button type="button" class="landing-pill landing-pill-outline" data-copy="dariyaalibi@gmail.com">
+            <span>Reach me: <span class="underline">dariyaalibi@gmail.com</span></span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
         </div>
       </div>
     </section>
-
-    <div class="wrap">
-      <div class="palette" aria-hidden="true">
-        <span style="background:#ffffff"></span><span style="background:#c9c9c6"></span><span style="background:#3f3a31"></span><span style="background:#7b8fb0"></span><span style="background:#9aa37a"></span><span style="background:#a5a88a"></span><span style="background:#5b7dbf"></span><span style="background:#e4c93a"></span><span style="background:#c48bc0"></span><span style="background:#f07a95"></span>
-      </div>
-    </div>
 
     <section class="section" aria-labelledby="education-heading">
       <div class="wrap">
@@ -138,6 +132,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/home-motion.js"></script>
-  <script src="js/cursor-dot.js"></script>
+  <script src="js/landing.js"></script>
+  <script src="js/scroll-circle.js"></script>
 </body>
 </html>
