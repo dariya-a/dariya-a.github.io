@@ -54,7 +54,7 @@
   dialog.innerHTML =
     '<button type="button" class="lb-close" aria-label="Close photo">Close</button>' +
     '<button type="button" class="lb-prev" aria-label="Previous photo">&#8249;</button>' +
-    '<figure><img alt=""><figcaption></figcaption></figure>' +
+    '<figure><img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><figcaption></figcaption></figure>' +
     '<button type="button" class="lb-next" aria-label="Next photo">&#8250;</button>';
   document.body.appendChild(dialog);
 

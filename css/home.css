@@ -1,22 +1,26 @@
-/* Tab pages (Home, Projects, Work, Activities): classic layout in the style of the
-   Roundhouse reference: warm neutral palette, a light serif, large full-width photos,
-   generous space and thin rules. Photos drift gently (small movement).
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap");
+
+/* Tab pages (Home, Projects, Work, Activities): editorial layout using the approved
+   design plan: a large serif display face with an italic accent, a sans body face,
+   small monospace labels, near-black ink on light grey, and pink used for accents
+   (never for body text). Photos drift gently (small movement).
    Loaded on the four tab pages only. Work item pages keep their own themes. */
 
 body.site {
-  --bg: #f4f2ed;
+  --bg: #ececee;
   --card: #ffffff;
-  --ink: #2b2823;
-  --muted: #6d665c;
-  --accent: #2b2823;
-  --accent-2: #8a7660;
-  --on-accent: #ffffff;
-  --line: #2b2823;
-  --soft-line: #dcd7cc;
+  --ink: #0f0f11;
+  --muted: #55565e;
+  --accent: #f07a95;
+  --accent-2: #55565e;
+  --on-accent: #0f0f11;
+  --line: #0f0f11;
+  --soft-line: #c2c3c8;
   --tag-bg: transparent;
   --radius: 4px;
-  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
   --c-stone: #8a7660;
   --c-sand: #c4b49a;
   --c-taupe: #9a9287;
@@ -699,7 +703,7 @@ body.site h2::after {
   height: 4px;
   margin-top: 0.7rem;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--c-blue), var(--c-olive), var(--c-yellow), var(--c-violet), var(--c-pink));
+  background: var(--accent);
 }
 
 body.site .visually-hidden::after,
@@ -709,4 +713,68 @@ body.site h2.visually-hidden::after {
 
 body.site .intro-row .lede .word {
   transition: none;
+}
+
+/* ---- Editorial pass (approved design plan) ---- */
+
+/* Small labels, tags and captions use the monospace face */
+body.site .card .tag,
+body.site .work-hero .meta .tag,
+body.site .card p.label,
+body.site .grid.photos figcaption,
+body.site .travel-grid .work-figure figcaption,
+body.site .label,
+body.site .eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+/* Name and headings: large serif, tight leading */
+body.site h1 {
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+body.site h2,
+body.site .card h3 {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Links: pink underline, dark text (pink text would be too faint on grey) */
+body.site a {
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* Pink sticker on the profile photo, turning slowly (off with reduced motion) */
+body.site .profile {
+  position: relative;
+}
+
+body.site .profile::after {
+  content: "";
+  position: absolute;
+  right: -18px;
+  top: -18px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--bg);
+  animation: site-spin 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes site-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.site .profile::after {
+    animation: none;
+  }
 }
