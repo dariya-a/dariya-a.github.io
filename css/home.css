@@ -592,3 +592,121 @@ body.site .hero.tint-pink h1,
 body.site .hero.tint-olive h1 {
   color: #2b2823;
 }
+
+/* Travel page: interactive map and photo lightbox */
+body.site .travel-map-section .work-body > h2 {
+  margin-top: 0;
+}
+
+body.site .travel-map {
+  height: clamp(320px, 50vw, 460px);
+  border-radius: var(--radius);
+  border: 1px solid var(--soft-line);
+  margin-top: 1.5rem;
+  z-index: 0;
+}
+
+body.site .travel-map .leaflet-popup-content p {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+body.site .travel-map .leaflet-popup-content a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+dialog.travel-lightbox {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: min(96vw, 1100px);
+  max-height: 96vh;
+  color: #ffffff;
+  overflow: visible;
+}
+
+dialog.travel-lightbox::backdrop {
+  background: rgba(30, 27, 23, 0.9);
+}
+
+dialog.travel-lightbox figure {
+  margin: 0;
+  text-align: center;
+}
+
+dialog.travel-lightbox img {
+  display: block;
+  max-width: 96vw;
+  max-height: 84vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius);
+}
+
+dialog.travel-lightbox figcaption {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding-top: 0.75rem;
+  color: #f4f2ed;
+}
+
+dialog.travel-lightbox button {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0.6rem 0.9rem;
+}
+
+dialog.travel-lightbox .lb-close {
+  top: -3rem;
+  right: 0;
+}
+
+dialog.travel-lightbox .lb-prev,
+dialog.travel-lightbox .lb-next {
+  top: 45%;
+  font-size: 1.6rem;
+  padding: 0.3rem 0.85rem;
+}
+
+dialog.travel-lightbox .lb-prev {
+  left: -0.5rem;
+}
+
+dialog.travel-lightbox .lb-next {
+  right: -0.5rem;
+}
+
+dialog.travel-lightbox button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Palette accent under every section heading (plan: accents only) */
+body.site h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin-top: 0.7rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--c-blue), var(--c-olive), var(--c-yellow), var(--c-violet), var(--c-pink));
+}
+
+body.site .visually-hidden::after,
+body.site h2.visually-hidden::after {
+  display: none;
+}
+
+body.site .intro-row .lede .word {
+  transition: none;
+}

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/theme-creative.css">
   <link rel="stylesheet" href="../css/home.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body class="theme-analytics site">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -39,9 +40,18 @@
         </div>
       </header>
 
+      <div class="section travel-map-section">
+        <div class="wrap work-body">
+          <h2>Where the photos were taken</h2>
+          <p class="muted">Tap a pin to see the place, then jump to its photos. Tap any photo below to enlarge it.</p>
+          <div id="travel-map" class="travel-map" role="region" aria-label="Map of the Florida and Tennessee places in these photos"></div>
+          <noscript><p class="muted">The interactive map needs JavaScript. The places are: St. Petersburg, Clearwater Beach and Miami Beach in Florida, and Nashville, Gatlinburg and Chattanooga in Tennessee.</p></noscript>
+        </div>
+      </div>
+
       <div class="section">
         <div class="wrap work-body">
-          <h2>Florida</h2>
+          <h2 id="florida">Florida</h2>
           <p>Beaches, waterfront walks, and marinas.</p>
           <div class="travel-grid">
             <figure class="work-figure">
@@ -78,7 +88,7 @@
             </figure>
           </div>
 
-          <h2>Tennessee</h2>
+          <h2 id="tennessee">Tennessee</h2>
           <p>Parks, a landmark, and a few stops around the state.</p>
           <div class="travel-grid">
             <figure class="work-figure">
@@ -133,6 +143,8 @@
     </div>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="../js/nav.js"></script>
+  <script src="../js/travel-map.js"></script>
 </body>
 </html>
