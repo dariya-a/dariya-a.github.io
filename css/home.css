@@ -1014,20 +1014,6 @@ body.home-landing .site-nav a[aria-current="page"] {
 }
 
 
-/* Scroll-linked circle (js/scroll-circle.js) */
-.scroll-circle {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--accent);
-  pointer-events: none;
-  z-index: 9999;
-  will-change: transform;
-  box-shadow: 0 0 0 4px rgba(240, 122, 149, 0.18);
-}
 
 /* Light glass theme for Projects, Work and Activities (landing theme, light colours) */
 body.landing-page .site-footer {
@@ -1236,4 +1222,38 @@ body.home-landing.is-scrolled .site-nav a {
   .halo-dot::after { animation: none; display: none; }
   .stage .reveal { transition: none; opacity: 1; translate: none; }
   .stage .card { transition: none; }
+}
+
+
+/* Cursor circle (js/cursor-circle.js) replaces the mouse cursor on fine pointers */
+html.has-cursor-circle,
+html.has-cursor-circle * {
+  cursor: none !important;
+}
+
+.cursor-circle {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.2s ease, width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+  will-change: transform;
+}
+
+.cursor-circle.is-visible { opacity: 0.95; }
+.cursor-circle.is-active { width: 44px; height: 44px; opacity: 0.55; }
+.cursor-circle.is-press { width: 9px; height: 9px; }
+.cursor-circle.is-active.is-press { width: 30px; height: 30px; }
+
+/* Landing text stays white over the video (the general paragraph rule would otherwise turn it black) */
+body.site .landing .landing-typed,
+body.site .landing .landing-intro,
+body.site .landing .landing-name {
+  color: #ffffff;
 }
