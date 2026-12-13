@@ -58,11 +58,19 @@
       typed.textContent = text;
       if (caret) caret.style.display = 'none';
     } else {
+      // Hidden copy of the rest of the text, so the paragraph already has its
+      // final height and the name above it does not move while typing.
+      var ghost = document.createElement('span');
+      ghost.className = 'typed-ghost';
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.textContent = text;
+      typed.parentElement.appendChild(ghost);
       window.setTimeout(function () {
         var i = 0;
         var iv = window.setInterval(function () {
           i = Math.min(i + 1, text.length);
           typed.textContent = text.slice(0, i);
+          ghost.textContent = text.slice(i);
           if (i >= text.length) {
             window.clearInterval(iv);
             if (caret) caret.style.display = 'none';

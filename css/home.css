@@ -933,6 +933,10 @@ body.home-landing .site-nav a[aria-current="page"] {
   color: #ffffff;
 }
 
+.typed-ghost {
+  visibility: hidden;
+}
+
 .typed-caret {
   display: inline-block;
   width: 2px;
