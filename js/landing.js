@@ -93,3 +93,15 @@
     });
   });
 })();
+
+// Header: once the page has scrolled past the top, the header becomes a light bar
+// so its white text stays readable over the light content.
+(function () {
+  var body = document.body;
+  if (!body || !body.classList.contains('home-landing')) return;
+  var update = function () {
+    body.classList.toggle('is-scrolled', window.scrollY > 40);
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();

@@ -1264,3 +1264,110 @@ body.site .landing .landing-typed,
 body.site .landing .landing-name {
   color: #ffffff;
 }
+
+/* Projects page: numbered rows with the picture framed on the right */
+.project-list {
+  border-bottom: 1px solid rgba(15, 15, 17, 0.12);
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  padding: 3rem 0;
+  border-top: 1px solid rgba(15, 15, 17, 0.12);
+}
+
+@media (min-width: 768px) {
+  .project-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    padding: 4.5rem 0;
+  }
+}
+
+.project-num {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+
+.project-text h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  line-height: 1.1;
+  margin: 0.5rem 0 1rem;
+  color: var(--ink);
+}
+
+.project-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid rgba(15, 15, 17, 0.25);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.project-text p {
+  max-width: 34rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.project-link {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.project-link:hover,
+.project-link:focus-visible {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.project-figure {
+  display: block;
+  background: #ffffff;
+  padding: 1.5rem;
+  border-radius: 6px;
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.35);
+}
+
+.project-plain {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: 3px;
+}
+
+.project-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(15, 15, 17, 0.1);
+  border-radius: 3px;
+}
+
+.project-files {
+  margin: 1.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.project-files a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
