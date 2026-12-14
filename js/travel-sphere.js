@@ -36,7 +36,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   var MAX_GRID_W = 1200;  // px, the widest the grid gets
   var FOV = 42;           // camera field of view, degrees
   var DIST = 11;          // camera distance from the picture plane (z = 0)
-  var IDENT = new THREE.Quaternion();
 
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
@@ -125,7 +124,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     vYaw *= 0.94;
     vPitch *= 0.94;
     var spin = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
-    var facing = spin.clone().invert();                      // turns each sphere photo to face the viewer
 
     var R = radius(), h = planeHeight();
     var gw = L.cellW * L.k, gh = L.cellH * L.k;
@@ -142,7 +140,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       var gx = (cx - L.W / 2) * L.k, gy = (L.H / 2 - cy) * L.k;
 
       m.position.set(sp.x + (gx - sp.x) * e, sp.y + (gy - sp.y) * e, sp.z * (1 - e));
-      m.quaternion.copy(facing).slerp(IDENT, e);
+      m.quaternion.identity();                                // every photo stays flat and facing the viewer
 
       var hover = m === hovered ? 1.08 : 1;
       var sw = h * d.aspect * hover, sh = h * hover;
