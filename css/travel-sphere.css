@@ -33,10 +33,22 @@ body.site .travel-lightbox-close:focus-visible {
 
 /* ---------- sphere ---------- */
 
-body.site .travel-sphere {
+/* The stage is tall; the sticky sphere stays on screen while the photos move into the grid */
+body.site .travel-stage {
   position: relative;
-  width: 100%;
-  height: clamp(420px, 70vh, 680px);
+}
+
+body.site .travel-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+body.site .travel-sphere {
+  position: absolute;
+  inset: 0;
 }
 
 body.site .travel-canvas {

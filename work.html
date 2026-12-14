@@ -56,13 +56,18 @@
       <div class="wrap">
         <div class="travel-head">
           <h2 id="travel-heading">Travel photos</h2>
-          <p class="travel-intro">Beaches, skylines, and parks from trips to Florida and Tennessee. Drag the sphere to spin it. Scroll down to see them as a grid, and scroll back up for the sphere.</p>
+          <p class="travel-intro">Beaches, skylines, and parks from trips to Florida and Tennessee. Drag the sphere to spin it. Scroll down and the photos move from the sphere into a grid. Scroll back up to return them to the sphere.</p>
         </div>
 
-        <div class="travel-sphere-view" id="travel-view-sphere" hidden>
+      </div>
+
+      <div class="travel-stage" id="travel-view-sphere" hidden>
+        <div class="travel-sticky">
           <div class="travel-sphere" id="travel-sphere"></div>
         </div>
+      </div>
 
+      <div class="wrap">
         <div class="travel-grid-view" id="travel-view-grid">
           <ul class="travel-grid" role="list">
             <li><button type="button" class="travel-tile" data-photo="0"><img src="images/travel/fl-st-petersburg-waterfront.jpg" width="900" height="1200" loading="lazy" alt="Waterfront walkway with the skyline behind it, St. Petersburg."></button></li>
