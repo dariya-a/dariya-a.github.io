@@ -1,0 +1,2195 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     95464,       2185]
+NotebookOptionsPosition[     87587,       2044]
+NotebookOutlinePosition[     87978,       2060]
+CellTagsIndexPosition[     87935,       2057]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["\<\
+BDI 513 \[CenterDot] Same Post, Two Feeds \[CenterDot] Instagram model and \
+platform comparison\
+\>", "Title",ExpressionUUID->"95d02477-5062-4962-a671-bf0d6159033a"],
+
+Cell["\<\
+Connect 4 \[CenterDot] Fall 2026 \[CenterDot] Reads \
+Combined_Cleaned_Updated.xlsx and never modifies it.\
+\>", "Subtitle",ExpressionUUID->"914cbdaf-b83f-49c0-a1e7-c9107154cf90"],
+
+Cell[CellGroupData[{
+
+Cell["0. Question, data and rules", "Section",ExpressionUUID->"f86f0e36-ec01-4e30-9830-29732f9822e2"],
+
+Cell["\<\
+Question: do the content characteristics associated with engagement on \
+LinkedIn show the same associations on Instagram? Same model as the LinkedIn \
+analysis, run on Instagram, then a pooled model that lets every effect differ \
+by platform. All results are associations in observational data, not causal \
+effects.\
+\>", "Text",ExpressionUUID->"c5f42cea-d1bf-4abb-9941-155cf484ed39"],
+
+Cell["\<\
+Data: Combined_Cleaned_Updated.xlsx (835 posts: 507 LinkedIn, 328 Instagram). \
+Rules kept from the cleaning handoff: \"NA\" stays missing and is never \
+replaced with zero; the cleaning notebooks are not rerun or changed here.\
+\>", "Text",ExpressionUUID->"3c812fb6-c704-4c1d-a09a-3609ea6a1c54"],
+
+Cell["\<\
+Outcome on both platforms: engagement_rate_common = (likes + comments) \
+\[Divide] followers_at_capture, because Instagram has no repost counts. \
+LinkedIn results therefore differ slightly from the earlier LinkedIn-only \
+analysis, which used engagement_rate_linkedin (with reposts).\
+\>", "Text",ExpressionUUID->"aedd9c64-996b-4404-a496-c3f605c07e62"],
+
+Cell["\<\
+Samples: LinkedIn original posts with a complete common engagement rate \
+(expect 252). Instagram posts with topic and CTA coding (expect 322; the 6 \
+posts still awaiting topic/CTA labels are excluded, not filled in).\
+\>", "Text",ExpressionUUID->"12541e33-e446-4301-88d6-cf477563494e"],
+
+Cell["\<\
+Open coding items (Outstanding_Cleaning_Issues.xlsx) and how this notebook \
+handles them: (1) Instagram face labels are unverified for 141 posts, so face \
+is left out of the main models and tested only on the 187 coded posts. (2) \
+Cross-platform topic and CTA alignment is not yet agreed, so Instagram is \
+modeled with its own topic codes AND with a provisional crosswalk to the \
+LinkedIn codebook (Section 2). Comparisons that rely on the crosswalk are \
+provisional. (3) Instagram has no link or document posts, so format \
+comparisons use photo, carousel and video only.\
+\>", "Text",ExpressionUUID->"4f8d5d17-517e-421a-92dd-93fd6a450b97"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["1. Load the combined file", "Section",ExpressionUUID->"b8e08af7-31b3-4cb1-8708-27abf7a7dc39"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+SetDirectory[NotebookDirectory[]];
+raw = Import[\"Combined_Cleaned_Updated.xlsx\", {\"Data\", 1}];
+hdr = First[raw];
+rows = AssociationThread[hdr -> #] & /@ Rest[raw];
+{Length[rows], Counts[rows[[All, \"platform\"]]]}   (* expect {835, \
+<|linkedin -> 507, instagram -> 328|>} *)\
+\>", "Input",
+ CellLabel->
+  "In[422]:=",ExpressionUUID->"aa602c78-c224-4375-817d-b58048de86da"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"835", ",", 
+   RowBox[{"\[LeftAssociation]", 
+    RowBox[{
+     RowBox[{"\<\"linkedin\"\>", "\[Rule]", "507"}], ",", 
+     RowBox[{"\<\"instagram\"\>", "\[Rule]", "328"}]}], 
+    "\[RightAssociation]"}]}], "}"}]], "Output",
+ CellChangeTimes->{4.005538521429332*^9, 4.005538777824863*^9},
+ CellLabel->
+  "Out[426]=",ExpressionUUID->"7d3edfd4-2d62-44af-8ae8-33290bb9dd28"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["2. Samples and provisional alignment", "Section",ExpressionUUID->"58e1d8ce-a2fc-4cb6-b361-11a718a7fbd1"],
+
+Cell["\<\
+Provisional topic crosswalk (Instagram topic_ig \[RightArrow] LinkedIn \
+topic), based on the two definition sheets. Weakest matches: Student & Alumni \
+Stories \[RightArrow] student life (LinkedIn codes student achievements as \
+achievement) and Brand & Campus Vibes / Admissions & Recruiting \[RightArrow] \
+other. CTA: Instagram levels 1\[Dash]3 = call to action, level 0 = none \
+(LinkedIn's CTA includes questions and soft prompts, which match level 1). \
+Both are assumptions until the team agrees a common codebook.\
+\>", "Text",ExpressionUUID->"a0ccc7b7-0196-4f71-a904-fc2aae0c56ff"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+topicMap = <|\"Rankings & Accolades\" -> \"achievement\", \"Campus Life & \
+Events\" -> \"event\",
+   \"Career & Networking\" -> \"careers\", \"Faculty & Research\" -> \
+\"research\",
+   \"Student & Alumni Stories\" -> \"student life\", \"Brand & Campus Vibes\" \
+-> \"other\",
+   \"Admissions & Recruiting\" -> \"other\"|>;
+li = Select[rows, #[\"platform\"] == \"linkedin\" && NumberQ[#[\"reshare\"]] \
+&& #[\"reshare\"] == 0 &&
+     NumberQ[#[\"engagement_rate_common\"]] &];
+ig = Select[rows, #[\"platform\"] == \"instagram\" && KeyExistsQ[topicMap, #[\
+\"topic_ig\"]] &&
+     NumberQ[#[\"cta_level_ig\"]] && NumberQ[#[\"engagement_rate_common\"]] &];
+li = Append[#, <|\"topicX\" -> #[\"topic\"], \"ctaX\" -> Round[#[\"cta\"]], \
+\"ig\" -> 0|>] & /@ li;
+ig = Append[#, <|\"topicX\" -> topicMap[#[\"topic_ig\"]], \"ctaX\" -> \
+Boole[#[\"cta_level_ig\"] >= 1], \"ig\" -> 1|>] & /@ ig;
+Length /@ {li, ig}   (* expect {252, 322} *)\
+\>", "Input",
+ CellLabel->
+  "In[427]:=",ExpressionUUID->"574d85c3-84b3-4720-90c1-a308fe4a0ee5"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"252", ",", "322"}], "}"}]], "Output",
+ CellChangeTimes->{4.005538521477315*^9, 4.005538777889247*^9},
+ CellLabel->
+  "Out[432]=",ExpressionUUID->"b872b08d-e135-466d-b784-20b45f0bc3ff"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["3. Model functions (robust 95% confidence intervals)", "Section",ExpressionUUID->"9dceb181-f1af-4c34-8cdb-e4831fff4199"],
+
+Cell["\<\
+Model: log(engagement rate) ~ topic + format + call to action + school. \
+Baselines: event (topic), photo (format), first school alphabetically. \
+Standard errors are heteroskedasticity-robust (HC1). (e^b \[Minus] 1) \
+\[Times] 100 is the % difference in engagement rate; the 95% CI is (e^(b \
+\[PlusMinus] t\[CenterDot]se) \[Minus] 1) \[Times] 100.\
+\>", "Text",ExpressionUUID->"8c5c7f74-b930-47e4-ada4-ea0784a56732"],
+
+Cell["\<\
+topics = {\"achievement\", \"careers\", \"other\", \"research\", \"student \
+life\"};   (* baseline: event *)
+formats = {\"carousel\", \"video\", \"link\", \"document\"};                  \
+      (* baseline: photo *)
+
+design[data_, tlist_, tcol_, extra_List: {}] := Module[{sch = \
+Rest@Union[data[[All, \"school\"]]], X, nm, keep},
+   X = N@Map[Function[r, Join[{1}, Boole[r[tcol] == #] & /@ tlist, \
+Boole[r[\"format\"] == #] & /@ formats,
+        {r[\"ctaX\"]}, r /@ extra, Boole[r[\"school\"] == #] & /@ sch]], data];
+   nm = Join[{\"const\"}, \"topic: \" <> # & /@ tlist, \"format: \" <> # & /@ \
+formats, {\"call to action\"},
+     \"face: \" <> # & /@ extra, \"school: \" <> # & /@ sch];
+   keep = Flatten@Position[Total[Abs[X]], _?Positive];   (* drop formats a \
+platform does not have *)
+   {X[[All, keep]], nm[[keep]]}];
+
+olsHC1[X_, y_] := Module[{n, k, xtxi, b, e, V},
+   {n, k} = Dimensions[X]; xtxi = Inverse[Transpose[X].X];
+   b = xtxi.(Transpose[X].y); e = y - X.b;
+   V = n/(n - k) xtxi.(Transpose[X].(X e^2)).xtxi;
+   <|\"b\" -> b, \"se\" -> Sqrt[Diagonal[V]], \"V\" -> V, \"n\" -> n, \"k\" \
+-> k,
+     \"r2\" -> 1 - Total[e^2]/Total[(y - Mean[y])^2]|>];
+
+effects[fit_, nm_, prefixes_] := Module[{dist = \
+StudentTDistribution[fit[\"n\"] - fit[\"k\"]], tc, idx},
+   tc = Quantile[dist, 0.975];
+   idx = Select[Range[Length[nm]], StringStartsQ[nm[[#]], prefixes] &];
+   {nm[[#]], Round[100 (Exp[fit[\"b\"][[#]]] - 1), 0.1],
+      Round[100 (Exp[fit[\"b\"][[#]] - tc fit[\"se\"][[#]]] - 1), 0.1],
+      Round[100 (Exp[fit[\"b\"][[#]] + tc fit[\"se\"][[#]]] - 1), 0.1],
+      N[2 (1 - CDF[dist, Abs[fit[\"b\"][[#]]/fit[\"se\"][[#]]]])]} & /@ idx];
+
+show[eff_, title_] := Labeled[Grid[Prepend[MapAt[NumberForm[#, 2] &, eff, \
+{All, 5}],
+     {\"term\", \"% difference\", \"95% CI low\", \"95% CI high\", \
+\"p-value\"}],
+    Frame -> All, Background -> {None, {LightGray}}], Style[title, Bold], Top];
+terms = {\"topic\", \"format\", \"call to action\", \"face\"};\
+\>", "Input",
+ CellLabel->
+  "In[433]:=",ExpressionUUID->"f7fed5bb-4884-4bc9-b83c-fd5fe89b66cf"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["4. LinkedIn model (common engagement rate)", "Section",ExpressionUUID->"6d80e3a2-8222-4804-b4af-4253f59954c0"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+{XL, nmL} = design[li, topics, \"topicX\"];
+fitL = olsHC1[XL, Log[li[[All, \"engagement_rate_common\"]]]];
+effL = effects[fitL, nmL, terms];
+show[effL, \"LinkedIn, n = \" <> ToString[fitL[\"n\"]] <> \", R\.b2 = \" <> \
+ToString[Round[fitL[\"r2\"], 0.01]]]\
+\>", "Input",
+ CellLabel->
+  "In[444]:=",ExpressionUUID->"9ccd3652-9305-4e37-b294-e2636950a543"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TagBox[
+    GridBox[{{
+      "\"term\"", "\"% difference\"", "\"95% CI low\"", "\"95% CI high\"", 
+       "\"p-value\""}, {
+      "\"topic: achievement\"", "174.70000000000002`", "77.80000000000001`", 
+       "324.40000000000003`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+          RowBox[{"\"7.6\"", "\[Times]", 
+            SuperscriptBox["10", "\"-6\""]}], ShowStringCharacters -> False], 
+         7.62996823300277*^-6, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: careers\"", "13.`", 
+       RowBox[{"-", "23.5`"}], "67.`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.54\"", ShowStringCharacters -> False], 
+         0.5374766158786164, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: other\"", "65.2`", "15.200000000000001`", "136.9`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.0065\"", ShowStringCharacters -> False], 
+         0.006513966641911395, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: research\"", 
+       RowBox[{"-", "25.700000000000003`"}], 
+       RowBox[{"-", "48.400000000000006`"}], "6.9`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.11\"", ShowStringCharacters -> False], 
+         0.10863470644214335`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: student life\"", "21.`", 
+       RowBox[{"-", "15.3`"}], "72.9`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.29\"", ShowStringCharacters -> False], 
+         0.29370819815478066`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: carousel\"", "55.1`", "13.4`", "112.2`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.0063\"", ShowStringCharacters -> False], 
+         0.0062636404069971174`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: video\"", 
+       RowBox[{"-", "25.5`"}], 
+       RowBox[{"-", "54.6`"}], "22.`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.24\"", ShowStringCharacters -> False], 
+         0.24083601024975265`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: link\"", 
+       RowBox[{"-", "44.800000000000004`"}], 
+       RowBox[{"-", "64.10000000000001`"}], 
+       RowBox[{"-", "15.100000000000001`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.007\"", ShowStringCharacters -> False], 
+         0.0070467250358419165`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: document\"", 
+       RowBox[{"-", "25.`"}], 
+       RowBox[{"-", "55.6`"}], "26.8`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.28\"", ShowStringCharacters -> False], 
+         0.28154273784072803`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"call to action\"", 
+       RowBox[{"-", "4.2`"}], 
+       RowBox[{"-", "28.1`"}], "27.6`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.77\"", ShowStringCharacters -> False], 
+         0.7675526772636718, AutoDelete -> True], NumberForm[#, 2]& ]}}, 
+     AutoDelete -> False, GridBoxBackground -> {"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}}, 
+     GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, 
+     GridBoxItemSize -> {
+      "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"], 
+   StyleBox[
+   "\"LinkedIn, n = 252, R\.b2 = 0.42\"", Bold, StripOnInput -> False]},
+  "Labeled",
+  DisplayFunction->(GridBox[{{
+      ItemBox[#2, DefaultBaseStyle -> "LabeledLabel"]}, {
+      TagBox[
+       ItemBox[
+        PaneBox[
+         TagBox[#, "SkipImageSizeLevel"], Alignment -> {Center, Baseline}, 
+         BaselinePosition -> Baseline], DefaultBaseStyle -> "Labeled"], 
+       "SkipImageSizeLevel"]}}, 
+    GridBoxAlignment -> {"Columns" -> {{Center}}, "Rows" -> {{Center}}}, 
+    AutoDelete -> False, 
+    GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+    BaselinePosition -> {2, 1}]& ),
+  InterpretationFunction->(RowBox[{"Labeled", "[", 
+     RowBox[{#, ",", #2, ",", "Top", ",", 
+       RowBox[{"{", "}"}]}], "]"}]& )]], "Output",
+ CellChangeTimes->{4.0055385215179453`*^9, 4.005538777922039*^9},
+ CellLabel->
+  "Out[447]=",ExpressionUUID->"92d4a82d-aee9-40ec-a975-620dab2440e7"]
+}, Open  ]],
+
+Cell["\<\
+Expected: achievement +174.7 [77.8, 324.4]; other +65.2 [15.2, 136.9]; \
+carousel +55.1 [13.4, 112.2]; link \[Minus]44.8 [\[Minus]64.1, \[Minus]15.1]; \
+call to action \[Minus]4.2 [\[Minus]28.1, 27.6]; R\.b2 0.42.\
+\>", "Text",ExpressionUUID->"3e283268-1717-4277-89de-fdbfa1f36d33"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["5. Instagram model", "Section",ExpressionUUID->"4eb3d3da-0571-4d13-8ed1-ba7030373df9"],
+
+Cell[CellGroupData[{
+
+Cell["5a. Instagram's own topic codes", "Subsection",ExpressionUUID->"434a0e4f-df20-456a-901b-6340682323d0"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+igTopics = {\"Rankings & Accolades\", \"Career & Networking\", \"Faculty & \
+Research\",
+   \"Student & Alumni Stories\", \"Brand & Campus Vibes\", \"Admissions & \
+Recruiting\"};   (* baseline: Campus Life & Events *)
+{XN, nmN} = design[ig, igTopics, \"topic_ig\"];
+fitN = olsHC1[XN, Log[ig[[All, \"engagement_rate_common\"]]]];
+effN = effects[fitN, nmN, terms];
+show[effN, \"Instagram, native topics, n = \" <> ToString[fitN[\"n\"]] <> \", \
+R\.b2 = \" <> ToString[Round[fitN[\"r2\"], 0.01]]]\
+\>", "Input",
+ CellLabel->
+  "In[448]:=",ExpressionUUID->"bcd4d4fc-3a04-4fe5-893b-c9f72d1521f8"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TagBox[
+    GridBox[{{
+      "\"term\"", "\"% difference\"", "\"95% CI low\"", "\"95% CI high\"", 
+       "\"p-value\""}, {"\"topic: Rankings & Accolades\"", "56.5`", 
+       RowBox[{"-", "15.200000000000001`"}], "188.70000000000002`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.15\"", ShowStringCharacters -> False], 
+         0.15109733109857926`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: Career & Networking\"", 
+       RowBox[{"-", "21.400000000000002`"}], 
+       RowBox[{"-", "51.2`"}], "26.400000000000002`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.32\"", ShowStringCharacters -> False], 
+         0.31935448591769333`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: Faculty & Research\"", 
+       RowBox[{"-", "52.6`"}], 
+       RowBox[{"-", "68.5`"}], 
+       RowBox[{"-", "28.700000000000003`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.00037\"", ShowStringCharacters -> False], 
+         0.0003731464540910334, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: Student & Alumni Stories\"", 
+       RowBox[{"-", "10.600000000000001`"}], 
+       RowBox[{"-", "39.900000000000006`"}], "33.1`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.58\"", ShowStringCharacters -> False], 
+         0.5801876725850088, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: Brand & Campus Vibes\"", "11.100000000000001`", 
+       RowBox[{"-", "21.5`"}], "57.400000000000006`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.55\"", ShowStringCharacters -> False], 
+         0.5504623671909579, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: Admissions & Recruiting\"", 
+       RowBox[{"-", "49.6`"}], 
+       RowBox[{"-", "68.9`"}], 
+       RowBox[{"-", "18.3`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.0056\"", ShowStringCharacters -> False], 
+         0.005624591179108407, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: carousel\"", "85.2`", "40.400000000000006`", 
+       "144.20000000000002`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.000016\"", ShowStringCharacters -> False], 
+         0.00001625922801173907, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: video\"", 
+       RowBox[{"-", "0.6000000000000001`"}], 
+       RowBox[{"-", "27.900000000000002`"}], "37.1`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.97\"", ShowStringCharacters -> False], 
+         0.9709217323545052, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"call to action\"", 
+       RowBox[{"-", "36.9`"}], 
+       RowBox[{"-", "50.400000000000006`"}], 
+       RowBox[{"-", "19.8`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.00019\"", ShowStringCharacters -> False], 
+         0.00019197982473140307`, AutoDelete -> True], NumberForm[#, 2]& ]}}, 
+     AutoDelete -> False, GridBoxBackground -> {"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}}, 
+     GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, 
+     GridBoxItemSize -> {
+      "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"], 
+   StyleBox[
+   "\"Instagram, native topics, n = 322, R\.b2 = 0.43\"", Bold, StripOnInput -> 
+    False]},
+  "Labeled",
+  DisplayFunction->(GridBox[{{
+      ItemBox[#2, DefaultBaseStyle -> "LabeledLabel"]}, {
+      TagBox[
+       ItemBox[
+        PaneBox[
+         TagBox[#, "SkipImageSizeLevel"], Alignment -> {Center, Baseline}, 
+         BaselinePosition -> Baseline], DefaultBaseStyle -> "Labeled"], 
+       "SkipImageSizeLevel"]}}, 
+    GridBoxAlignment -> {"Columns" -> {{Center}}, "Rows" -> {{Center}}}, 
+    AutoDelete -> False, 
+    GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+    BaselinePosition -> {2, 1}]& ),
+  InterpretationFunction->(RowBox[{"Labeled", "[", 
+     RowBox[{#, ",", #2, ",", "Top", ",", 
+       RowBox[{"{", "}"}]}], "]"}]& )]], "Output",
+ CellChangeTimes->{4.005538521561536*^9, 4.005538777955532*^9},
+ CellLabel->
+  "Out[452]=",ExpressionUUID->"38d4e649-c3e5-4ea7-9650-48b25610cfdf"]
+}, Open  ]],
+
+Cell["\<\
+Expected: Rankings & Accolades +56.5 [\[Minus]15.2, 188.7]; Faculty & \
+Research \[Minus]52.6 [\[Minus]68.5, \[Minus]28.7]; Admissions & Recruiting \
+\[Minus]49.6 [\[Minus]68.9, \[Minus]18.3]; carousel +85.2 [40.4, 144.2]; \
+video \[Minus]0.6 [\[Minus]27.9, 37.1]; call to action \[Minus]36.9 \
+[\[Minus]50.4, \[Minus]19.8]; R\.b2 0.43.\
+\>", "Text",ExpressionUUID->"b3eca530-6a72-4f57-95ef-938b05962912"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["5b. Instagram with the provisional LinkedIn-aligned topics", \
+"Subsection",ExpressionUUID->"c55c4b6e-d69d-4378-9d05-73b051a40769"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+{XI, nmI} = design[ig, topics, \"topicX\"];
+fitI = olsHC1[XI, Log[ig[[All, \"engagement_rate_common\"]]]];
+effI = effects[fitI, nmI, terms];
+show[effI, \"Instagram, aligned topics, n = \" <> ToString[fitI[\"n\"]] <> \
+\", R\.b2 = \" <> ToString[Round[fitI[\"r2\"], 0.01]]]\
+\>", "Input",
+ CellLabel->
+  "In[453]:=",ExpressionUUID->"1c1ac00b-2a29-4dff-a75f-d6092a6a30de"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TagBox[
+    GridBox[{{
+      "\"term\"", "\"% difference\"", "\"95% CI low\"", "\"95% CI high\"", 
+       "\"p-value\""}, {"\"topic: achievement\"", "63.1`", 
+       RowBox[{"-", "11.5`"}], "200.4`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.12\"", ShowStringCharacters -> False], 
+         0.11619443795070561`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: careers\"", 
+       RowBox[{"-", "16.1`"}], 
+       RowBox[{"-", "47.900000000000006`"}], "35.1`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.47\"", ShowStringCharacters -> False], 
+         0.4687678850262684, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: other\"", 
+       RowBox[{"-", "6.1000000000000005`"}], 
+       RowBox[{"-", "33.5`"}], "32.5`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.72\"", ShowStringCharacters -> False], 
+         0.7181396176422741, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: research\"", 
+       RowBox[{"-", "49.2`"}], 
+       RowBox[{"-", "66.10000000000001`"}], 
+       RowBox[{"-", "24.`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.0011\"", ShowStringCharacters -> False], 
+         0.0010551135198195727`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: student life\"", 
+       RowBox[{"-", "4.6000000000000005`"}], 
+       RowBox[{"-", "35.9`"}], "42.1`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.82\"", ShowStringCharacters -> False], 
+         0.8180625722946901, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: carousel\"", "94.5`", "47.`", "157.20000000000002`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+          RowBox[{"\"4.4\"", "\[Times]", 
+            SuperscriptBox["10", "\"-6\""]}], ShowStringCharacters -> False], 
+         4.3647939960145266`*^-6, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: video\"", "4.9`", 
+       RowBox[{"-", "24.1`"}], "45.`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.77\"", ShowStringCharacters -> False], 
+         0.7733155560980258, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"call to action\"", 
+       RowBox[{"-", "43.1`"}], 
+       RowBox[{"-", "55.2`"}], 
+       RowBox[{"-", "27.700000000000003`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+          RowBox[{"\"5.\"", "\[Times]", 
+            SuperscriptBox["10", "\"-6\""]}], ShowStringCharacters -> False], 
+         5.0484814151374735`*^-6, AutoDelete -> True], NumberForm[#, 2]& ]}}, 
+     AutoDelete -> False, GridBoxBackground -> {"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}}, 
+     GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, 
+     GridBoxItemSize -> {
+      "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"], 
+   StyleBox[
+   "\"Instagram, aligned topics, n = 322, R\.b2 = 0.41\"", Bold, StripOnInput -> 
+    False]},
+  "Labeled",
+  DisplayFunction->(GridBox[{{
+      ItemBox[#2, DefaultBaseStyle -> "LabeledLabel"]}, {
+      TagBox[
+       ItemBox[
+        PaneBox[
+         TagBox[#, "SkipImageSizeLevel"], Alignment -> {Center, Baseline}, 
+         BaselinePosition -> Baseline], DefaultBaseStyle -> "Labeled"], 
+       "SkipImageSizeLevel"]}}, 
+    GridBoxAlignment -> {"Columns" -> {{Center}}, "Rows" -> {{Center}}}, 
+    AutoDelete -> False, 
+    GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+    BaselinePosition -> {2, 1}]& ),
+  InterpretationFunction->(RowBox[{"Labeled", "[", 
+     RowBox[{#, ",", #2, ",", "Top", ",", 
+       RowBox[{"{", "}"}]}], "]"}]& )]], "Output",
+ CellChangeTimes->{4.005538521596774*^9, 4.005538777988007*^9},
+ CellLabel->
+  "Out[456]=",ExpressionUUID->"99e909a4-2fdd-4765-a801-e1d739470421"]
+}, Open  ]],
+
+Cell["\<\
+Expected: achievement +63.1 [\[Minus]11.5, 200.4]; research \[Minus]49.2 [\
+\[Minus]66.1, \[Minus]24.0]; carousel +94.5 [47.0, 157.2]; video +4.9 [\
+\[Minus]24.1, 45.0]; call to action \[Minus]43.1 [\[Minus]55.2, \
+\[Minus]27.7]; R\.b2 0.41.\
+\>", "Text",ExpressionUUID->"3e4fdc9f-d53d-454b-a3a9-36e8c8625d99"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["6. Do the effects differ by platform?", "Section",ExpressionUUID->"1a0ca2ca-3b5b-4cfd-a473-cd713a68d78e"],
+
+Cell["\<\
+Pooled model: separate fixed effects for each school on each platform (so \
+Instagram's much higher baseline engagement is absorbed), plus every topic, \
+format and CTA effect allowed to differ on Instagram. An 'IG x' term is the \
+ratio of the Instagram effect to the LinkedIn effect: \[Minus]40% means the \
+Instagram effect is 40% smaller in multiplicative terms. Joint F-tests ask \
+whether a whole group of effects differs.\
+\>", "Text",ExpressionUUID->"2504fb55-042e-4c3e-9ade-01423ad3cf6a"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+pool = Join[li, ig];
+spOf[r_] := r[\"school\"] <> \" | \" <> r[\"platform\"];
+spList = Union[spOf /@ pool];
+XP = N@Map[Function[r, Join[Boole[spOf[r] == #] & /@ spList,
+      Boole[r[\"topicX\"] == #] & /@ topics, Boole[r[\"format\"] == #] & /@ \
+formats, {r[\"ctaX\"]},
+      r[\"ig\"] Boole[r[\"topicX\"] == #] & /@ topics,
+      r[\"ig\"] Boole[r[\"format\"] == #] & /@ {\"carousel\", \"video\"}, {r[\
+\"ig\"] r[\"ctaX\"]}]], pool];
+nmP = Join[\"fe: \" <> # & /@ spList, \"topic: \" <> # & /@ topics, \"format: \
+\" <> # & /@ formats,
+   {\"call to action\"}, \"IG x topic: \" <> # & /@ topics, \"IG x format: \" \
+<> # & /@ {\"carousel\", \"video\"},
+   {\"IG x call to action\"}];
+fitP = olsHC1[XP, Log[pool[[All, \"engagement_rate_common\"]]]];
+effP = effects[fitP, nmP, {\"IG x\"}];
+show[effP, \"Platform differences (IG effect relative to LinkedIn effect), n \
+= \" <> ToString[fitP[\"n\"]]]\
+\>", "Input",
+ CellLabel->
+  "In[457]:=",ExpressionUUID->"2a3d0a64-2b37-44aa-8425-e82a34da3f8e"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TagBox[
+    GridBox[{{
+      "\"term\"", "\"% difference\"", "\"95% CI low\"", "\"95% CI high\"", 
+       "\"p-value\""}, {"\"IG x topic: achievement\"", 
+       RowBox[{"-", "40.6`"}], 
+       RowBox[{"-", "71.9`"}], "25.6`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.17\"", ShowStringCharacters -> False], 
+         0.17214729649180605`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"IG x topic: careers\"", 
+       RowBox[{"-", "25.8`"}], 
+       RowBox[{"-", "59.900000000000006`"}], "37.300000000000004`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.34\"", ShowStringCharacters -> False], 
+         0.3414865198781316, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"IG x topic: other\"", 
+       RowBox[{"-", "43.2`"}], 
+       RowBox[{"-", "65.4`"}], 
+       RowBox[{"-", "6.6000000000000005`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.026\"", ShowStringCharacters -> False], 
+         0.025816533694442922`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"IG x topic: research\"", 
+       RowBox[{"-", "31.6`"}], 
+       RowBox[{"-", "60.300000000000004`"}], "17.6`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.17\"", ShowStringCharacters -> False], 
+         0.16865694202969395`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"IG x topic: student life\"", 
+       RowBox[{"-", "21.1`"}], 
+       RowBox[{"-", "53.7`"}], "34.5`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.38\"", ShowStringCharacters -> False], 
+         0.3828142338099172, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"IG x format: carousel\"", "25.400000000000002`", 
+       RowBox[{"-", "17.5`"}], "90.5`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.29\"", ShowStringCharacters -> False], 
+         0.28915609195507663`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"IG x format: video\"", "40.800000000000004`", 
+       RowBox[{"-", "21.700000000000003`"}], "153.4`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.25\"", ShowStringCharacters -> False], 
+         0.25282353807413105`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"IG x call to action\"", 
+       RowBox[{"-", "40.6`"}], 
+       RowBox[{"-", "59.`"}], 
+       RowBox[{"-", "13.8`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.0061\"", ShowStringCharacters -> False], 
+         0.006138217861116457, AutoDelete -> True], NumberForm[#, 2]& ]}}, 
+     AutoDelete -> False, GridBoxBackground -> {"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}}, 
+     GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, 
+     GridBoxItemSize -> {
+      "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"], 
+   StyleBox[
+   "\"Platform differences (IG effect relative to LinkedIn effect), n = \
+574\"", Bold, StripOnInput -> False]},
+  "Labeled",
+  DisplayFunction->(GridBox[{{
+      ItemBox[#2, DefaultBaseStyle -> "LabeledLabel"]}, {
+      TagBox[
+       ItemBox[
+        PaneBox[
+         TagBox[#, "SkipImageSizeLevel"], Alignment -> {Center, Baseline}, 
+         BaselinePosition -> Baseline], DefaultBaseStyle -> "Labeled"], 
+       "SkipImageSizeLevel"]}}, 
+    GridBoxAlignment -> {"Columns" -> {{Center}}, "Rows" -> {{Center}}}, 
+    AutoDelete -> False, 
+    GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+    BaselinePosition -> {2, 1}]& ),
+  InterpretationFunction->(RowBox[{"Labeled", "[", 
+     RowBox[{#, ",", #2, ",", "Top", ",", 
+       RowBox[{"{", "}"}]}], "]"}]& )]], "Output",
+ CellChangeTimes->{4.005538521635483*^9, 4.0055387780395527`*^9},
+ CellLabel->
+  "Out[464]=",ExpressionUUID->"eb15fa58-b1e9-472e-b477-83d5a9ec6344"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+wald[prefix_] := Module[{idx = Flatten@Position[nmP, _?(StringStartsQ[#, \
+prefix] &), {1}], bb, VV, q, F},
+   bb = fitP[\"b\"][[idx]]; VV = fitP[\"V\"][[idx, idx]]; q = Length[idx];
+   F = bb.Inverse[VV].bb/q;
+   {prefix, q, Round[F, 0.001], N[1 - CDF[FRatioDistribution[q, fitP[\"n\"] - \
+fitP[\"k\"]], F]]}];
+joint = wald /@ {\"IG x topic\", \"IG x format\", \"IG x call to action\"};
+Grid[Prepend[MapAt[NumberForm[#, 2] &, joint, {All, 4}], {\"effects tested\", \
+\"df\", \"F\", \"p-value\"}],
+  Frame -> All, Background -> {None, {LightGray}}]\
+\>", "Input",
+ CellLabel->
+  "In[465]:=",ExpressionUUID->"05e86f91-915b-4a4b-98a6-47edadfeed68"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "StringStartsQ", "strse", 
+   "\"A string or list of strings is expected at position \\!\\(\\*RowBox[{\\\
+\"1\\\"}]\\) in \\!\\(\\*RowBox[{\\\"StringStartsQ\\\", \\\"[\\\", RowBox[{\\\
+\"List\\\", \\\",\\\", \\\"\\\\\\\"IG x topic\\\\\\\"\\\"}], \
+\\\"]\\\"}]\\).\"", 2, 466, 484, 23230963619201014374, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.005538521640048*^9, 4.005538778047614*^9},
+ CellLabel->
+  "During evaluation of \
+In[465]:=",ExpressionUUID->"7003fd5e-62e2-4455-81f0-5eafb727232d"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "StringStartsQ", "strse", 
+   "\"A string or list of strings is expected at position \\!\\(\\*RowBox[{\\\
+\"1\\\"}]\\) in \\!\\(\\*RowBox[{\\\"StringStartsQ\\\", \\\"[\\\", RowBox[{\\\
+\"List\\\", \\\",\\\", \\\"\\\\\\\"IG x format\\\\\\\"\\\"}], \\\"]\\\"}]\\).\
+\"", 2, 466, 485, 23230963619201014374, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.005538521640048*^9, 4.0055387780519876`*^9},
+ CellLabel->
+  "During evaluation of \
+In[465]:=",ExpressionUUID->"f26704da-f4f7-4f7c-8cfc-fbe1e783e9c7"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "StringStartsQ", "strse", 
+   "\"A string or list of strings is expected at position \\!\\(\\*RowBox[{\\\
+\"1\\\"}]\\) in \\!\\(\\*RowBox[{\\\"StringStartsQ\\\", \\\"[\\\", RowBox[{\\\
+\"List\\\", \\\",\\\", \\\"\\\\\\\"IG x call to action\\\\\\\"\\\"}], \\\"]\\\
+\"}]\\).\"", 2, 466, 486, 23230963619201014374, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.005538521640048*^9, 4.0055387780549307`*^9},
+ CellLabel->
+  "During evaluation of \
+In[465]:=",ExpressionUUID->"f80159aa-8426-40ee-8d41-2561e8ee3d76"],
+
+Cell[BoxData[
+ TemplateBox[{
+  "General", "stop", 
+   "\"Further output of \\!\\(\\*StyleBox[RowBox[{\\\"StringStartsQ\\\", \
+\\\"::\\\", \\\"strse\\\"}], \\\"MessageName\\\"]\\) will be suppressed \
+during this calculation.\"", 2, 466, 487, 23230963619201014374, "Local"},
+  "MessageTemplate",
+  BaseStyle->"MSG"]], "Message",
+ CellChangeTimes->{4.005538521640048*^9, 4.005538778057832*^9},
+ CellLabel->
+  "During evaluation of \
+In[465]:=",ExpressionUUID->"805d8c2d-5ab9-4937-a687-9cc1cf615381"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"effects tested\"\>", "\<\"df\"\>", "\<\"F\"\>", "\<\"p-value\"\>"},
+    {"\<\"IG x topic\"\>", "5", "1.097`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.36\"\>",
+        ShowStringCharacters->False],
+       0.36078629501226034`,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"IG x format\"\>", "2", "0.8300000000000001`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.44\"\>",
+        ShowStringCharacters->False],
+       0.43668233869451,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"IG x call to action\"\>", "1", "7.569`", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.0061\"\>",
+        ShowStringCharacters->False],
+       0.006138217861118012,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]}
+   },
+   AutoDelete->False,
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85]}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.005538521678734*^9, 4.005538778060828*^9},
+ CellLabel->
+  "Out[467]=",ExpressionUUID->"0915773e-2b82-49e8-8dbd-aab401377a8a"]
+}, Open  ]],
+
+Cell["\<\
+Expected: topic F = 1.097, p = 0.36; format F = 0.830, p = 0.44; call to \
+action F = 7.569, p = 0.006. Individual terms: IG x achievement \[Minus]40.6 \
+[\[Minus]71.9, 25.6]; IG x carousel +25.4 [\[Minus]17.5, 90.5]; IG x call to \
+action \[Minus]40.6 [\[Minus]59.0, \[Minus]13.8].\
+\>", "Text",ExpressionUUID->"a559d00b-e0b1-4bac-9265-9a2877a07cf4"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["7. Checks", "Section",ExpressionUUID->"0d9f60d8-21d0-4d2f-9801-6d3dd7bb44bb"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+7a. Face, on the 187 Instagram posts with a face label (unverified labels)\
+\>", "Subsection",ExpressionUUID->"c97635fe-a8bc-4317-bda5-7462800c1879"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+igF = Select[ig, NumberQ[#[\"face_ig\"]] &];
+{XF, nmF} = design[igF, topics, \"topicX\", {\"face_ig\"}];
+fitF = olsHC1[XF, Log[igF[[All, \"engagement_rate_common\"]]]];
+show[effects[fitF, nmF, terms], \"Instagram with face, n = \" <> \
+ToString[fitF[\"n\"]]]   (* face about \[Minus]17%, CI includes 0 *)\
+\>", "Input",
+ CellLabel->
+  "In[468]:=",ExpressionUUID->"65870610-c2b6-48f6-8301-0f7f7b4a3d20"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TagBox[
+    GridBox[{{
+      "\"term\"", "\"% difference\"", "\"95% CI low\"", "\"95% CI high\"", 
+       "\"p-value\""}, {"\"topic: achievement\"", 
+       RowBox[{"-", "17.3`"}], 
+       RowBox[{"-", "65.10000000000001`"}], "96.`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.66\"", ShowStringCharacters -> False], 
+         0.663941509403247, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: careers\"", 
+       RowBox[{"-", "46.400000000000006`"}], 
+       RowBox[{"-", "71.2`"}], "0.`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.05\"", ShowStringCharacters -> False], 
+         0.04994648005180635, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: other\"", 
+       RowBox[{"-", "42.6`"}], 
+       RowBox[{"-", "65.3`"}], 
+       RowBox[{"-", "5.1000000000000005`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.031\"", ShowStringCharacters -> False], 
+         0.03058651550482927, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: research\"", 
+       RowBox[{"-", "63.`"}], 
+       RowBox[{"-", "78.5`"}], 
+       RowBox[{"-", "36.1`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.00042\"", ShowStringCharacters -> False], 
+         0.0004214849325878678, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: student life\"", 
+       RowBox[{"-", "19.700000000000003`"}], 
+       RowBox[{"-", "54.`"}], "40.1`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.44\"", ShowStringCharacters -> False], 
+         0.4380124700625496, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: carousel\"", "74.7`", "25.200000000000003`", 
+       "143.70000000000002`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.0011\"", ShowStringCharacters -> False], 
+         0.0011413953971188828`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"call to action\"", 
+       RowBox[{"-", "44.400000000000006`"}], 
+       RowBox[{"-", "60.7`"}], 
+       RowBox[{"-", "21.3`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.001\"", ShowStringCharacters -> False], 
+         0.0010431915476503129`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"face: face_ig\"", 
+       RowBox[{"-", "17.2`"}], 
+       RowBox[{"-", "40.`"}], "14.3`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.25\"", ShowStringCharacters -> False], 
+         0.2492777772097201, AutoDelete -> True], NumberForm[#, 2]& ]}}, 
+     AutoDelete -> False, GridBoxBackground -> {"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}}, 
+     GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, 
+     GridBoxItemSize -> {
+      "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"], 
+   StyleBox["\"Instagram with face, n = 187\"", Bold, StripOnInput -> False]},
+  
+  "Labeled",
+  DisplayFunction->(GridBox[{{
+      ItemBox[#2, DefaultBaseStyle -> "LabeledLabel"]}, {
+      TagBox[
+       ItemBox[
+        PaneBox[
+         TagBox[#, "SkipImageSizeLevel"], Alignment -> {Center, Baseline}, 
+         BaselinePosition -> Baseline], DefaultBaseStyle -> "Labeled"], 
+       "SkipImageSizeLevel"]}}, 
+    GridBoxAlignment -> {"Columns" -> {{Center}}, "Rows" -> {{Center}}}, 
+    AutoDelete -> False, 
+    GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+    BaselinePosition -> {2, 1}]& ),
+  InterpretationFunction->(RowBox[{"Labeled", "[", 
+     RowBox[{#, ",", #2, ",", "Top", ",", 
+       RowBox[{"{", "}"}]}], "]"}]& )]], "Output",
+ CellChangeTimes->{4.005538521722687*^9, 4.005538778084353*^9},
+ CellLabel->
+  "Out[471]=",ExpressionUUID->"31efd0f8-60b1-4a64-9f79-2766a37b56c8"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["7b. CTA defined as level 3 only", "Subsection",ExpressionUUID->"0f814897-c67b-4c44-8eec-d792112ae805"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+ig3 = Append[#, \"ctaX\" -> Boole[#[\"cta_level_ig\"] >= 3]] & /@ ig;
+{X3, nm3} = design[ig3, topics, \"topicX\"];
+fit3 = olsHC1[X3, Log[ig3[[All, \"engagement_rate_common\"]]]];
+show[effects[fit3, nm3, terms], \"Instagram, CTA = level 3 only\"]   (* CTA \
+about \[Minus]39%, still significant *)\
+\>", "Input",
+ CellLabel->
+  "In[472]:=",ExpressionUUID->"189bab0b-1eb2-4e77-b5c5-70bdd0ae7dfc"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TagBox[
+    GridBox[{{
+      "\"term\"", "\"% difference\"", "\"95% CI low\"", "\"95% CI high\"", 
+       "\"p-value\""}, {"\"topic: achievement\"", "66.2`", 
+       RowBox[{"-", "10.5`"}], "208.70000000000002`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.11\"", ShowStringCharacters -> False], 
+         0.10761757377280867`, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: careers\"", 
+       RowBox[{"-", "9.600000000000001`"}], 
+       RowBox[{"-", "44.300000000000004`"}], "46.6`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.68\"", ShowStringCharacters -> False], 
+         0.6810052126786745, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: other\"", 
+       RowBox[{"-", "0.30000000000000004`"}], 
+       RowBox[{"-", "30.200000000000003`"}], "42.300000000000004`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.99\"", ShowStringCharacters -> False], 
+         0.9857630293940329, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: research\"", 
+       RowBox[{"-", "48.5`"}], 
+       RowBox[{"-", "66.5`"}], 
+       RowBox[{"-", "20.6`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.0027\"", ShowStringCharacters -> False], 
+         0.002731795027049122, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"topic: student life\"", 
+       RowBox[{"-", "2.5`"}], 
+       RowBox[{"-", "34.800000000000004`"}], "45.900000000000006`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.9\"", ShowStringCharacters -> False], 
+         0.9035837425728037, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: carousel\"", "91.2`", "44.`", "153.8`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox[
+          RowBox[{"\"9.6\"", "\[Times]", 
+            SuperscriptBox["10", "\"-6\""]}], ShowStringCharacters -> False], 
+         9.605374510890385*^-6, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"format: video\"", "1.4000000000000001`", 
+       RowBox[{"-", "26.8`"}], "40.5`", 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.93\"", ShowStringCharacters -> False], 
+         0.9344215205437816, AutoDelete -> True], NumberForm[#, 2]& ]}, {
+      "\"call to action\"", 
+       RowBox[{"-", "39.300000000000004`"}], 
+       RowBox[{"-", "53.900000000000006`"}], 
+       RowBox[{"-", "20.`"}], 
+       TagBox[
+        InterpretationBox[
+         StyleBox["\"0.00042\"", ShowStringCharacters -> False], 
+         0.00042008033455287475`, AutoDelete -> True], NumberForm[#, 2]& ]}}, 
+     AutoDelete -> False, GridBoxBackground -> {"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}}, 
+     GridBoxFrame -> {"Columns" -> {{True}}, "Rows" -> {{True}}}, 
+     GridBoxItemSize -> {
+      "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}], "Grid"], 
+   StyleBox["\"Instagram, CTA = level 3 only\"", Bold, StripOnInput -> False]},
+  "Labeled",
+  DisplayFunction->(GridBox[{{
+      ItemBox[#2, DefaultBaseStyle -> "LabeledLabel"]}, {
+      TagBox[
+       ItemBox[
+        PaneBox[
+         TagBox[#, "SkipImageSizeLevel"], Alignment -> {Center, Baseline}, 
+         BaselinePosition -> Baseline], DefaultBaseStyle -> "Labeled"], 
+       "SkipImageSizeLevel"]}}, 
+    GridBoxAlignment -> {"Columns" -> {{Center}}, "Rows" -> {{Center}}}, 
+    AutoDelete -> False, 
+    GridBoxItemSize -> {"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+    BaselinePosition -> {2, 1}]& ),
+  InterpretationFunction->(RowBox[{"Labeled", "[", 
+     RowBox[{#, ",", #2, ",", "Top", ",", 
+       RowBox[{"{", "}"}]}], "]"}]& )]], "Output",
+ CellChangeTimes->{4.005538521758766*^9, 4.005538778119309*^9},
+ CellLabel->
+  "Out[475]=",ExpressionUUID->"f7b52dc6-b672-4a80-853c-85f94a3a24a0"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["7c. Do the platforms rank topics the same way?", "Subsection",ExpressionUUID->"13886dda-fd36-47a6-a7d7-02e5de097b7d"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+medBy[data_, col_] := GroupBy[data, #[col] &, 100. Median[#[[All, \
+\"engagement_rate_common\"]]] &];
+mL = medBy[li, \"topicX\"]; mI = medBy[ig, \"topicX\"]; ks = \
+Sort@Intersection[Keys[mL], Keys[mI]];
+Grid[Prepend[Transpose[{ks, Round[Lookup[mL, ks], 0.001], Round[Lookup[mI, \
+ks], 0.001]}],
+   {\"aligned topic\", \"LinkedIn median %\", \"Instagram median %\"}], Frame \
+-> All, Background -> {None, {LightGray}}]
+SpearmanRho[Lookup[mL, ks], Lookup[mI, ks]]   (* expect about 0.94 *)\
+\>", "Input",
+ CellLabel->
+  "In[476]:=",ExpressionUUID->"1d36723a-6c68-425a-a2e3-3bcab68bc24b"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"aligned topic\"\>", "\<\"LinkedIn median %\"\>", "\<\"Instagram \
+median %\"\>"},
+    {"\<\"achievement\"\>", "0.195`", "2.235`"},
+    {"\<\"careers\"\>", "0.057`", "0.8230000000000001`"},
+    {"\<\"event\"\>", "0.073`", "1.137`"},
+    {"\<\"other\"\>", "0.114`", "1.178`"},
+    {"\<\"research\"\>", "0.04`", "0.301`"},
+    {"\<\"student life\"\>", "0.076`", "0.857`"}
+   },
+   AutoDelete->False,
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85]}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{4.005538521768448*^9, 4.0055387781256227`*^9},
+ CellLabel->
+  "Out[478]=",ExpressionUUID->"dee55205-3885-4214-ba9f-3fb4608e913d"],
+
+Cell[BoxData["0.9428571428571428`"], "Output",
+ CellChangeTimes->{4.005538521768448*^9, 4.005538778127034*^9},
+ CellLabel->
+  "Out[479]=",ExpressionUUID->"74806d77-48cb-4073-baa6-991fcd68ae2a"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["8. Chart: effects with 95% CIs on both platforms", "Section",ExpressionUUID->"1af86fc1-37bd-4779-9315-a26acd287a5e"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+cmp = {\"topic: achievement\", \"topic: student life\", \"topic: careers\", \
+\"topic: other\", \"topic: research\",
+   \"format: carousel\", \"format: video\", \"call to action\"};
+pick[eff_] := Lookup[AssociationThread[eff[[All, 1]] -> eff], cmp];
+pts[eff_, off_] := MapIndexed[{Around[#1[[2]], {#1[[2]] - #1[[3]], #1[[4]] - \
+#1[[2]]}],
+      Length[cmp] + 1 - First[#2] + off} &, pick[eff]];
+forest = ListPlot[{pts[effL, 0.15], pts[effI, -0.15]},
+   PlotStyle -> {RGBColor[\"#13294B\"], RGBColor[\"#D9541E\"]}, PlotLegends \
+-> {\"LinkedIn\", \"Instagram\"},
+   Frame -> True, FrameTicks -> {{Transpose[{Range[Length[cmp], 1, -1], \
+cmp}], None}, {Automatic, None}},
+   GridLines -> {{0}, None}, PlotRange -> All, ImageSize -> 750,
+   FrameLabel -> {\"% difference in engagement rate (95% CI), school held \
+constant\", None},
+   PlotLabel -> \"Topic, format and CTA associations: LinkedIn vs Instagram\"]\
+\>", "Input",
+ CellLabel->
+  "In[480]:=",ExpressionUUID->"4a618069-e4a8-414c-86e1-24172670e971"],
+
+Cell[BoxData[
+ TemplateBox[{
+   GraphicsBox[{{{{{
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{{
+            LineBox[{{77.80000000000001, 8.15}, {174.70000000000002`, 8.15}}], 
+            
+            LineBox[{{174.70000000000002`, 8.15}, {324.40000000000003`, 
+             8.15}}]}, {}}, Antialiasing -> False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{{
+            LineBox[{{-15.299999999999997`, 7.15}, {21., 7.15}}], 
+            LineBox[{{21., 7.15}, {72.9, 7.15}}]}, {}}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{{
+            LineBox[{{-23.5, 6.15}, {13., 6.15}}], 
+            LineBox[{{13., 6.15}, {67., 6.15}}]}, {}}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{{
+            LineBox[{{15.200000000000003`, 5.15}, {65.2, 5.15}}], 
+            LineBox[{{65.2, 5.15}, {136.9, 5.15}}]}, {}}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{{
+            
+            LineBox[{{-48.400000000000006`, 4.15}, {-25.700000000000003`, 
+             4.15}}], 
+            
+            LineBox[{{-25.700000000000003`, 4.15}, {6.899999999999999, 
+             4.15}}]}, {}}, Antialiasing -> False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{{
+            
+            LineBox[{{13.399999999999999`, 3.1500000000000004`}, {55.1, 
+             3.1500000000000004`}}], 
+            
+            LineBox[{{55.1, 3.1500000000000004`}, {112.2, 
+             3.1500000000000004`}}]}, {}}, Antialiasing -> False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{{
+            
+            LineBox[{{-54.6, 2.1500000000000004`}, {-25.5, 
+             2.1500000000000004`}}], 
+            
+            LineBox[{{-25.5, 2.1500000000000004`}, {22., 
+             2.1500000000000004`}}]}, {}}, Antialiasing -> False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{{
+            
+            LineBox[{{-28.1, 1.1500000000000004`}, {-4.2, 
+             1.1500000000000004`}}], 
+            
+            LineBox[{{-4.2, 1.1500000000000004`}, {27.6, 
+             1.1500000000000004`}}]}, {}}, Antialiasing -> False]}}, {{
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{{
+            LineBox[{{-11.499999999999993`, 7.85}, {63.1, 7.85}}], 
+            LineBox[{{63.1, 7.85}, {200.4, 7.85}}]}, {}}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{{
+            LineBox[{{-35.9, 6.85}, {-4.6000000000000005`, 6.85}}], 
+            LineBox[{{-4.6000000000000005`, 6.85}, {42.1, 6.85}}]}, {}}, 
+          Antialiasing -> False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{{
+            LineBox[{{-47.900000000000006`, 5.85}, {-16.1, 5.85}}], 
+            LineBox[{{-16.1, 5.85}, {35.1, 5.85}}]}, {}}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{{
+            LineBox[{{-33.5, 4.85}, {-6.1000000000000005`, 4.85}}], 
+            LineBox[{{-6.1000000000000005`, 4.85}, {32.5, 4.85}}]}, {}}, 
+          Antialiasing -> False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{{
+            
+            LineBox[{{-66.10000000000001, 3.8499999999999996`}, {-49.2, 
+             3.8499999999999996`}}], 
+            
+            LineBox[{{-49.2, 3.8499999999999996`}, {-24., 
+             3.8499999999999996`}}]}, {}}, Antialiasing -> False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{{
+            
+            LineBox[{{47., 2.8499999999999996`}, {94.5, 
+             2.8499999999999996`}}], 
+            
+            LineBox[{{94.5, 2.8499999999999996`}, {157.20000000000002`, 
+             2.8499999999999996`}}]}, {}}, Antialiasing -> False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{{
+            
+            LineBox[{{-24.1, 1.8499999999999996`}, {4.9, 
+             1.8499999999999996`}}], 
+            
+            LineBox[{{4.9, 1.8499999999999996`}, {45., 
+             1.8499999999999996`}}]}, {}}, Antialiasing -> False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{{
+            
+            LineBox[{{-55.2, 0.8499999999999996}, {-43.1, 
+             0.8499999999999996}}], 
+            
+            LineBox[{{-43.1, 0.8499999999999996}, {-27.700000000000003`, 
+             0.8499999999999996}}]}, {}}, Antialiasing -> False]}}}, {{{
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{324.40000000000003`, 8.15}, 
+               Offset[{0, 3}, {324.40000000000003`, 8.15}]}, {{
+               324.40000000000003`, 8.15}, 
+               Offset[{0, -3}, {324.40000000000003`, 8.15}]}, {{
+               77.80000000000001, 8.15}, 
+               Offset[{0, 3}, {77.80000000000001, 8.15}]}, {{
+               77.80000000000001, 8.15}, 
+               Offset[{0, -3}, {77.80000000000001, 8.15}]}}], {{{1., 0.}, {0.,
+              1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{72.9, 7.15}, 
+               Offset[{0, 3}, {72.9, 7.15}]}, {{72.9, 7.15}, 
+               Offset[{0, -3}, {72.9, 7.15}]}, {{-15.299999999999997`, 7.15}, 
+               
+               
+               Offset[{0, 3}, {-15.299999999999997`, 
+                7.15}]}, {{-15.299999999999997`, 7.15}, 
+               Offset[{0, -3}, {-15.299999999999997`, 7.15}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{67., 6.15}, 
+               Offset[{0, 3}, {67., 6.15}]}, {{67., 6.15}, 
+               Offset[{0, -3}, {67., 6.15}]}, {{-23.5, 6.15}, 
+               Offset[{0, 3}, {-23.5, 6.15}]}, {{-23.5, 6.15}, 
+               Offset[{0, -3}, {-23.5, 6.15}]}}], {{{1., 0.}, {0., 1.}}, {0., 
+             0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{136.9, 5.15}, 
+               Offset[{0, 3}, {136.9, 5.15}]}, {{136.9, 5.15}, 
+               Offset[{0, -3}, {136.9, 5.15}]}, {{15.200000000000003`, 5.15}, 
+               
+               Offset[{0, 3}, {15.200000000000003`, 5.15}]}, {{
+               15.200000000000003`, 5.15}, 
+               Offset[{0, -3}, {15.200000000000003`, 5.15}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{6.899999999999999, 4.15}, 
+               Offset[{0, 3}, {6.899999999999999, 4.15}]}, {{
+               6.899999999999999, 4.15}, 
+               
+               Offset[{0, -3}, {6.899999999999999, 
+                4.15}]}, {{-48.400000000000006`, 4.15}, 
+               
+               Offset[{0, 3}, {-48.400000000000006`, 
+                4.15}]}, {{-48.400000000000006`, 4.15}, 
+               Offset[{0, -3}, {-48.400000000000006`, 4.15}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{112.2, 3.1500000000000004`}, 
+               Offset[{0, 3}, {112.2, 3.1500000000000004`}]}, {{112.2, 
+               3.1500000000000004`}, 
+               Offset[{0, -3}, {112.2, 3.1500000000000004`}]}, {{
+               13.399999999999999`, 3.1500000000000004`}, 
+               Offset[{0, 3}, {13.399999999999999`, 3.1500000000000004`}]}, {{
+               13.399999999999999`, 3.1500000000000004`}, 
+               
+               Offset[{0, -3}, {13.399999999999999`, 
+                3.1500000000000004`}]}}], {{{1., 0.}, {0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{22., 2.1500000000000004`}, 
+               Offset[{0, 3}, {22., 2.1500000000000004`}]}, {{22., 
+               2.1500000000000004`}, 
+               Offset[{0, -3}, {22., 2.1500000000000004`}]}, {{-54.6, 
+               2.1500000000000004`}, 
+               Offset[{0, 3}, {-54.6, 2.1500000000000004`}]}, {{-54.6, 
+               2.1500000000000004`}, 
+               Offset[{0, -3}, {-54.6, 2.1500000000000004`}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{27.6, 1.1500000000000004`}, 
+               Offset[{0, 3}, {27.6, 1.1500000000000004`}]}, {{27.6, 
+               1.1500000000000004`}, 
+               Offset[{0, -3}, {27.6, 1.1500000000000004`}]}, {{-28.1, 
+               1.1500000000000004`}, 
+               Offset[{0, 3}, {-28.1, 1.1500000000000004`}]}, {{-28.1, 
+               1.1500000000000004`}, 
+               Offset[{0, -3}, {-28.1, 1.1500000000000004`}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}}, {{
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{200.4, 7.85}, 
+               Offset[{0, 3}, {200.4, 7.85}]}, {{200.4, 7.85}, 
+               Offset[{0, -3}, {200.4, 7.85}]}, {{-11.499999999999993`, 7.85}, 
+               
+               Offset[{0, 3}, {-11.499999999999993`, 
+                7.85}]}, {{-11.499999999999993`, 7.85}, 
+               Offset[{0, -3}, {-11.499999999999993`, 7.85}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{42.1, 6.85}, 
+               Offset[{0, 3}, {42.1, 6.85}]}, {{42.1, 6.85}, 
+               Offset[{0, -3}, {42.1, 6.85}]}, {{-35.9, 6.85}, 
+               Offset[{0, 3}, {-35.9, 6.85}]}, {{-35.9, 6.85}, 
+               Offset[{0, -3}, {-35.9, 6.85}]}}], {{{1., 0.}, {0., 1.}}, {0., 
+             0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{35.1, 5.85}, 
+               Offset[{0, 3}, {35.1, 5.85}]}, {{35.1, 5.85}, 
+               Offset[{0, -3}, {35.1, 5.85}]}, {{-47.900000000000006`, 5.85}, 
+               
+               
+               Offset[{0, 3}, {-47.900000000000006`, 
+                5.85}]}, {{-47.900000000000006`, 5.85}, 
+               Offset[{0, -3}, {-47.900000000000006`, 5.85}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{32.5, 4.85}, 
+               Offset[{0, 3}, {32.5, 4.85}]}, {{32.5, 4.85}, 
+               Offset[{0, -3}, {32.5, 4.85}]}, {{-33.5, 4.85}, 
+               Offset[{0, 3}, {-33.5, 4.85}]}, {{-33.5, 4.85}, 
+               Offset[{0, -3}, {-33.5, 4.85}]}}], {{{1., 0.}, {0., 1.}}, {0., 
+             0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{-24., 3.8499999999999996`}, 
+               Offset[{0, 3}, {-24., 3.8499999999999996`}]}, {{-24., 
+               3.8499999999999996`}, 
+               
+               Offset[{0, -3}, {-24., 
+                3.8499999999999996`}]}, {{-66.10000000000001, 
+               3.8499999999999996`}, 
+               
+               Offset[{0, 3}, {-66.10000000000001, 
+                3.8499999999999996`}]}, {{-66.10000000000001, 
+               3.8499999999999996`}, 
+               
+               Offset[{0, -3}, {-66.10000000000001, 
+                3.8499999999999996`}]}}], {{{1., 0.}, {0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{157.20000000000002`, 2.8499999999999996`}, 
+               Offset[{0, 3}, {157.20000000000002`, 2.8499999999999996`}]}, {{
+               157.20000000000002`, 2.8499999999999996`}, 
+               
+               Offset[{0, -3}, {157.20000000000002`, 
+                2.8499999999999996`}]}, {{47., 2.8499999999999996`}, 
+               Offset[{0, 3}, {47., 2.8499999999999996`}]}, {{47., 
+               2.8499999999999996`}, 
+               Offset[{0, -3}, {47., 2.8499999999999996`}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{45., 1.8499999999999996`}, 
+               Offset[{0, 3}, {45., 1.8499999999999996`}]}, {{45., 
+               1.8499999999999996`}, 
+               Offset[{0, -3}, {45., 1.8499999999999996`}]}, {{-24.1, 
+               1.8499999999999996`}, 
+               Offset[{0, 3}, {-24.1, 1.8499999999999996`}]}, {{-24.1, 
+               1.8499999999999996`}, 
+               Offset[{0, -3}, {-24.1, 1.8499999999999996`}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}, {
+         RGBColor[
+         0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+         StyleBox[{
+           GeometricTransformationBox[
+            LineBox[{{{-27.700000000000003`, 0.8499999999999996}, 
+               
+               Offset[{0, 3}, {-27.700000000000003`, 
+                0.8499999999999996}]}, {{-27.700000000000003`, 
+               0.8499999999999996}, 
+               
+               Offset[{0, -3}, {-27.700000000000003`, 
+                0.8499999999999996}]}, {{-55.2, 0.8499999999999996}, 
+               Offset[{0, 3}, {-55.2, 0.8499999999999996}]}, {{-55.2, 
+               0.8499999999999996}, 
+               Offset[{0, -3}, {-55.2, 0.8499999999999996}]}}], {{{1., 0.}, {
+             0., 1.}}, {0., 0.}}], 
+           GeometricTransformationBox[
+            LineBox[{}], {{{1., 0.}, {0., 1.}}, {0., 0.}}]}, Antialiasing -> 
+          False]}}}}, 
+     InterpretationBox[{
+       TagBox[{
+         TagBox[{
+           RGBColor[
+           0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+           PointSize[0.012833333333333334`], 
+           AbsoluteThickness[2], 
+           
+           PointBox[{{174.70000000000002`, 8.15}, {21., 7.15}, {13., 6.15}, {
+            65.2, 5.15}, {-25.700000000000003`, 4.15}, {55.1, 
+            3.1500000000000004`}, {-25.5, 2.1500000000000004`}, {-4.2, 
+            1.1500000000000004`}}]}, 
+          Annotation[#, "Charting`Private`Tag#1"]& ], 
+         TagBox[{
+           RGBColor[
+           0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`], 
+           PointSize[0.012833333333333334`], 
+           AbsoluteThickness[2], 
+           
+           PointBox[{{63.1, 7.85}, {-4.6000000000000005`, 6.85}, {-16.1, 
+            5.85}, {-6.1000000000000005`, 4.85}, {-49.2, 
+            3.8499999999999996`}, {94.5, 2.8499999999999996`}, {4.9, 
+            1.8499999999999996`}, {-43.1, 0.8499999999999996}}]}, 
+          Annotation[#, "Charting`Private`Tag#2"]& ]}, {
+        "WolframDynamicHighlight", <|
+         "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>}], 
+       StyleBox[
+        DynamicBox[
+         (Charting`HighlightActionBox["DynamicHighlight", {}, 
+          Slot["HighlightElements"], 
+          Slot["LayoutOptions"], 
+          Slot["Meta"], 
+          Charting`HighlightActionFunction["DynamicHighlight", {{
+             Annotation[{
+               Directive[
+                PointSize[0.012833333333333334`], 
+                AbsoluteThickness[2], 
+                RGBColor[
+                0.07450980392156863, 0.1607843137254902, 
+                 0.29411764705882354`]], 
+               
+               Point[{{174.70000000000002`, 8.15}, {21., 7.15}, {13., 6.15}, {
+                65.2, 5.15}, {-25.700000000000003`, 4.15}, {55.1, 
+                3.1500000000000004`}, {-25.5, 2.1500000000000004`}, {-4.2, 
+                1.1500000000000004`}}]}, "Charting`Private`Tag#1"], 
+             Annotation[{
+               Directive[
+                PointSize[0.012833333333333334`], 
+                AbsoluteThickness[2], 
+                RGBColor[
+                0.8509803921568627, 0.32941176470588235`, 
+                 0.11764705882352941`]], 
+               
+               Point[{{63.1, 7.85}, {-4.6000000000000005`, 6.85}, {-16.1, 
+                5.85}, {-6.1000000000000005`, 4.85}, {-49.2, 
+                3.8499999999999996`}, {94.5, 2.8499999999999996`}, {4.9, 
+                1.8499999999999996`}, {-43.1, 0.8499999999999996}}]}, 
+              "Charting`Private`Tag#2"]}}, <|
+           "HighlightElements" -> <|
+             "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+            "LayoutOptions" -> <|
+             "PanelPlotLayout" -> <||>, 
+              "PlotRange" -> {{-66.10000000000001, 324.40000000000003`}, {
+                0, 8.15}}, "Frame" -> {{True, True}, {True, True}}, 
+              "AxesOrigin" -> {0, 0}, "ImageSize" -> {750, 750/GoldenRatio}, 
+              "Axes" -> {True, True}, "LabelStyle" -> {}, "AspectRatio" -> 
+              GoldenRatio^(-1), "DefaultStyle" -> {
+                Directive[
+                 PointSize[0.012833333333333334`], 
+                 AbsoluteThickness[2], 
+                 RGBColor[
+                 0.8509803921568627, 0.32941176470588235`, 
+                  0.11764705882352941`]], 
+                Directive[
+                 PointSize[0.012833333333333334`], 
+                 AbsoluteThickness[2], 
+                 RGBColor[
+                 0.07450980392156863, 0.1607843137254902, 
+                  0.29411764705882354`]]}, 
+              "HighlightLabelingFunctions" -> <|
+               "CoordinatesToolOptions" -> ({
+                  (Identity[#]& )[
+                   Part[#, 1]], 
+                  (Identity[#]& )[
+                   Part[#, 2]]}& ), 
+                "ScalingFunctions" -> {{Identity, Identity}, {
+                  Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+              False|>, 
+            "Meta" -> <|
+             "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+              "Function" -> ListPlot, "GroupHighlight" -> False|>|>]]& )[<|
+          "HighlightElements" -> <|
+            "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+           "LayoutOptions" -> <|
+            "PanelPlotLayout" -> <||>, 
+             "PlotRange" -> {{-66.10000000000001, 324.40000000000003`}, {
+               0, 8.15}}, "Frame" -> {{True, True}, {True, True}}, 
+             "AxesOrigin" -> {0, 0}, "ImageSize" -> {750, 750/GoldenRatio}, 
+             "Axes" -> {True, True}, "LabelStyle" -> {}, "AspectRatio" -> 
+             GoldenRatio^(-1), "DefaultStyle" -> {
+               Directive[
+                PointSize[0.012833333333333334`], 
+                AbsoluteThickness[2], 
+                RGBColor[
+                0.8509803921568627, 0.32941176470588235`, 
+                 0.11764705882352941`]], 
+               Directive[
+                PointSize[0.012833333333333334`], 
+                AbsoluteThickness[2], 
+                RGBColor[
+                0.07450980392156863, 0.1607843137254902, 
+                 0.29411764705882354`]]}, 
+             "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+                 (Identity[#]& )[
+                  Part[#, 1]], 
+                 (Identity[#]& )[
+                  Part[#, 2]]}& ), 
+               "ScalingFunctions" -> {{Identity, Identity}, {
+                 Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> 
+             False|>, 
+           "Meta" -> <|
+            "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, 
+             "Function" -> ListPlot, "GroupHighlight" -> False|>|>], 
+         ImageSizeCache -> {{4.503599627370496*^15, -4.503599627370496*^15}, {
+          4.503599627370496*^15, -4.503599627370496*^15}}], Selectable -> 
+        False]}, 
+      Annotation[{{
+         Annotation[{
+           Directive[
+            PointSize[0.012833333333333334`], 
+            AbsoluteThickness[2], 
+            RGBColor[
+            0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+           
+           Point[{{174.70000000000002`, 8.15}, {21., 7.15}, {13., 6.15}, {
+            65.2, 5.15}, {-25.700000000000003`, 4.15}, {55.1, 
+            3.1500000000000004`}, {-25.5, 2.1500000000000004`}, {-4.2, 
+            1.1500000000000004`}}]}, "Charting`Private`Tag#1"], 
+         Annotation[{
+           Directive[
+            PointSize[0.012833333333333334`], 
+            AbsoluteThickness[2], 
+            RGBColor[
+            0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`]], 
+           
+           
+           Point[{{63.1, 7.85}, {-4.6000000000000005`, 6.85}, {-16.1, 
+            5.85}, {-6.1000000000000005`, 4.85}, {-49.2, 
+            3.8499999999999996`}, {94.5, 2.8499999999999996`}, {4.9, 
+            1.8499999999999996`}, {-43.1, 0.8499999999999996}}]}, 
+          "Charting`Private`Tag#2"]}}, <|
+       "HighlightElements" -> <|
+         "Label" -> {"XYLabel"}, "Ball" -> {"IndicatedBall"}|>, 
+        "LayoutOptions" -> <|
+         "PanelPlotLayout" -> <||>, 
+          "PlotRange" -> {{-66.10000000000001, 324.40000000000003`}, {
+            0, 8.15}}, "Frame" -> {{True, True}, {True, True}}, 
+          "AxesOrigin" -> {0, 0}, "ImageSize" -> {750, 750/GoldenRatio}, 
+          "Axes" -> {True, True}, "LabelStyle" -> {}, "AspectRatio" -> 
+          GoldenRatio^(-1), "DefaultStyle" -> {
+            Directive[
+             PointSize[0.012833333333333334`], 
+             AbsoluteThickness[2], 
+             RGBColor[
+             0.8509803921568627, 0.32941176470588235`, 0.11764705882352941`]], 
+            Directive[
+             PointSize[0.012833333333333334`], 
+             AbsoluteThickness[2], 
+             RGBColor[
+             0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]]},
+           "HighlightLabelingFunctions" -> <|"CoordinatesToolOptions" -> ({
+              (Identity[#]& )[
+               Part[#, 1]], 
+              (Identity[#]& )[
+               Part[#, 2]]}& ), 
+            "ScalingFunctions" -> {{Identity, Identity}, {
+              Identity, Identity}}|>, "Primitives" -> {}, "GCFlag" -> False|>,
+         "Meta" -> <|
+         "DefaultHighlight" -> {"Dynamic", None}, "Index" -> {}, "Function" -> 
+          ListPlot, "GroupHighlight" -> False|>|>, 
+       "DynamicHighlight"]], {{}, {}}}, AspectRatio -> 
+    NCache[GoldenRatio^(-1), 0.6180339887498948], Axes -> {True, True}, 
+    AxesLabel -> {None, None}, AxesOrigin -> {0, 0}, 
+    DefaultBaseStyle -> {"PlotGraphics", "Graphics"}, DisplayFunction -> 
+    Identity, Frame -> {{True, True}, {True, True}}, 
+    FrameLabel -> {{None, None}, {
+       FormBox[
+        TagBox[
+        "\"% difference in engagement rate (95% CI), school held constant\"", 
+         HoldForm], TraditionalForm], None}}, FrameTicks -> {{{{8, 
+         FormBox["\"topic: achievement\"", TraditionalForm]}, {7, 
+         FormBox["\"topic: student life\"", TraditionalForm]}, {6, 
+         FormBox["\"topic: careers\"", TraditionalForm]}, {5, 
+         FormBox["\"topic: other\"", TraditionalForm]}, {4, 
+         FormBox["\"topic: research\"", TraditionalForm]}, {3, 
+         FormBox["\"format: carousel\"", TraditionalForm]}, {2, 
+         FormBox["\"format: video\"", TraditionalForm]}, {1, 
+         FormBox["\"call to action\"", TraditionalForm]}}, None}, {
+      Automatic, None}}, GridLines -> {{0}, None}, GridLinesStyle -> Directive[
+      GrayLevel[0.5, 0.4]], ImageSize -> 750, 
+    Method -> {
+     "AxisPadding" -> Scaled[0.02], "DefaultBoundaryStyle" -> Automatic, 
+      "DefaultGraphicsInteraction" -> {
+       "Version" -> 1.2, "TrackMousePosition" -> {True, False}, 
+        "Effects" -> {
+         "Highlight" -> {"ratio" -> 2}, "HighlightPoint" -> {"ratio" -> 2}, 
+          "Droplines" -> {
+           "freeformCursorMode" -> True, 
+            "placement" -> {"x" -> "All", "y" -> "None"}}}}, 
+      "DefaultMeshStyle" -> AbsolutePointSize[6], "DefaultPlotStyle" -> {
+        Directive[
+         RGBColor[0.24, 0.6, 0.8], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.95, 0.627, 0.1425], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.455, 0.7, 0.21], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.922526, 0.385626, 0.209179], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.578, 0.51, 0.85], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.772079, 0.431554, 0.102387], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0., 0.6, 0.6], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.9, 0.36, 0.684], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.56, 0.7, 0.], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.9, 0.54, 0.], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.585, 0.5976, 0.9], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.9, 0.45, 0.45], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[0.7632186717367254, 0.8174402144034898, 0.], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[
+         0.8554632469481959, 0.24885384718327969`, 0.8334053873948551], 
+         AbsoluteThickness[2]], 
+        Directive[
+         RGBColor[
+         0.032972823413648836`, 0.7396719749139476, 0.534700104525218], 
+         AbsoluteThickness[2]]}, "DomainPadding" -> Scaled[0.02], 
+      "PointSizeFunction" -> "SmallPointSize", "RangePadding" -> Scaled[0.05],
+       "OptimizePlotMarkers" -> True, "IncludeHighlighting" -> Automatic, 
+      "HighlightStyle" -> Automatic, "OptimizePlotMarkers" -> True, 
+      "IncludeHighlighting" -> "CurrentPoint", "HighlightStyle" -> Automatic, 
+      "OptimizePlotMarkers" -> True, 
+      "CoordinatesToolOptions" -> {"DisplayFunction" -> ({
+          (Identity[#]& )[
+           Part[#, 1]], 
+          (Identity[#]& )[
+           Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+          (Identity[#]& )[
+           Part[#, 1]], 
+          (Identity[#]& )[
+           Part[#, 2]]}& )}}, PlotInteractivity :> True, PlotLabel -> 
+    FormBox["\"Topic, format and CTA associations: LinkedIn vs Instagram\"", 
+      TraditionalForm], 
+    PlotRange -> {{-66.10000000000001, 324.40000000000003`}, {0, 8.15}}, 
+    PlotRangeClipping -> True, PlotRangePadding -> {{
+       Scaled[0.02], 
+       Scaled[0.02]}, {
+       Scaled[0.02], 
+       Scaled[0.05]}}, Ticks -> {Automatic, Automatic}], 
+   FormBox[
+    FormBox[
+     TemplateBox[{"\"LinkedIn\"", "\"Instagram\""}, "PointLegend", 
+      DisplayFunction -> (FormBox[
+        StyleBox[
+         StyleBox[
+          PaneBox[
+           TagBox[
+            GridBox[{{
+               TagBox[
+                GridBox[{{
+                   GraphicsBox[{{}, {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    AbsoluteThickness[2], 
+                    RGBColor[
+                    0.07450980392156863, 0.1607843137254902, 
+                    0.29411764705882354`]], {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    AbsoluteThickness[2], 
+                    RGBColor[
+                    0.07450980392156863, 0.1607843137254902, 
+                    0.29411764705882354`]], 
+                    PointBox[
+                    NCache[{
+                    Scaled[{
+                    Rational[1, 2], 
+                    Rational[1, 2]}]}, {
+                    Scaled[{0.5, 0.5}]}]]}}}, AspectRatio -> Full, 
+                    ImageSize -> {10, 12.5}, PlotRangePadding -> None, 
+                    ImagePadding -> Automatic, 
+                    BaselinePosition -> (Scaled[0.18000000000000002`] -> 
+                    Baseline)], #}, {
+                   GraphicsBox[{{}, {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    AbsoluteThickness[2], 
+                    RGBColor[
+                    0.8509803921568627, 0.32941176470588235`, 
+                    0.11764705882352941`]], {
+                    Directive[
+                    EdgeForm[
+                    Directive[
+                    Opacity[0.3], 
+                    GrayLevel[0]]], 
+                    PointSize[0.5], 
+                    AbsoluteThickness[2], 
+                    RGBColor[
+                    0.8509803921568627, 0.32941176470588235`, 
+                    0.11764705882352941`]], 
+                    PointBox[
+                    NCache[{
+                    Scaled[{
+                    Rational[1, 2], 
+                    Rational[1, 2]}]}, {
+                    Scaled[{0.5, 0.5}]}]]}}}, AspectRatio -> Full, 
+                    ImageSize -> {10, 12.5}, PlotRangePadding -> None, 
+                    ImagePadding -> Automatic, 
+                    BaselinePosition -> (Scaled[0.18000000000000002`] -> 
+                    Baseline)], #2}}, 
+                 GridBoxAlignment -> {
+                  "Columns" -> {Center, Left}, "Rows" -> {{Baseline}}}, 
+                 AutoDelete -> False, 
+                 GridBoxDividers -> {
+                  "Columns" -> {{False}}, "Rows" -> {{False}}}, 
+                 GridBoxItemSize -> {"Columns" -> {{All}}, "Rows" -> {{All}}},
+                  GridBoxSpacings -> {
+                  "Columns" -> {{0.5}}, "Rows" -> {{0.8}}}], "Grid"]}}, 
+             GridBoxAlignment -> {"Columns" -> {{Left}}, "Rows" -> {{Top}}}, 
+             AutoDelete -> False, 
+             GridBoxItemSize -> {
+              "Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}, 
+             GridBoxSpacings -> {"Columns" -> {{1}}, "Rows" -> {{0}}}], 
+            "Grid"], Alignment -> Left, AppearanceElements -> None, 
+           ImageMargins -> {{5, 5}, {5, 5}}, ImageSizeAction -> 
+           "ResizeToFit"], LineIndent -> 0, StripOnInput -> False], {
+         FontFamily -> "Arial"}, Background -> Automatic, StripOnInput -> 
+         False], TraditionalForm]& ), 
+      InterpretationFunction :> (RowBox[{"PointLegend", "[", 
+         RowBox[{
+           RowBox[{"{", 
+             RowBox[{
+               RowBox[{"Directive", "[", 
+                 RowBox[{
+                   RowBox[{"PointSize", "[", "0.012833333333333334`", "]"}], 
+                   ",", 
+                   RowBox[{"AbsoluteThickness", "[", "2", "]"}], ",", 
+                   
+                   TemplateBox[<|
+                    "color" -> 
+                    RGBColor[
+                    0.07450980392156863, 0.1607843137254902, 
+                    0.29411764705882354`]|>, "RGBColorSwatchTemplate"]}], 
+                 "]"}], ",", 
+               RowBox[{"Directive", "[", 
+                 RowBox[{
+                   RowBox[{"PointSize", "[", "0.012833333333333334`", "]"}], 
+                   ",", 
+                   RowBox[{"AbsoluteThickness", "[", "2", "]"}], ",", 
+                   
+                   TemplateBox[<|
+                    "color" -> 
+                    RGBColor[
+                    0.8509803921568627, 0.32941176470588235`, 
+                    0.11764705882352941`]|>, "RGBColorSwatchTemplate"]}], 
+                 "]"}]}], "}"}], ",", 
+           RowBox[{"{", 
+             RowBox[{#, ",", #2}], "}"}], ",", 
+           RowBox[{"LegendMarkers", "\[Rule]", 
+             RowBox[{"{", 
+               RowBox[{
+                 RowBox[{"{", 
+                   RowBox[{"False", ",", "Automatic"}], "}"}], ",", 
+                 RowBox[{"{", 
+                   RowBox[{"False", ",", "Automatic"}], "}"}]}], "}"}]}], ",", 
+           RowBox[{"Joined", "\[Rule]", 
+             RowBox[{"{", 
+               RowBox[{"False", ",", "False"}], "}"}]}], ",", 
+           RowBox[{"LabelStyle", "\[Rule]", 
+             RowBox[{"{", "}"}]}], ",", 
+           RowBox[{"LegendLayout", "\[Rule]", "\"Column\""}]}], "]"}]& ), 
+      Editable -> True], TraditionalForm], TraditionalForm]},
+  "Legended",
+  DisplayFunction->(GridBox[{{
+      TagBox[
+       ItemBox[
+        PaneBox[
+         TagBox[#, "SkipImageSizeLevel"], Alignment -> {Center, Baseline}, 
+         BaselinePosition -> Baseline], DefaultBaseStyle -> "Labeled"], 
+       "SkipImageSizeLevel"], 
+      ItemBox[#2, DefaultBaseStyle -> "LabeledLabel"]}}, 
+    GridBoxAlignment -> {"Columns" -> {{Center}}, "Rows" -> {{Center}}}, 
+    AutoDelete -> False, GridBoxItemSize -> Automatic, 
+    BaselinePosition -> {1, 1}]& ),
+  Editable->True,
+  InterpretationFunction->(RowBox[{"Legended", "[", 
+     RowBox[{#, ",", 
+       RowBox[{"Placed", "[", 
+         RowBox[{#2, ",", "After"}], "]"}]}], "]"}]& )]], "Output",
+ CellChangeTimes->{4.005538521850477*^9, 4.005538778211731*^9},
+ CellLabel->
+  "Out[483]=",ExpressionUUID->"6ebce317-c275-4646-b5c4-45fb31168ebd"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["9. Findings (associations, not causes)", "Section",ExpressionUUID->"4cd5e545-6d66-49cd-a4b5-714ffd824391"],
+
+Cell["\<\
+The strongest LinkedIn patterns point the same way on Instagram. Achievement \
+posts go with higher engagement than event posts on both platforms (LinkedIn \
++175%, 95% CI +78% to +324%; Instagram +63%, CI \[Minus]11% to +200%), though \
+on Instagram the interval includes zero. Research posts go with lower \
+engagement on both (LinkedIn \[Minus]26%, CI \[Minus]48% to +7%; Instagram \
+\[Minus]49%, CI \[Minus]66% to \[Minus]24%). Carousels go with higher \
+engagement than photos on both (LinkedIn +55%, CI +13% to +112%; Instagram \
++94%, CI +47% to +157%).\
+\>", "Item",ExpressionUUID->"b14cd7d5-4f3c-4cce-8612-bd5d42b0e57e"],
+
+Cell["\<\
+The data do not show that topic or format associations differ by platform: \
+joint tests give p = 0.36 for topic and p = 0.44 for format. The intervals \
+are wide, so modest platform differences cannot be ruled out either. For \
+example, the achievement association could be anywhere from 72% smaller to \
+26% larger on Instagram.\
+\>", "Item",ExpressionUUID->"d773effd-d4f6-4739-8048-68f11d66f165"],
+
+Cell["\<\
+Calls to action are the clear platform difference (p = 0.006). On LinkedIn, \
+posts with a CTA show no difference (\[Minus]4%, CI \[Minus]28% to +28%); on \
+Instagram they go with about 43% lower engagement (CI \[Minus]55% to \
+\[Minus]28%). This holds when CTA means level 3 only (\[Minus]39%). One \
+possible reading: Instagram CTA posts are often admissions or registration \
+prompts that ask people to leave the app, but this is an association; the \
+data cannot show that adding a CTA lowers engagement.\
+\>", "Item",ExpressionUUID->"7afeeee6-bf96-4b4c-9952-3efc7e80ccbb"],
+
+Cell["\<\
+On Instagram's own codes, Faculty & Research (\[Minus]53%) and Admissions & \
+Recruiting (\[Minus]50%) posts go with lower engagement than Campus Life & \
+Events posts, and carousels with higher (+85%). Video shows no clear \
+association on either platform.\
+\>", "Item",ExpressionUUID->"422a1031-72d2-4879-9ed8-a5612141646f"],
+
+Cell["\<\
+Both platforms rank the aligned topics almost the same way by median \
+engagement (Spearman 0.94): achievement highest, research lowest.\
+\>", "Item",ExpressionUUID->"b20274ba-0fe9-43db-b350-c5763f94e11f"],
+
+Cell[CellGroupData[{
+
+Cell["Limitations", "Subsection",ExpressionUUID->"4ebd0451-0280-49e1-972c-24fa325b4ddb"],
+
+Cell["\<\
+Associations in observational data: schools choose what and when to post, so \
+unmeasured factors (timing, events, paid promotion, image quality) can drive \
+both content and engagement.\
+\>", "Item",ExpressionUUID->"09d4c7d2-e142-4ff4-a958-3df44ca3bd05"],
+
+Cell["\<\
+Instagram topic and CTA labels are mapped provisionally to the LinkedIn \
+codebook; cross-platform alignment and label-consistency review are still \
+open. Results that depend on the crosswalk may change once coding is aligned.\
+\
+\>", "Item",ExpressionUUID->"4faad1cb-8622-4560-98f9-8213edd9d4b6"],
+
+Cell["\<\
+Face is not in the main models because 141 Instagram face labels are \
+unverified; in the 187 coded posts, face shows no clear association \
+(\[Minus]17%, CI \[Minus]40% to +14%).\
+\>", "Item",ExpressionUUID->"63ee3acc-51d8-40a1-ae8e-b05d339727ea"],
+
+Cell["\<\
+The 6 Instagram posts awaiting topic/CTA labels and the LinkedIn posts \
+without a complete common engagement rate are excluded, not filled in. \
+Followers are a single snapshot per account, not followers at publication.\
+\>", "Item",ExpressionUUID->"39ae9a04-02e6-44e6-848c-eb04b7a21d9d"],
+
+Cell["\<\
+Small groups: Instagram has 28 achievement posts and some schools have under \
+20 posts, so several intervals are wide.\
+\>", "Item",ExpressionUUID->"f3b9ff72-fbf8-4050-a2aa-61187794e000"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["10. Export", "Section",ExpressionUUID->"214c6079-81dc-412c-b8bb-4c8b4ca21bd7"],
+
+Cell["\<\
+hdrE = {\"term\", \"pct_difference\", \"ci95_low\", \"ci95_high\", \
+\"p_value\"};
+Export[\"ig_model_linkedin.csv\", Prepend[effL, hdrE]];
+Export[\"ig_model_instagram_native.csv\", Prepend[effN, hdrE]];
+Export[\"ig_model_instagram_aligned.csv\", Prepend[effI, hdrE]];
+Export[\"ig_model_platform_differences.csv\", Prepend[effP, hdrE]];
+Export[\"ig_model_joint_tests.csv\", Prepend[joint, {\"effects\", \"df\", \"F\
+\", \"p_value\"}]];
+Export[\"platform_effects_ci_mathematica.png\", forest];\
+\>", "Input",
+ CellLabel->
+  "In[484]:=",ExpressionUUID->"f5e434dc-9e2a-4005-b388-edc4c83e3e27"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1235, 760},
+WindowMargins->{{4, Automatic}, {1, Automatic}},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"97855ede-b1e1-4a1c-8acd-a2d3c5855282"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 176, 3, 157, "Title",ExpressionUUID->"95d02477-5062-4962-a671-bf0d6159033a"],
+Cell[755, 27, 189, 3, 52, "Subtitle",ExpressionUUID->"914cbdaf-b83f-49c0-a1e7-c9107154cf90"],
+Cell[CellGroupData[{
+Cell[969, 34, 101, 0, 66, "Section",ExpressionUUID->"f86f0e36-ec01-4e30-9830-29732f9822e2"],
+Cell[1073, 36, 397, 6, 55, "Text",ExpressionUUID->"c5f42cea-d1bf-4abb-9941-155cf484ed39"],
+Cell[1473, 44, 306, 4, 55, "Text",ExpressionUUID->"3c812fb6-c704-4c1d-a09a-3609ea6a1c54"],
+Cell[1782, 50, 363, 5, 55, "Text",ExpressionUUID->"aedd9c64-996b-4404-a496-c3f605c07e62"],
+Cell[2148, 57, 297, 4, 55, "Text",ExpressionUUID->"12541e33-e446-4301-88d6-cf477563494e"],
+Cell[2448, 63, 657, 9, 99, "Text",ExpressionUUID->"4f8d5d17-517e-421a-92dd-93fd6a450b97"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[3142, 77, 99, 0, 66, "Section",ExpressionUUID->"b8e08af7-31b3-4cb1-8708-27abf7a7dc39"],
+Cell[CellGroupData[{
+Cell[3266, 81, 387, 9, 98, "Input",ExpressionUUID->"aa602c78-c224-4375-817d-b58048de86da"],
+Cell[3656, 92, 410, 10, 33, "Output",ExpressionUUID->"7d3edfd4-2d62-44af-8ae8-33290bb9dd28"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4115, 108, 110, 0, 66, "Section",ExpressionUUID->"58e1d8ce-a2fc-4cb6-b361-11a718a7fbd1"],
+Cell[4228, 110, 601, 8, 77, "Text",ExpressionUUID->"a0ccc7b7-0196-4f71-a904-fc2aae0c56ff"],
+Cell[CellGroupData[{
+Cell[4854, 122, 1038, 21, 202, "Input",ExpressionUUID->"574d85c3-84b3-4720-90c1-a308fe4a0ee5"],
+Cell[5895, 145, 224, 5, 33, "Output",ExpressionUUID->"b872b08d-e135-466d-b784-20b45f0bc3ff"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[6168, 156, 126, 0, 66, "Section",ExpressionUUID->"9dceb181-f1af-4c34-8cdb-e4831fff4199"],
+Cell[6297, 158, 428, 6, 55, "Text",ExpressionUUID->"8c5c7f74-b930-47e4-ada4-ea0784a56732"],
+Cell[6728, 166, 2088, 43, 532, "Input",ExpressionUUID->"f7fed5bb-4884-4bc9-b83c-fd5fe89b66cf"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[8853, 214, 116, 0, 66, "Section",ExpressionUUID->"6d80e3a2-8222-4804-b4af-4253f59954c0"],
+Cell[CellGroupData[{
+Cell[8994, 218, 363, 8, 81, "Input",ExpressionUUID->"9ccd3652-9305-4e37-b294-e2636950a543"],
+Cell[9360, 228, 4245, 97, 239, "Output",ExpressionUUID->"92d4a82d-aee9-40ec-a975-620dab2440e7"]
+}, Open  ]],
+Cell[13620, 328, 292, 4, 33, "Text",ExpressionUUID->"3e283268-1717-4277-89de-fdbfa1f36d33"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[13949, 337, 92, 0, 66, "Section",ExpressionUUID->"4eb3d3da-0571-4d13-8ed1-ba7030373df9"],
+Cell[CellGroupData[{
+Cell[14066, 341, 108, 0, 53, "Subsection",ExpressionUUID->"434a0e4f-df20-456a-901b-6340682323d0"],
+Cell[CellGroupData[{
+Cell[14199, 345, 602, 12, 116, "Input",ExpressionUUID->"bcd4d4fc-3a04-4fe5-893b-c9f72d1521f8"],
+Cell[14804, 359, 4193, 94, 219, "Output",ExpressionUUID->"38d4e649-c3e5-4ea7-9650-48b25610cfdf"]
+}, Open  ]],
+Cell[19012, 456, 415, 6, 55, "Text",ExpressionUUID->"b3eca530-6a72-4f57-95ef-938b05962912"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[19464, 467, 137, 1, 53, "Subsection",ExpressionUUID->"c55c4b6e-d69d-4378-9d05-73b051a40769"],
+Cell[CellGroupData[{
+Cell[19626, 472, 380, 8, 81, "Input",ExpressionUUID->"1c1ac00b-2a29-4dff-a75f-d6092a6a30de"],
+Cell[20009, 482, 3833, 89, 204, "Output",ExpressionUUID->"99e909a4-2fdd-4765-a801-e1d739470421"]
+}, Open  ]],
+Cell[23857, 574, 320, 5, 33, "Text",ExpressionUUID->"3e4fdc9f-d53d-454b-a3a9-36e8c8625d99"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[24226, 585, 111, 0, 66, "Section",ExpressionUUID->"1a0ca2ca-3b5b-4cfd-a473-cd713a68d78e"],
+Cell[24340, 587, 507, 7, 77, "Text",ExpressionUUID->"2504fb55-042e-4c3e-9ade-01423ad3cf6a"],
+Cell[CellGroupData[{
+Cell[24872, 598, 1007, 21, 237, "Input",ExpressionUUID->"2a3d0a64-2b37-44aa-8425-e82a34da3f8e"],
+Cell[25882, 621, 3802, 87, 200, "Output",ExpressionUUID->"eb15fa58-b1e9-472e-b477-83d5a9ec6344"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[29721, 713, 656, 13, 133, "Input",ExpressionUUID->"05e86f91-915b-4a4b-98a6-47edadfeed68"],
+Cell[30380, 728, 567, 12, 26, "Message",ExpressionUUID->"7003fd5e-62e2-4455-81f0-5eafb727232d"],
+Cell[30950, 742, 570, 12, 26, "Message",ExpressionUUID->"f26704da-f4f7-4f7c-8cfc-fbe1e783e9c7"],
+Cell[31523, 756, 578, 12, 26, "Message",ExpressionUUID->"f80159aa-8426-40ee-8d41-2561e8ee3d76"],
+Cell[32104, 770, 497, 11, 26, "Message",ExpressionUUID->"805d8c2d-5ab9-4937-a687-9cc1cf615381"],
+Cell[32604, 783, 1250, 36, 91, "Output",ExpressionUUID->"0915773e-2b82-49e8-8dbd-aab401377a8a"]
+}, Open  ]],
+Cell[33869, 822, 361, 5, 55, "Text",ExpressionUUID->"a559d00b-e0b1-4bac-9265-9a2877a07cf4"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[34267, 832, 83, 0, 66, "Section",ExpressionUUID->"0d9f60d8-21d0-4d2f-9801-6d3dd7bb44bb"],
+Cell[CellGroupData[{
+Cell[34375, 836, 159, 2, 53, "Subsection",ExpressionUUID->"c97635fe-a8bc-4317-bda5-7462800c1879"],
+Cell[CellGroupData[{
+Cell[34559, 842, 412, 8, 81, "Input",ExpressionUUID->"65870610-c2b6-48f6-8301-0f7f7b4a3d20"],
+Cell[34974, 852, 3743, 88, 200, "Output",ExpressionUUID->"31efd0f8-60b1-4a64-9f79-2766a37b56c8"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[38766, 946, 108, 0, 53, "Subsection",ExpressionUUID->"0f814897-c67b-4c44-8eec-d792112ae805"],
+Cell[CellGroupData[{
+Cell[38899, 950, 404, 8, 81, "Input",ExpressionUUID->"189bab0b-1eb2-4e77-b5c5-70bdd0ae7dfc"],
+Cell[39306, 960, 3799, 85, 201, "Output",ExpressionUUID->"f7b52dc6-b672-4a80-853c-85f94a3a24a0"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[43154, 1051, 123, 0, 53, "Subsection",ExpressionUUID->"13886dda-fd36-47a6-a7d7-02e5de097b7d"],
+Cell[CellGroupData[{
+Cell[43302, 1055, 596, 12, 98, "Input",ExpressionUUID->"1d36723a-6c68-425a-a2e3-3bcab68bc24b"],
+Cell[43901, 1069, 831, 19, 145, "Output",ExpressionUUID->"dee55205-3885-4214-ba9f-3fb4608e913d"],
+Cell[44735, 1090, 193, 3, 33, "Output",ExpressionUUID->"74806d77-48cb-4073-baa6-991fcd68ae2a"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[44989, 1100, 122, 0, 66, "Section",ExpressionUUID->"1af86fc1-37bd-4779-9315-a26acd287a5e"],
+Cell[CellGroupData[{
+Cell[45136, 1104, 1017, 19, 202, "Input",ExpressionUUID->"4a618069-e4a8-414c-86e1-24172670e971"],
+Cell[46156, 1125, 36850, 814, 472, "Output",ExpressionUUID->"6ebce317-c275-4646-b5c4-45fb31168ebd"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[83055, 1945, 112, 0, 66, "Section",ExpressionUUID->"4cd5e545-6d66-49cd-a4b5-714ffd824391"],
+Cell[83170, 1947, 639, 9, 90, "Item",ExpressionUUID->"b14cd7d5-4f3c-4cce-8612-bd5d42b0e57e"],
+Cell[83812, 1958, 409, 6, 50, "Item",ExpressionUUID->"d773effd-d4f6-4739-8048-68f11d66f165"],
+Cell[84224, 1966, 587, 8, 70, "Item",ExpressionUUID->"7afeeee6-bf96-4b4c-9952-3efc7e80ccbb"],
+Cell[84814, 1976, 336, 5, 50, "Item",ExpressionUUID->"422a1031-72d2-4879-9ed8-a5612141646f"],
+Cell[85153, 1983, 215, 3, 30, "Item",ExpressionUUID->"b20274ba-0fe9-43db-b350-c5763f94e11f"],
+Cell[CellGroupData[{
+Cell[85393, 1990, 88, 0, 53, "Subsection",ExpressionUUID->"4ebd0451-0280-49e1-972c-24fa325b4ddb"],
+Cell[85484, 1992, 265, 4, 50, "Item",ExpressionUUID->"09d4c7d2-e142-4ff4-a958-3df44ca3bd05"],
+Cell[85752, 1998, 308, 5, 50, "Item",ExpressionUUID->"4faad1cb-8622-4560-98f9-8213edd9d4b6"],
+Cell[86063, 2005, 258, 4, 30, "Item",ExpressionUUID->"63ee3acc-51d8-40a1-ae8e-b05d339727ea"],
+Cell[86324, 2011, 299, 4, 50, "Item",ExpressionUUID->"39ae9a04-02e6-44e6-848c-eb04b7a21d9d"],
+Cell[86626, 2017, 198, 3, 30, "Item",ExpressionUUID->"f3b9ff72-fbf8-4050-a2aa-61187794e000"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[86873, 2026, 84, 0, 66, "Section",ExpressionUUID->"214c6079-81dc-412c-b8bb-4c8b4ca21bd7"],
+Cell[86960, 2028, 599, 12, 133, "Input",ExpressionUUID->"f5e434dc-9e2a-4005-b388-edc4c83e3e27"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

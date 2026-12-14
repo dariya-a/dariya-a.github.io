@@ -1,0 +1,43 @@
+figure,platform,value,n,sample
+Research subtype index: Faculty recognition,LinkedIn,92.5,3,model sample
+Research subtype index: Podcast promotion,LinkedIn,38.3,5,model sample
+Research subtype index: Research finding,LinkedIn,49.6,16,model sample
+Research subtype index: Student or advice story,LinkedIn,61.4,5,model sample
+Research index by format: carousel,LinkedIn,80.3,4,model sample
+Research index by format: document,LinkedIn,71.0,1,model sample
+Research index by format: link,LinkedIn,37.1,7,model sample
+Research index by format: photo,LinkedIn,61.4,13,model sample
+Research index by format: video,LinkedIn,20.9,4,model sample
+"Research index, all schools",LinkedIn,58.3,29,model sample
+Research subtype index: Faculty recognition,Instagram,88.7,6,model sample
+Research subtype index: Podcast promotion,Instagram,15.6,5,model sample
+Research subtype index: Research finding,Instagram,42.0,23,model sample
+Research subtype index: Student or advice story,Instagram,86.2,14,model sample
+Research index by format: carousel,Instagram,95.0,13,model sample
+Research index by format: photo,Instagram,42.0,23,model sample
+Research index by format: video,Instagram,29.7,12,model sample
+"Research index, all schools",Instagram,44.4,48,model sample
+Research share of posts: Gies (%),LinkedIn,26.9,78,all 507 LinkedIn posts (Note A)
+Research share of posts: other schools (%),LinkedIn,11.7,429,all 507 LinkedIn posts (Note A)
+Research share of posts: Gies (%),Instagram,30.6,72,model sample
+Research share of posts: other schools (%),Instagram,10.4,250,model sample
+Gies research index,LinkedIn,35.5,9,model sample
+Gies achievement index,LinkedIn,150.2,14,model sample
+Gies research index,Instagram,20.8,22,all 328 Instagram posts (Note B)
+Gies achievement index,Instagram,273.5,8,all 328 Instagram posts (Note B)
+Gies share of link posts (%),LinkedIn,45.8,48,model sample
+Gies share of carousel posts (%),LinkedIn,10.4,48,model sample
+Research index by school: Illinois - Gies,LinkedIn,35.5,9,model sample
+Research index by school: Indiana - Kelley,LinkedIn,83.5,6,model sample
+Research index by school: Michigan - Ross,LinkedIn,40.3,2,model sample
+Research index by school: Michigan State - Broad,LinkedIn,77.5,1,model sample
+Research index by school: Northwestern - Kellogg,LinkedIn,65.0,8,model sample
+Research index by school: Purdue - Daniels,LinkedIn,118.5,1,model sample
+Research index by school: Wisconsin - WSB,LinkedIn,124.7,2,model sample
+Research index by school: Illinois - Gies,Instagram,19.8,22,model sample
+Research index by school: Indiana - Kelley,Instagram,62.9,11,model sample
+Research index by school: Michigan - Ross,Instagram,89.9,2,model sample
+Research index by school: Northwestern - Kellogg,Instagram,73.9,5,model sample
+Research index by school: Ohio State - Fisher,Instagram,40.4,1,model sample
+Research index by school: Purdue - Daniels,Instagram,164.0,4,model sample
+Research index by school: Wisconsin - WSB,Instagram,76.2,3,model sample

@@ -1,0 +1,4235 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    183802,       4225]
+NotebookOptionsPosition[    176212,       4091]
+NotebookOutlinePosition[    176604,       4107]
+CellTagsIndexPosition[    176561,       4104]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["\<\
+BDI 513 \[CenterDot] Same Post, Two Feeds \[CenterDot] Preliminary analysis \
+(LinkedIn)\
+\>", "Title",ExpressionUUID->"c8861454-4a40-438a-9df7-4d7f4688b1c3"],
+
+Cell["\<\
+Connect 4 \[CenterDot] Fall 2026 \[CenterDot] Reads the cleaned files from \
+bdi513_data_clean.nb and never modifies them.\
+\>", "Subtitle",ExpressionUUID->"f76cb70c-ef15-41a9-9e5b-ac04a56616b4"],
+
+Cell[CellGroupData[{
+
+Cell["0. Question, files and rules", "Section",ExpressionUUID->"0b242a0e-864a-4eaf-a08c-0186dfca5e8e"],
+
+Cell["\<\
+Question: which post characteristics (topic, format, face, call to action) go \
+with higher LinkedIn engagement across 8 Big Ten business schools, Aug 24 \
+\[Dash] Nov 10, 2026? The Instagram comparison follows once Instagram data is \
+collected.\
+\>", "Text",ExpressionUUID->"4a92d756-78f5-45a6-a1ab-a6a77985cf83"],
+
+Cell["\<\
+File roles, as set in the cleaning handoff: LinkedIn_Master_Cleaned.csv (507 \
+posts) for overall post counts and content types; \
+LinkedIn_Original_Posts_Complete_ER.csv (227 original posts with complete \
+engagement data) for engagement-rate comparisons. LinkedIn_Original_Posts.csv \
+(396 original posts) is used only for a robustness check.\
+\>", "Text",ExpressionUUID->"14ba1ed7-f2e4-4fab-966f-8774b46b8590"],
+
+Cell["\<\
+Rules kept: missing or unverified counts stay NA and are never replaced with \
+zero. Engagement rate = engagement_rate_linkedin = (likes + comments + \
+reposts) \[Divide] followers_at_capture, stored as a proportion (0.001 = \
+0.1%). The engagement-rate analysis only includes posts with complete \
+engagement data.\
+\>", "Text",ExpressionUUID->"9e42e8c0-2b0f-4d5e-8a63-b3a12fd6e997"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["1. Load the three files", "Section",ExpressionUUID->"a62c8535-bd21-4f0d-82cf-7b9e4d569e9f"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+(* Load the cleaned CSV files from your export folder *)
+dataFolder = \"/Users/lvjing/Downloads/LinkedIn_Cleaned_20261204_194256\";
+
+requiredFiles = {\"LinkedIn_Master_Cleaned.csv\", \
+\"LinkedIn_Original_Posts.csv\", \
+\"LinkedIn_Original_Posts_Complete_ER.csv\"};
+missingFiles = Select[requiredFiles, !FileExistsQ[FileNameJoin[{dataFolder, \
+#}]] &];
+If[missingFiles =!= {}, Print[\"Files not found: \", missingFiles]; Abort[]];
+
+master = Normal@Import[FileNameJoin[{dataFolder, \
+\"LinkedIn_Master_Cleaned.csv\"}], \"Dataset\", HeaderLines -> 1];
+orig = Normal@Import[FileNameJoin[{dataFolder, \
+\"LinkedIn_Original_Posts.csv\"}], \"Dataset\", HeaderLines -> 1];
+comp = Normal@Import[FileNameJoin[{dataFolder, \
+\"LinkedIn_Original_Posts_Complete_ER.csv\"}], \"Dataset\", HeaderLines -> 1];
+
+Length /@ {master, orig, comp}\
+\>", "Input",
+ CellChangeTimes->{4.0054259234609118`*^9},
+ CellLabel->
+  "In[308]:=",ExpressionUUID->"b6cbc0a9-8c35-4db9-99d1-50aebcc14ce1"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{"507", ",", "396", ",", "227"}], "}"}]], "Output",
+ CellChangeTimes->{{4.003676240939245*^9, 4.003676259238714*^9}, 
+   4.005425790241852*^9, {4.005425926770584*^9, 4.005425931223898*^9}},
+ CellLabel->
+  "Out[319]=",ExpressionUUID->"c2ac4279-454e-46fe-a71b-ff5798504edf"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["2. Overall post counts and content types (master file)", "Section",ExpressionUUID->"85428c4c-3dda-4d3a-ba49-8e7ebedbd80e"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Grid[Prepend[Append[
+    KeyValueMap[{#1, Length[#2], Count[#2[[All, \"reshare\"]], 1], \
+Count[#2[[All, \"reshare\"]], 0]} &,
+     KeySort@GroupBy[master, #[\"school\"] &]],
+    {\"Total\", Length[master], Count[master[[All, \"reshare\"]], 1], \
+Count[master[[All, \"reshare\"]], 0]}],
+   {\"school\", \"posts\", \"reshares\", \"original\"}], Frame -> All, \
+Background -> {None, {LightGray}}]\
+\>", "Input",
+ CellLabel->
+  "In[320]:=",ExpressionUUID->"59a341e6-a001-4fba-b2dd-874b1a606051"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"school\"\>", "\<\"posts\"\>", "\<\"reshares\"\>", \
+"\<\"original\"\>"},
+    {"\<\"Illinois - Gies\"\>", "78", "6", "72"},
+    {"\<\"Indiana - Kelley\"\>", "88", "15", "73"},
+    {"\<\"Michigan - Ross\"\>", "41", "3", "38"},
+    {"\<\"Michigan State - Broad\"\>", "15", "0", "15"},
+    {"\<\"Northwestern - Kellogg\"\>", "99", "40", "59"},
+    {"\<\"Ohio State - Fisher\"\>", "26", "0", "26"},
+    {"\<\"Purdue - Daniels\"\>", "125", "38", "87"},
+    {"\<\"Wisconsin - WSB\"\>", "35", "9", "26"},
+    {"\<\"Total\"\>", "507", "111", "396"}
+   },
+   AutoDelete->False,
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85]}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{{4.003676240985798*^9, 4.003676259277367*^9}, 
+   4.005425790309807*^9, 4.0054259312431726`*^9},
+ CellLabel->
+  "Out[320]=",ExpressionUUID->"88ecd8de-d41a-4d88-b6da-910b11494783"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+contentTable[col_] := Grid[Prepend[
+    {#[[1]], #[[2]], Round[100. #[[2]]/Length[master], 0.1]} & /@ \
+SortBy[Normal@Counts[master[[All, col]]], -Last[#] &] /. Rule -> List,
+    {col, \"posts\", \"% of all posts\"}], Frame -> All, Background -> {None, \
+{LightGray}}];
+contentTable /@ {\"format\", \"topic\", \"face\", \"cta\"}\
+\>", "Input",
+ CellLabel->
+  "In[321]:=",ExpressionUUID->"16566a3e-de46-4141-9077-0fe5e6573233"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   TagBox[GridBox[{
+      {"\<\"format\"\>", "\<\"posts\"\>", "\<\"% of all posts\"\>"},
+      {"\<\"photo\"\>", "266", "52.5`"},
+      {"\<\"carousel\"\>", "106", "20.900000000000002`"},
+      {"\<\"video\"\>", "56", "11.`"},
+      {"\<\"link\"\>", "54", "10.700000000000001`"},
+      {"\<\"document\"\>", "25", "4.9`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"topic\"\>", "\<\"posts\"\>", "\<\"% of all posts\"\>"},
+      {"\<\"event\"\>", "148", "29.200000000000003`"},
+      {"\<\"other\"\>", "109", "21.5`"},
+      {"\<\"achievement\"\>", "74", "14.600000000000001`"},
+      {"\<\"research\"\>", "71", "14.`"},
+      {"\<\"student life\"\>", "58", "11.4`"},
+      {"\<\"careers\"\>", "47", "9.3`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"face\"\>", "\<\"posts\"\>", "\<\"% of all posts\"\>"},
+      {"1", "362", "71.4`"},
+      {"0", "145", "28.6`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"cta\"\>", "\<\"posts\"\>", "\<\"% of all posts\"\>"},
+      {"1", "305", "60.2`"},
+      {"0", "202", "39.800000000000004`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"]}], "}"}]], "Output",
+ CellChangeTimes->{{4.003676241012466*^9, 4.0036762592824183`*^9}, 
+   4.005425790377686*^9, 4.0054259312547417`*^9},
+ CellLabel->
+  "Out[322]=",ExpressionUUID->"0d8fae66-9e33-4cfd-81c4-ac51e6a9d16a"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+contentChart[col_] := With[{c = SortBy[Normal@Counts[master[[All, col]]], \
+Last]},
+   BarChart[100. Values[c]/Length[master], BarOrigin -> Left, ChartLabels -> \
+Placed[ToString /@ Keys[c], Before],
+    LabelingFunction -> After, ChartStyle -> RGBColor[\"#13294B\"],
+    PlotLabel -> \"Share of all 507 posts (%) by \" <> col, ImageSize -> 450]];
+Row[contentChart /@ {\"format\", \"topic\"}, Spacer[20]]\
+\>", "Input",
+ CellLabel->
+  "In[323]:=",ExpressionUUID->"93868771-4d20-4f5c-9479-110456358e7d"],
+
+Cell[BoxData[
+ TemplateBox[{
+   TemplateBox[{20}, "Spacer1"], 
+   GraphicsBox[{{
+      Opacity[0], 
+      PointBox[{{0., 0.45075018208302986`}, {0., 5.451201747997087}}]}, {{}, {
+      
+       Directive[
+        EdgeForm[
+         Directive[
+          Thickness[Small], 
+          Opacity[0.6649999999999999]]], 
+        RGBColor[1., 0.835, 0.25]], {{
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6649999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 0.5487982520029133}, {4.930966469428008, 
+             1.4512017479970867`}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6649999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 1.5487982520029133`}, {10.650887573964498`, 
+             2.4512017479970867`}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6649999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 2.5487982520029133`}, {11.045364891518737`, 
+             3.4512017479970867`}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6649999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 3.5487982520029133`}, {20.907297830374755`, 
+             4.451201747997087}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6649999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 4.548798252002913}, {52.46548323471401, 
+             5.451201747997087}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}}}, {}, {}}, {}, {
+      InsetBox[
+       FormBox[
+        StyleBox["\"document\"", {}, StripOnInput -> False], TraditionalForm], 
+       Offset[{-6, 0}, {0., 1.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["4.930966469428008`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {4.930966469428008, 1.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"link\"", {}, StripOnInput -> False], TraditionalForm], 
+       Offset[{-6, 0}, {0., 2.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["10.650887573964498`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {10.650887573964498`, 2.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"video\"", {}, StripOnInput -> False], TraditionalForm], 
+       Offset[{-6, 0}, {0., 3.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["11.045364891518737`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {11.045364891518737`, 3.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"carousel\"", {}, StripOnInput -> False], TraditionalForm], 
+       Offset[{-6, 0}, {0., 4.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["20.907297830374755`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {20.907297830374755`, 4.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"photo\"", {}, StripOnInput -> False], TraditionalForm], 
+       Offset[{-6, 0}, {0., 5.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["52.46548323471401`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {52.46548323471401, 5.}], 
+       ImageScaled[{0, 0.5}]]}, {}, {}, {
+      StyleBox[{Antialiasing -> False, {
+         Directive[
+          Thickness[Tiny]], {
+          LineBox[{{0., 0.45075018208302986`}, {0., 5.551210779315368}}]}, 
+         StyleBox[{}, {"GraphicsLabel"}, StripOnInput -> False]}, 
+        StyleBox[{{
+           Directive[
+            Thickness[Tiny]], 
+           LineBox[{{0., 0.5487982520029133}, 
+             Offset[{-6., 0.}, {0., 0.5487982520029133}]}], 
+           LineBox[{{0., 5.451201747997087}, 
+             
+             Offset[{-6., 0.}, {0., 
+              5.451201747997087}]}], {{}, {}, {}, {}, {}, {}, {}}}, 
+          StyleBox[{}, {"GraphicsLabel"}, StripOnInput -> False]}, {
+         "GraphicsTicks"}, StripOnInput -> False]}, {"GraphicsAxes"}, 
+       StripOnInput -> False]}}, {
+    DisplayFunction -> Identity, PlotInteractivity :> True, 
+     DefaultBaseStyle -> {"PlotGraphics", "Graphics"}, AspectRatio -> 
+     NCache[GoldenRatio^(-1), 0.6180339887498948], Axes -> {True, False}, 
+     AxesLabel -> {None, None}, AxesOrigin -> {0., 0.45075018208302986`}, 
+     CoordinatesToolOptions -> {"DisplayFunction" -> ({
+         Identity[
+          Part[#, 1]], 
+         Identity[
+          Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+         Identity[
+          Part[#, 1]], 
+         Identity[
+          Part[#, 2]]}& )}, FrameLabel -> {{None, None}, {None, None}}, 
+     FrameTicks -> {{Automatic, Automatic}, {Automatic, Automatic}}, 
+     GridLines -> {None, None}, GridLinesStyle -> Directive[
+       GrayLevel[0.5, 0.4]], ImageSize -> 450, PlotLabel -> 
+     FormBox["\"Share of all 507 posts (%) by format\"", TraditionalForm], 
+     PlotRange -> {{All, All}, {All, All}}, PlotRangePadding -> {{
+        Scaled[0.02], 
+        Scaled[0.02]}, {
+        Scaled[0.02], 
+        Scaled[0.05]}}, Ticks -> {Automatic, None}}], 
+   GraphicsBox[{{
+      Opacity[0], 
+      PointBox[{{0., 0.43075018208302984`}, {0., 6.451201747997087}}]}, {{}, {
+      
+       Directive[
+        EdgeForm[
+         Directive[
+          Thickness[Small], 
+          Opacity[0.6579999999999999]]], 
+        RGBColor[1., 0.835, 0.25]], {{
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6579999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 0.5487982520029133}, {9.270216962524655, 
+             1.4512017479970867`}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6579999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 1.5487982520029133`}, {11.439842209072978`, 
+             2.4512017479970867`}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6579999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 2.5487982520029133`}, {14.003944773175542`, 
+             3.4512017479970867`}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6579999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 3.5487982520029133`}, {14.595660749506903`, 
+             4.451201747997087}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6579999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 4.548798252002913}, {21.499013806706113`, 
+             5.451201747997087}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}, {
+         Directive[
+          EdgeForm[
+           Directive[
+            Thickness[Small], 
+            Opacity[0.6579999999999999]]], 
+          RGBColor[
+          0.07450980392156863, 0.1607843137254902, 0.29411764705882354`]], 
+         TagBox[
+          DynamicBox[{
+            FEPrivate`If[
+             CurrentValue["MouseOver"], 
+             EdgeForm[{
+               GrayLevel[0.5], 
+               AbsoluteThickness[1.5], 
+               Opacity[0.66]}], {}, {}], 
+            
+            RectangleBox[{0., 5.548798252002913}, {29.191321499013807`, 
+             6.451201747997087}, "RoundingRadius" -> 0]}], 
+          "DelayedMouseEffectStyle"]}}}, {}, {}}, {}, {
+      InsetBox[
+       FormBox[
+        StyleBox["\"careers\"", {}, StripOnInput -> False], TraditionalForm], 
+       
+       Offset[{-6, 0}, {0., 1.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["9.270216962524655`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {9.270216962524655, 1.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"student life\"", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{-6, 0}, {0., 2.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["11.439842209072978`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {11.439842209072978`, 2.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"research\"", {}, StripOnInput -> False], TraditionalForm], 
+       Offset[{-6, 0}, {0., 3.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["14.003944773175542`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {14.003944773175542`, 3.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"achievement\"", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{-6, 0}, {0., 4.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["14.595660749506903`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {14.595660749506903`, 4.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"other\"", {}, StripOnInput -> False], TraditionalForm], 
+       Offset[{-6, 0}, {0., 5.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["21.499013806706113`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {21.499013806706113`, 5.}], 
+       ImageScaled[{0, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["\"event\"", {}, StripOnInput -> False], TraditionalForm], 
+       Offset[{-6, 0}, {0., 6.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox[
+       FormBox[
+        StyleBox["29.191321499013807`", {}, StripOnInput -> False], 
+        TraditionalForm], 
+       Offset[{6, 0}, {29.191321499013807`, 6.}], 
+       ImageScaled[{0, 0.5}]]}, {}, {}, {
+      StyleBox[{Antialiasing -> False, {
+         Directive[
+          Thickness[Tiny]], {
+          LineBox[{{0., 0.43075018208302984`}, {0., 6.5716107793153675`}}]}, 
+         StyleBox[{}, {"GraphicsLabel"}, StripOnInput -> False]}, 
+        StyleBox[{{
+           Directive[
+            Thickness[Tiny]], 
+           LineBox[{{0., 0.5487982520029133}, 
+             Offset[{-6., 0.}, {0., 0.5487982520029133}]}], 
+           LineBox[{{0., 6.451201747997087}, 
+             
+             Offset[{-6., 0.}, {0., 
+              6.451201747997087}]}], {{}, {}, {}, {}, {}, {}, {}, {}}}, 
+          StyleBox[{}, {"GraphicsLabel"}, StripOnInput -> False]}, {
+         "GraphicsTicks"}, StripOnInput -> False]}, {"GraphicsAxes"}, 
+       StripOnInput -> False]}}, {
+    DisplayFunction -> Identity, PlotInteractivity :> True, 
+     DefaultBaseStyle -> {"PlotGraphics", "Graphics"}, AspectRatio -> 
+     NCache[GoldenRatio^(-1), 0.6180339887498948], Axes -> {True, False}, 
+     AxesLabel -> {None, None}, AxesOrigin -> {0., 0.43075018208302984`}, 
+     CoordinatesToolOptions -> {"DisplayFunction" -> ({
+         Identity[
+          Part[#, 1]], 
+         Identity[
+          Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+         Identity[
+          Part[#, 1]], 
+         Identity[
+          Part[#, 2]]}& )}, FrameLabel -> {{None, None}, {None, None}}, 
+     FrameTicks -> {{Automatic, Automatic}, {Automatic, Automatic}}, 
+     GridLines -> {None, None}, GridLinesStyle -> Directive[
+       GrayLevel[0.5, 0.4]], ImageSize -> 450, PlotLabel -> 
+     FormBox["\"Share of all 507 posts (%) by topic\"", TraditionalForm], 
+     PlotRange -> {{All, All}, {All, All}}, PlotRangePadding -> {{
+        Scaled[0.02], 
+        Scaled[0.02]}, {
+        Scaled[0.02], 
+        Scaled[0.05]}}, Ticks -> {Automatic, None}}]},
+  "RowWithSeparator"]], "Output",
+ CellChangeTimes->{{4.003676241077015*^9, 4.003676259361432*^9}, 
+   4.005425790496333*^9, 4.0054259313424273`*^9},
+ CellLabel->
+  "Out[324]=",ExpressionUUID->"8e714abe-fb60-4f1b-8d40-7c9170a56fda"]
+}, Open  ]],
+
+Cell["\<\
+Result: 507 posts, of which 111 are reshares (Kellogg 40 and Purdue 38). \
+Photos are 52% of posts, carousels 21%, video 11%, links 11%, documents 5%. \
+Event is the most common topic (29%); achievement is 15%. 71% of posts show a \
+face and 60% include a call to action.\
+\>", "Text",ExpressionUUID->"4ced7822-8463-42e1-941e-387984dc0593"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["3. Engagement-rate comparisons (complete-ER file)", "Section",ExpressionUUID->"1aaafc02-a0a3-4501-a5c8-dad829c7e4d1"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+er = \"engagement_rate_linkedin\";
+groupStats[data_, col_, measure_, scale_] := KeyValueMap[
+   Function[{k, grp}, With[{v = Select[grp[[All, measure]], NumberQ]},
+     {k, Length[v], If[v === {}, \"-\", Round[scale Median[v], 0.001]]}]],
+   KeySort@GroupBy[data, #[col] &]];
+Grid[Prepend[groupStats[comp, #, er, 100], {#, \"n\", \"median engagement \
+rate %\"}],
+   Frame -> All, Background -> {None, {LightGray}}] & /@ {\"topic\", \"format\
+\", \"face\", \"cta\"}\
+\>", "Input",
+ CellLabel->
+  "In[325]:=",ExpressionUUID->"4184acec-5006-41a3-bd24-aef1a91e8871"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   TagBox[GridBox[{
+      {"\<\"topic\"\>", "\<\"n\"\>", "\<\"median engagement rate %\"\>"},
+      {"\<\"achievement\"\>", "50", "0.246`"},
+      {"\<\"careers\"\>", "26", "0.064`"},
+      {"\<\"event\"\>", "50", "0.077`"},
+      {"\<\"other\"\>", "44", "0.11900000000000001`"},
+      {"\<\"research\"\>", "25", "0.048`"},
+      {"\<\"student life\"\>", "32", "0.08700000000000001`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"format\"\>", "\<\"n\"\>", "\<\"median engagement rate %\"\>"},
+      {"\<\"carousel\"\>", "54", "0.115`"},
+      {"\<\"document\"\>", "5", "0.03`"},
+      {"\<\"link\"\>", "22", "0.08700000000000001`"},
+      {"\<\"photo\"\>", "121", "0.083`"},
+      {"\<\"video\"\>", "25", "0.14200000000000002`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"face\"\>", "\<\"n\"\>", "\<\"median engagement rate %\"\>"},
+      {"0", "58", "0.10300000000000001`"},
+      {"1", "169", "0.09`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"cta\"\>", "\<\"n\"\>", "\<\"median engagement rate %\"\>"},
+      {"0", "101", "0.126`"},
+      {"1", "126", "0.075`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"]}], "}"}]], "Output",
+ CellChangeTimes->{{4.003676241124522*^9, 4.0036762593810377`*^9}, 
+   4.005425790515326*^9, 4.0054259313612823`*^9},
+ CellLabel->
+  "Out[327]=",ExpressionUUID->"5632a6fc-4c31-4a7e-ae3a-993dbfe0a703"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+erChart[col_] := Module[{g = SortBy[Normal@GroupBy[comp, #[col] &, 100. \
+Median[#[[All, er]]] &], Last]},
+   BarChart[Values[g], BarOrigin -> Left, ChartLabels -> Placed[ToString /@ \
+Keys[g], Before],
+    LabelingFunction -> After, ChartStyle -> RGBColor[\"#13294B\"],
+    PlotLabel -> \"LinkedIn: median engagement rate (%) by \" <> col <> \", \
+complete-ER posts\", ImageSize -> 600]];
+charts = AssociationMap[erChart, {\"topic\", \"format\", \"face\", \"cta\"}];
+Values[charts]\
+\>", "Input",
+ CellLabel->
+  "In[328]:=",ExpressionUUID->"7540f51a-0810-412b-9c17-ee17a287c41c"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   GraphicsBox[{
+     {Opacity[0], 
+      PointBox[{{0., 0.43075018208302984`}, {0., 6.451201747997087}}]}, {{}, 
+      {RGBColor[1., 0.835, 0.25], EdgeForm[{Opacity[0.6579999999999999], 
+       Thickness[Small]}], 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6579999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 0.5487982520029133}, {0.04836505099358637, 
+            1.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{62.44921875, 158.9153996678273}, {
+           101.5190007574356, 145.0064599888959}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6579999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 1.5487982520029133`}, {0.06365680011976595, 
+            2.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{62.44921875, 189.25736629549772`}, {
+           53.8823732152282, 97.36983244668849}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6579999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 2.5487982520029133`}, {0.07679618292537642, 
+            3.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{62.44921875, 215.32859668950712`}, {
+           6.245745673020792, 49.733204904481084`}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6579999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 3.5487982520029133`}, {0.08714155436214407, 
+            4.451201747997087}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{62.44921875, 
+           235.85593547169145`}, {-41.39088186918664, 2.096577362273678}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6579999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 4.548798252002913}, {0.11858974358974357`, 
+            5.451201747997087}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{62.44921875, 
+           298.2555929713618}, {-89.02750941139402, -45.54005017993376}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6579999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 5.548798252002913}, {0.2462405708438228, 
+            6.451201747997087}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{62.44921875, 
+           551.541015625}, {-136.66413695360148`, -93.17667772214116}}],
+         "DelayedMouseEffectStyle"]}}, {}, {}}, {}, {
+      InsetBox["\<\"research\"\>", Offset[{-6, 0}, {0., 1.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.04836505099358637`", 
+       Offset[{6, 0}, {0.04836505099358637, 1.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"careers\"\>", Offset[{-6, 0}, {0., 2.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.06365680011976595`", 
+       Offset[{6, 0}, {0.06365680011976595, 2.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"event\"\>", Offset[{-6, 0}, {0., 3.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.07679618292537642`", 
+       Offset[{6, 0}, {0.07679618292537642, 3.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"student life\"\>", Offset[{-6, 0}, {0., 4.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.08714155436214407`", 
+       Offset[{6, 0}, {0.08714155436214407, 4.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"other\"\>", Offset[{-6, 0}, {0., 5.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.11858974358974357`", 
+       Offset[{6, 0}, {0.11858974358974357, 5.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"achievement\"\>", Offset[{-6, 0}, {0., 6.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.2462405708438228`", 
+       Offset[{6, 0}, {0.2462405708438228, 6.}], 
+       ImageScaled[{0, 0.5}]]}, {}, {}, 
+     StyleBox[
+      StyleBox[{
+        {Thickness[Tiny], 
+         LineBox[{{0., 0.43075018208302984`}, {0., 6.5716107793153675`}}], 
+         StyleBox[{}, "GraphicsLabel",
+          StripOnInput->False]}, 
+        StyleBox[{
+          {Thickness[Tiny], 
+           LineBox[{{0., 0.5487982520029133}, 
+             Offset[{-6., 0.}, {0., 0.5487982520029133}]}], 
+           LineBox[{{0., 6.451201747997087}, 
+             Offset[{-6., 0.}, {0., 
+              6.451201747997087}]}], {{}, {}, {}, {}, {}, {}, {}, {}}}, 
+          StyleBox[{}, "GraphicsLabel",
+           StripOnInput->False]}, "GraphicsTicks",
+         StripOnInput->False]},
+       Antialiasing->False], "GraphicsAxes",
+      StripOnInput->False]},
+    AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+    Axes->{True, False},
+    AxesLabel->{None, None},
+    AxesOrigin->{0., 0.43075018208302984`},
+    CoordinatesToolOptions:>{"DisplayFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& )},
+    DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+    DisplayFunction->Identity,
+    FrameLabel->{{None, None}, {None, None}},
+    FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+    GridLines->{None, None},
+    GridLinesStyle->Directive[
+      GrayLevel[0.5, 0.4]],
+    ImageSize->600,
+    PlotInteractivity:>True,
+    PlotLabel->FormBox[
+     "\"LinkedIn: median engagement rate (%) by topic, complete-ER posts\"", 
+      TraditionalForm],
+    PlotRange->{{All, All}, {All, All}},
+    PlotRangePadding->{{
+       Scaled[0.02], 
+       Scaled[0.02]}, {
+       Scaled[0.02], 
+       Scaled[0.05]}},
+    Ticks->{Automatic, None}], ",", 
+   GraphicsBox[{
+     {Opacity[0], 
+      PointBox[{{0., 0.45075018208302986`}, {0., 5.451201747997087}}]}, {{}, 
+      {RGBColor[1., 0.835, 0.25], EdgeForm[{Opacity[0.6649999999999999], 
+       Thickness[Small]}], 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6649999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 0.5487982520029133}, {0.029577464788732393`, 
+            1.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{49.666015625, 154.27140935099231`}, {
+           95.28163333446395, 148.89185604150785`}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6649999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 1.5487982520029133`}, {0.08333333333333333, 
+            2.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{49.666015625, 343.4788312815657}, {
+           36.427447881056914`, 90.03767058810085}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6649999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 2.5487982520029133`}, {0.08674166754284512, 
+            3.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{49.666015625, 
+           355.4753285258517}, {-22.426737572350095`, 31.183485134693807`}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6649999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 3.5487982520029133`}, {0.11464889800793482`, 
+            4.451201747997087}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{49.166015625, 
+           454.20190866455744`}, {-81.78092302575713, -27.170700318713205`}}],
+         
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6649999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 4.548798252002913}, {0.1424460431654676, 
+            5.451201747997087}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{49.666015625, 
+           551.541015625}, {-140.13510847916416`, -86.52488577212021}}],
+         "DelayedMouseEffectStyle"]}}, {}, {}}, {}, {
+      InsetBox["\<\"document\"\>", Offset[{-6, 0}, {0., 1.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.029577464788732393`", 
+       Offset[{6, 0}, {0.029577464788732393, 1.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"photo\"\>", Offset[{-6, 0}, {0., 2.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.08333333333333333`", 
+       Offset[{6, 0}, {0.08333333333333333, 2.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"link\"\>", Offset[{-6, 0}, {0., 3.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.08674166754284512`", 
+       Offset[{6, 0}, {0.08674166754284512, 3.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"carousel\"\>", Offset[{-6, 0}, {0., 4.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.11464889800793482`", 
+       Offset[{6, 0}, {0.11464889800793482, 4.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"video\"\>", Offset[{-6, 0}, {0., 5.}], 
+       ImageScaled[{1, 0.5}]], 
+      InsetBox["0.1424460431654676`", 
+       Offset[{6, 0}, {0.1424460431654676, 5.}], 
+       ImageScaled[{0, 0.5}]]}, {}, {}, 
+     StyleBox[
+      StyleBox[{
+        {Thickness[Tiny], 
+         LineBox[{{0., 0.45075018208302986`}, {0., 5.551210779315368}}], 
+         StyleBox[{}, "GraphicsLabel",
+          StripOnInput->False]}, 
+        StyleBox[{
+          {Thickness[Tiny], 
+           LineBox[{{0., 0.5487982520029133}, 
+             Offset[{-6., 0.}, {0., 0.5487982520029133}]}], 
+           LineBox[{{0., 5.451201747997087}, 
+             Offset[{-6., 0.}, {0., 5.451201747997087}]}], {{}, {}, {}, {}, {}
+             , {}, {}}}, 
+          StyleBox[{}, "GraphicsLabel",
+           StripOnInput->False]}, "GraphicsTicks",
+         StripOnInput->False]},
+       Antialiasing->False], "GraphicsAxes",
+      StripOnInput->False]},
+    AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+    Axes->{True, False},
+    AxesLabel->{None, None},
+    AxesOrigin->{0., 0.45075018208302986`},
+    CoordinatesToolOptions:>{"DisplayFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& )},
+    DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+    DisplayFunction->Identity,
+    FrameLabel->{{None, None}, {None, None}},
+    FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+    GridLines->{None, None},
+    GridLinesStyle->Directive[
+      GrayLevel[0.5, 0.4]],
+    ImageSize->600,
+    PlotInteractivity:>True,
+    PlotLabel->FormBox[
+     "\"LinkedIn: median engagement rate (%) by format, complete-ER posts\"", 
+      TraditionalForm],
+    PlotRange->{{All, All}, {All, All}},
+    PlotRangePadding->{{
+       Scaled[0.02], 
+       Scaled[0.02]}, {
+       Scaled[0.02], 
+       Scaled[0.05]}},
+    Ticks->{Automatic, None}], ",", 
+   GraphicsBox[{
+     {Opacity[0], 
+      PointBox[{{0., -0.030691915513474166`}, {0., 2.992643845593591}}]}, {{}, 
+      {RGBColor[1., 0.835, 0.25], EdgeForm[{Opacity[0.6859999999999999], 
+       Thickness[Small]}], 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6859999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 0.5487982520029133}, {0.09042161707496583, 
+            1.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{11.490632971938776`, 487.659151713608}, {
+           10.424076726453777`, 105.78733016814347`}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6859999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 1.5487982520029133`}, {0.10256516075936091`, 
+            2.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{11.490632971938776`, 
+           551.5410156249999}, {-94.69880218834841, 0.6644512533412555}}],
+         "DelayedMouseEffectStyle"]}}, {}, {}}, {}, {
+      InsetBox["\<\"1\"\>", Offset[{-6, 0}, {0., 1.}], ImageScaled[{1, 0.5}]],
+       InsetBox["0.09042161707496583`", 
+       Offset[{6, 0}, {0.09042161707496583, 1.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"0\"\>", Offset[{-6, 0}, {0., 2.}], ImageScaled[{1, 0.5}]],
+       InsetBox["0.10256516075936091`", 
+       Offset[{6, 0}, {0.10256516075936091, 2.}], 
+       ImageScaled[{0, 0.5}]]}, {}, {}, 
+     StyleBox[
+      StyleBox[{
+        {Thickness[Tiny], 
+         LineBox[{{0., -0.030691915513474166`}, {0., 3.0422817188638023`}}], 
+         StyleBox[{}, "GraphicsLabel",
+          StripOnInput->False]}, 
+        StyleBox[{
+          {Thickness[Tiny], 
+           LineBox[{{0., 0.5487982520029133}, 
+             Offset[{-6., 0.}, {0., 0.5487982520029133}]}], 
+           LineBox[{{0., 2.4512017479970867`}, 
+             Offset[{-6., 0.}, {0., 
+              2.4512017479970867`}]}], {{}, {}, {}, {}}}, 
+          StyleBox[{}, "GraphicsLabel",
+           StripOnInput->False]}, "GraphicsTicks",
+         StripOnInput->False]},
+       Antialiasing->False], "GraphicsAxes",
+      StripOnInput->False]},
+    AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+    Axes->{True, False},
+    AxesLabel->{None, None},
+    AxesOrigin->{0., -0.030691915513474166`},
+    CoordinatesToolOptions:>{"DisplayFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& )},
+    DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+    DisplayFunction->Identity,
+    FrameLabel->{{None, None}, {None, None}},
+    FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+    GridLines->{None, None},
+    GridLinesStyle->Directive[
+      GrayLevel[0.5, 0.4]],
+    ImageSize->600,
+    PlotInteractivity:>True,
+    PlotLabel->FormBox[
+     "\"LinkedIn: median engagement rate (%) by face, complete-ER posts\"", 
+      TraditionalForm],
+    PlotRange->{{All, All}, {All, All}},
+    PlotRangePadding->{{
+       Scaled[0.02], 
+       Scaled[0.02]}, {
+       Scaled[0.02], 
+       Scaled[0.05]}},
+    Ticks->{Automatic, None}], ",", 
+   GraphicsBox[{
+     {Opacity[0], 
+      PointBox[{{0., -0.030691915513474166`}, {0., 2.992643845593591}}]}, {{}, 
+      {RGBColor[1., 0.835, 0.25], EdgeForm[{Opacity[0.6859999999999999], 
+       Thickness[Small]}], 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6859999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 0.5487982520029133}, {0.0750733464795876, 
+            1.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{11.604133450255102`, 336.3884481846903}, {
+           10.569709188737946`, 106.89082903058089`}}],
+         "DelayedMouseEffectStyle"]}, 
+       {RGBColor[
+        0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+        EdgeForm[{Opacity[0.6859999999999999], Thickness[Small]}], 
+        TagBox[
+         DynamicBox[{
+           FEPrivate`If[
+            CurrentValue["MouseOver"], 
+            EdgeForm[{
+              GrayLevel[0.5], 
+              AbsoluteThickness[1.5], 
+              Opacity[0.66]}], {}, {}], 
+           
+           RectangleBox[{0., 1.5487982520029133`}, {0.12616969824413837`, 
+            2.4512017479970867`}, "RoundingRadius" -> 0]},
+          
+          ImageSizeCache->{{11.604133450255102`, 
+           557.1025390625}, {-95.6146310395513, 0.7064888022916516}}],
+         "DelayedMouseEffectStyle"]}}, {}, {}}, {}, {
+      InsetBox["\<\"1\"\>", Offset[{-6, 0}, {0., 1.}], ImageScaled[{1, 0.5}]],
+       InsetBox["0.0750733464795876`", 
+       Offset[{6, 0}, {0.0750733464795876, 1.}], ImageScaled[{0, 0.5}]], 
+      InsetBox["\<\"0\"\>", Offset[{-6, 0}, {0., 2.}], ImageScaled[{1, 0.5}]],
+       InsetBox["0.12616969824413837`", 
+       Offset[{6, 0}, {0.12616969824413837, 2.}], 
+       ImageScaled[{0, 0.5}]]}, {}, {}, 
+     StyleBox[
+      StyleBox[{
+        {Thickness[Tiny], 
+         LineBox[{{0., -0.030691915513474166`}, {0., 3.0422817188638023`}}], 
+         StyleBox[{}, "GraphicsLabel",
+          StripOnInput->False]}, 
+        StyleBox[{
+          {Thickness[Tiny], 
+           LineBox[{{0., 0.5487982520029133}, 
+             Offset[{-6., 0.}, {0., 0.5487982520029133}]}], 
+           LineBox[{{0., 2.4512017479970867`}, 
+             Offset[{-6., 0.}, {0., 
+              2.4512017479970867`}]}], {{}, {}, {}, {}}}, 
+          StyleBox[{}, "GraphicsLabel",
+           StripOnInput->False]}, "GraphicsTicks",
+         StripOnInput->False]},
+       Antialiasing->False], "GraphicsAxes",
+      StripOnInput->False]},
+    AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+    Axes->{True, False},
+    AxesLabel->{None, None},
+    AxesOrigin->{0., -0.030691915513474166`},
+    CoordinatesToolOptions:>{"DisplayFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+        Identity[
+         Part[#, 1]], 
+        Identity[
+         Part[#, 2]]}& )},
+    DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+    DisplayFunction->Identity,
+    FrameLabel->{{None, None}, {None, None}},
+    FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+    GridLines->{None, None},
+    GridLinesStyle->Directive[
+      GrayLevel[0.5, 0.4]],
+    ImageSize->600,
+    PlotInteractivity:>True,
+    PlotLabel->FormBox[
+     "\"LinkedIn: median engagement rate (%) by cta, complete-ER posts\"", 
+      TraditionalForm],
+    PlotRange->{{All, All}, {All, All}},
+    PlotRangePadding->{{
+       Scaled[0.02], 
+       Scaled[0.02]}, {
+       Scaled[0.02], 
+       Scaled[0.05]}},
+    Ticks->{Automatic, None}]}], "}"}]], "Output",
+ CellChangeTimes->{{4.0036762412086353`*^9, 4.003676259488022*^9}, 
+   4.005425790573303*^9, 4.0054259313933487`*^9},
+ CellLabel->
+  "Out[330]=",ExpressionUUID->"72986925-eaec-46e4-95ff-791d2f007e3b"]
+}, Open  ]],
+
+Cell["\<\
+Raw medians (complete-ER, n = 227): achievement 0.246% leads every other \
+topic (0.048\[Dash]0.119%). By format, video (0.142%, n = 25) and carousel \
+(0.115%) are highest; documents have only 5 posts. Raw medians mix in school \
+differences, so Section 4 holds school constant.\
+\>", "Text",ExpressionUUID->"aa3bc3b5-14b1-4417-936c-536371c04ec1"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["4. Hold school constant", "Section",ExpressionUUID->"d7b8b413-1a74-4d4e-a063-cc04f5c387d8"],
+
+Cell[CellGroupData[{
+
+Cell["4a. Relative to each school's typical post", "Subsection",ExpressionUUID->"3709dc42-1e8d-410e-b406-2428a4db184f"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+schoolMed = GroupBy[comp, #[\"school\"] &, Median[#[[All, er]]] &];
+100 schoolMed
+comp = Append[#, \"rel_er\" -> #[er]/schoolMed[#[\"school\"]]] & /@ comp;
+Grid[Prepend[groupStats[comp, #, \"rel_er\", 1], {#, \"n\", \"median relative \
+to school\"}],
+   Frame -> All, Background -> {None, {LightGray}}] & /@ {\"topic\", \"format\
+\", \"face\", \"cta\"}\
+\>", "Input",
+ CellLabel->
+  "In[331]:=",ExpressionUUID->"6b629489-f1b2-4427-b439-3476651cc07e"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"Indiana - Kelley\"\>", "\[Rule]", "0.058633093525179855`"}], ",", 
+   RowBox[{"\<\"Northwestern - Kellogg\"\>", "\[Rule]", 
+    "0.03838028169014085`"}], ",", 
+   RowBox[{"\<\"Michigan - Ross\"\>", "\[Rule]", "0.09708952095147731`"}], ",", 
+   RowBox[{"\<\"Wisconsin - WSB\"\>", "\[Rule]", "0.24139007387368638`"}], ",", 
+   RowBox[{"\<\"Illinois - Gies\"\>", "\[Rule]", "0.17558616338975921`"}], ",", 
+   RowBox[{"\<\"Purdue - Daniels\"\>", "\[Rule]", "0.10989219197029122`"}], ",", 
+   RowBox[{"\<\"Ohio State - Fisher\"\>", "\[Rule]", "0.11987179487179486`"}],
+    ",", 
+   RowBox[{"\<\"Michigan State - Broad\"\>", "\[Rule]", 
+    "0.14020083770000524`"}]}], "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{4.0036762412317257`*^9, 4.00367625950865*^9}, 
+   4.00542579057806*^9, 4.005425931402898*^9},
+ CellLabel->
+  "Out[332]=",ExpressionUUID->"f2ea2e8e-9c49-4301-b2d2-faade1db0f4b"],
+
+Cell[BoxData[
+ RowBox[{"{", 
+  RowBox[{
+   TagBox[GridBox[{
+      {"\<\"topic\"\>", "\<\"n\"\>", "\<\"median relative to school\"\>"},
+      {"\<\"achievement\"\>", "50", "2.009`"},
+      {"\<\"careers\"\>", "26", "1.0190000000000001`"},
+      {"\<\"event\"\>", "50", "0.843`"},
+      {"\<\"other\"\>", "44", "0.859`"},
+      {"\<\"research\"\>", "25", "0.5690000000000001`"},
+      {"\<\"student life\"\>", "32", "1.074`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"format\"\>", "\<\"n\"\>", "\<\"median relative to school\"\>"},
+      {"\<\"carousel\"\>", "54", "1.19`"},
+      {"\<\"document\"\>", "5", "0.606`"},
+      {"\<\"link\"\>", "22", "0.512`"},
+      {"\<\"photo\"\>", "121", "1.059`"},
+      {"\<\"video\"\>", "25", "0.92`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"face\"\>", "\<\"n\"\>", "\<\"median relative to school\"\>"},
+      {"0", "58", "0.97`"},
+      {"1", "169", "1.`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"], ",", 
+   TagBox[GridBox[{
+      {"\<\"cta\"\>", "\<\"n\"\>", "\<\"median relative to school\"\>"},
+      {"0", "101", "1.091`"},
+      {"1", "126", "0.9510000000000001`"}
+     },
+     AutoDelete->False,
+     GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+         GrayLevel[0.85]}},
+     GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+     GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+    "Grid"]}], "}"}]], "Output",
+ CellChangeTimes->{{4.0036762412317257`*^9, 4.00367625950865*^9}, 
+   4.00542579057806*^9, 4.005425931403517*^9},
+ CellLabel->
+  "Out[334]=",ExpressionUUID->"08f6bf43-0e6c-420c-99e1-ae19405d0dd7"]
+}, Open  ]],
+
+Cell["\<\
+1.0 = the school's typical post. Achievement posts sit at about 2.0\[Times]; \
+links drop to about 0.5\[Times] once each school's baseline is accounted for.\
+\
+\>", "Text",ExpressionUUID->"3d80756b-0220-4ff1-a3eb-0af73649724d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["4b. Model: all four factors together, plus school", "Subsection",ExpressionUUID->"14e94d01-e290-4614-8087-13e70cff187f"],
+
+Cell["\<\
+log(engagement rate) ~ topic + format + face + CTA + school. Baselines: event \
+(topic), photo (format), Illinois - Gies (school). (e^b \[Minus] 1) \[Times] \
+100 reads as the % difference.\
+\>", "Text",ExpressionUUID->"b6601cdf-8cd1-40bc-922f-c02e86f563f7"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+topics = {\"achievement\", \"careers\", \"other\", \"research\", \"student \
+life\"};   (* baseline: event *)
+formats = {\"carousel\", \"document\", \"link\", \"video\"};                  \
+      (* baseline: photo *)
+names = Join[\"topic: \" <> # & /@ topics, \"format: \" <> # & /@ formats, \
+{\"face shown\", \"call to action\"}];
+featFor[sch_][r_] := Join[Boole[r[\"topic\"] == #] & /@ topics, \
+Boole[r[\"format\"] == #] & /@ formats,
+   {r[\"face\"], r[\"cta\"]}, Boole[r[\"school\"] == #] & /@ sch];
+fit[data_, ycol_] := Module[{sch = Rest@Union[data[[All, \"school\"]]], X, \
+y},
+   X = Prepend[featFor[sch][#], 1] & /@ data;
+   y = Log[#[ycol]] & /@ data;
+   LinearModelFit[{X, y}, IncludeConstantBasis -> False]];
+effects[lm_] := Transpose[{names, Round[100 (Exp[#] - 1)] & /@ \
+lm[\"BestFitParameters\"][[2 ;; 12]],
+    lm[\"ParameterPValues\"][[2 ;; 12]]}];
+
+lmER = fit[comp, er];
+Grid[Prepend[MapAt[NumberForm[#, 2] &, effects[lmER], {All, 3}], {\"term\", \
+\"% difference\", \"p-value\"}],
+  Frame -> All, Background -> {None, {LightGray}}]
+lmER[\"RSquared\"]   (* expect about 0.45 *)\
+\>", "Input",
+ CellLabel->
+  "In[335]:=",ExpressionUUID->"9f8c7bc1-b0ac-4af0-97e7-d4d1b5926cb2"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"term\"\>", "\<\"% difference\"\>", "\<\"p-value\"\>"},
+    {"\<\"topic: achievement\"\>", "173", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"3.3\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-7\"\>"]}],
+        ShowStringCharacters->False],
+       3.3231575784454173`*^-7,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"topic: careers\"\>", "11", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.65\"\>",
+        ShowStringCharacters->False],
+       0.6517900716816186,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"topic: other\"\>", "57", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.02\"\>",
+        ShowStringCharacters->False],
+       0.020244028393116422`,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"topic: research\"\>", 
+     RowBox[{"-", "16"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.46\"\>",
+        ShowStringCharacters->False],
+       0.457367555310495,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"topic: student life\"\>", "9", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.67\"\>",
+        ShowStringCharacters->False],
+       0.6699054024143751,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"format: carousel\"\>", "54", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.0072\"\>",
+        ShowStringCharacters->False],
+       0.007234883019924024,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"format: document\"\>", 
+     RowBox[{"-", "28"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.43\"\>",
+        ShowStringCharacters->False],
+       0.4254196224638236,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"format: link\"\>", 
+     RowBox[{"-", "53"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.0032\"\>",
+        ShowStringCharacters->False],
+       0.003176113551049303,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"format: video\"\>", 
+     RowBox[{"-", "17"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.39\"\>",
+        ShowStringCharacters->False],
+       0.3874406827039715,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"face shown\"\>", "2", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.91\"\>",
+        ShowStringCharacters->False],
+       0.9092399389862529,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"call to action\"\>", "0", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.97\"\>",
+        ShowStringCharacters->False],
+       0.9748481810035484,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]}
+   },
+   AutoDelete->False,
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85]}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{{4.003676241257475*^9, 4.003676259540421*^9}, 
+   4.005425790692279*^9, 4.00542593141785*^9},
+ CellLabel->
+  "Out[343]=",ExpressionUUID->"c3f9901c-5a17-4b65-956b-1c00c4be7b43"],
+
+Cell[BoxData["0.4451130007450851`"], "Output",
+ CellChangeTimes->{{4.003676241257475*^9, 4.003676259540421*^9}, 
+   4.005425790692279*^9, 4.005425931418591*^9},
+ CellLabel->
+  "Out[344]=",ExpressionUUID->"4781cbfa-934c-434e-9c5a-57432f5c7bee"]
+}, Open  ]],
+
+Cell["\<\
+Expected (Python check): achievement +173 (p < 0.001), careers +11, other +57 \
+(p = 0.02), research \[Minus]16, student life +9, carousel +54 (p = 0.007), \
+document \[Minus]28, link \[Minus]53 (p = 0.003), video \[Minus]17, face +2, \
+CTA 0. R\.b2 = 0.45.\
+\>", "Text",ExpressionUUID->"0743bffd-e982-45c1-b9dd-ea25c06fbed9"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["4c. Confidence intervals for key comparisons", "Subsection",
+ CellChangeTimes->{
+  4.005426028531974*^9},ExpressionUUID->"789fadfd-53cf-4250-8af3-\
+9bfa694035d3"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"Head", "[", "lmER", "]"}], "=!=", "FittedModel"}], ",", 
+     RowBox[{
+      RowBox[{
+      "Print", "[", "\"\<Please run the notebook from the beginning through \
+Section 4b first.\>\"", "]"}], ";", 
+      RowBox[{"Abort", "[", "]"}]}]}], "]"}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"ciBeta", "=", 
+   RowBox[{"lmER", "[", "\"\<BestFitParameters\>\"", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"ciCov", "=", 
+   RowBox[{"lmER", "[", "\"\<CovarianceMatrix\>\"", "]"}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"ciN", "=", 
+   RowBox[{"Length", "[", 
+    RowBox[{"lmER", "[", "\"\<FitResiduals\>\"", "]"}], "]"}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"ciDF", "=", 
+   RowBox[{"ciN", "-", 
+    RowBox[{"Length", "[", "ciBeta", "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"If", "[", 
+   RowBox[{
+    RowBox[{"ciDF", "<=", "0"}], ",", 
+    RowBox[{
+     RowBox[{
+     "Print", "[", "\"\<Insufficient residual degrees of freedom.\>\"", "]"}],
+      ";", 
+     RowBox[{"Abort", "[", "]"}]}]}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"ciCritical", "=", 
+    RowBox[{"Quantile", "[", 
+     RowBox[{
+      RowBox[{"StudentTDistribution", "[", "ciDF", "]"}], ",", "0.975"}], 
+     "]"}]}], ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+  RowBox[{"(*", 
+   RowBox[{
+   "Parameter", " ", "positions", " ", "follow", " ", "the", " ", "design", " ",
+     "matrix", " ", "in", " ", "Section", " ", "4", "b"}], "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{"ciAchievementIndex", "=", 
+   RowBox[{"1", "+", 
+    RowBox[{"First", "[", 
+     RowBox[{"FirstPosition", "[", 
+      RowBox[{"topics", ",", "\"\<achievement\>\""}], "]"}], "]"}]}]}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"ciCarouselIndex", "=", 
+   RowBox[{"1", "+", 
+    RowBox[{"Length", "[", "topics", "]"}], "+", 
+    RowBox[{"First", "[", 
+     RowBox[{"FirstPosition", "[", 
+      RowBox[{"formats", ",", "\"\<carousel\>\""}], "]"}], "]"}]}]}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"ciLinkIndex", "=", 
+    RowBox[{"1", "+", 
+     RowBox[{"Length", "[", "topics", "]"}], "+", 
+     RowBox[{"First", "[", 
+      RowBox[{"FirstPosition", "[", 
+       RowBox[{"formats", ",", "\"\<link\>\""}], "]"}], "]"}]}]}], ";"}], 
+  "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"ClearAll", "[", 
+   RowBox[{"makeContrast", ",", "contrastCI"}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"makeContrast", "[", 
+     RowBox[{"positive_Integer", ",", 
+      RowBox[{"negative_Integer", ":", "0"}]}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"c", "=", 
+        RowBox[{"ConstantArray", "[", 
+         RowBox[{"0.", ",", 
+          RowBox[{"Length", "[", "ciBeta", "]"}]}], "]"}]}], "}"}], ",", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"c", "[", 
+         RowBox[{"[", "positive", "]"}], "]"}], "=", "1."}], ";", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"negative", ">", "0"}], ",", 
+         RowBox[{
+          RowBox[{"c", "[", 
+           RowBox[{"[", "negative", "]"}], "]"}], "=", 
+          RowBox[{"-", "1."}]}]}], "]"}], ";", "c"}]}], "]"}]}], ";"}], 
+  "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"contrastCI", "[", 
+     RowBox[{"label_String", ",", "c_List"}], "]"}], ":=", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"estimate", ",", "se", ",", "limits", ",", "percentValues"}], 
+       "}"}], ",", 
+      RowBox[{
+       RowBox[{"estimate", "=", 
+        RowBox[{"c", ".", "ciBeta"}]}], ";", 
+       RowBox[{"se", "=", 
+        RowBox[{"Sqrt", "[", 
+         RowBox[{"c", ".", "ciCov", ".", "c"}], "]"}]}], ";", 
+       RowBox[{"limits", "=", 
+        RowBox[{"estimate", "+", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", "1"}], ",", "1"}], "}"}], " ", "ciCritical", " ", 
+          "se"}]}]}], ";", 
+       RowBox[{"percentValues", "=", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"100", " ", 
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"Exp", "[", "#", "]"}], "-", "1"}], ")"}]}], "&"}], "/@", 
+         RowBox[{"Join", "[", 
+          RowBox[{
+           RowBox[{"{", "estimate", "}"}], ",", "limits"}], "]"}]}]}], ";", 
+       RowBox[{"<|", 
+        RowBox[{
+         RowBox[{"\"\<Comparison\>\"", "->", "label"}], ",", 
+         RowBox[{"\"\<Estimated difference (%)\>\"", "->", 
+          RowBox[{"Round", "[", 
+           RowBox[{
+            RowBox[{"percentValues", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], ",", "0.1"}], "]"}]}], ",", 
+         RowBox[{"\"\<95% CI lower (%)\>\"", "->", 
+          RowBox[{"Round", "[", 
+           RowBox[{
+            RowBox[{"percentValues", "[", 
+             RowBox[{"[", "2", "]"}], "]"}], ",", "0.1"}], "]"}]}], ",", 
+         RowBox[{"\"\<95% CI upper (%)\>\"", "->", 
+          RowBox[{"Round", "[", 
+           RowBox[{
+            RowBox[{"percentValues", "[", 
+             RowBox[{"[", "3", "]"}], "]"}], ",", "0.1"}], "]"}]}], ",", 
+         RowBox[{"\"\<CI excludes zero\>\"", "->", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"limits", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], ">", "0"}], "||", 
+             RowBox[{
+              RowBox[{"limits", "[", 
+               RowBox[{"[", "2", "]"}], "]"}], "<", "0"}]}], 
+            ",", "\"\<Yes\>\"", ",", "\"\<No\>\""}], "]"}]}]}], "|>"}]}]}], 
+     "]"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"mainComparisonCIs", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"contrastCI", "[", 
+       RowBox[{"\"\<Achievement vs. Event\>\"", ",", 
+        RowBox[{"makeContrast", "[", "ciAchievementIndex", "]"}]}], "]"}], ",", 
+      RowBox[{"contrastCI", "[", 
+       RowBox[{"\"\<Carousel vs. Link\>\"", ",", 
+        RowBox[{"makeContrast", "[", 
+         RowBox[{"ciCarouselIndex", ",", "ciLinkIndex"}], "]"}]}], "]"}]}], 
+     "}"}]}], ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"photoComparisonCIs", "=", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"contrastCI", "[", 
+       RowBox[{"\"\<Carousel vs. Photo\>\"", ",", 
+        RowBox[{"makeContrast", "[", "ciCarouselIndex", "]"}]}], "]"}], ",", 
+      RowBox[{"contrastCI", "[", 
+       RowBox[{"\"\<Link vs. Photo\>\"", ",", 
+        RowBox[{"makeContrast", "[", "ciLinkIndex", "]"}]}], "]"}]}], "}"}]}],
+    ";"}], "\n"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"Print", "[", 
+   RowBox[{"\"\<Model observations: \>\"", ",", "ciN"}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Print", "[", 
+   RowBox[{"\"\<Residual degrees of freedom: \>\"", ",", "ciDF"}], "]"}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+  "Print", "[", "\"\<Main comparisons requested by the professor\>\"", "]"}], 
+  ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Print", "[", 
+   RowBox[{"Dataset", "[", "mainComparisonCIs", "]"}], "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{
+  "Print", "[", "\"\<Additional comparisons shown in the original slides\>\"",
+    "]"}], ";"}], "\n", 
+ RowBox[{
+  RowBox[{"Print", "[", 
+   RowBox[{"Dataset", "[", "photoComparisonCIs", "]"}], "]"}], 
+  ";"}]}], "Input",
+ CellChangeTimes->{{4.005425601355164*^9, 4.0054256013552217`*^9}, 
+   4.00542566243121*^9, 4.005425780917481*^9, {4.005426098283945*^9, 
+   4.0054260998433123`*^9}},
+ CellLabel->
+  "In[379]:=",ExpressionUUID->"874ffa34-3ef4-482f-8519-987ba8108391"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Model observations: \"\>", "\[InvisibleSpace]", "227"}],
+  SequenceForm["Model observations: ", 227],
+  Editable->False]], "Print",
+ CellChangeTimes->{{4.0054257832604837`*^9, 4.005425790698496*^9}, 
+   4.005425931425632*^9, 4.005426106669379*^9},
+ CellLabel->
+  "During evaluation of \
+In[379]:=",ExpressionUUID->"191229ed-a5e8-4fe7-bd8a-0f00b05dcdbd"],
+
+Cell[BoxData[
+ InterpretationBox[
+  RowBox[{"\<\"Residual degrees of freedom: \"\>", "\[InvisibleSpace]", 
+   "208"}],
+  SequenceForm["Residual degrees of freedom: ", 208],
+  Editable->False]], "Print",
+ CellChangeTimes->{{4.0054257832604837`*^9, 4.005425790698496*^9}, 
+   4.005425931425632*^9, 4.0054261066701183`*^9},
+ CellLabel->
+  "During evaluation of \
+In[379]:=",ExpressionUUID->"8aa62e25-e80b-4328-b107-198b65d6f206"],
+
+Cell[BoxData["\<\"Main comparisons requested by the professor\"\>"], "Print",
+ CellChangeTimes->{{4.0054257832604837`*^9, 4.005425790698496*^9}, 
+   4.005425931425632*^9, 4.005426106670746*^9},
+ CellLabel->
+  "During evaluation of \
+In[379]:=",ExpressionUUID->"cbc61e47-f0ef-4977-8a43-f989510b541b"],
+
+Cell[BoxData[
+ TagBox[
+  TagBox[
+   DynamicModuleBox[{TypeSystem`NestedGrid`PackagePrivate`$state$$ = <|
+    "InitialData" -> {<|
+       "Comparison" -> "Achievement vs. Event", "Estimated difference (%)" -> 
+        173.4, "95% CI lower (%)" -> 87.7, "95% CI upper (%)" -> 298.2, 
+        "CI excludes zero" -> "Yes"|>, <|
+       "Comparison" -> "Carousel vs. Link", "Estimated difference (%)" -> 
+        226.60000000000002`, "95% CI lower (%)" -> 92.60000000000001, 
+        "95% CI upper (%)" -> 453.6, "CI excludes zero" -> "Yes"|>}, 
+     "AllowEmbedding" -> True, "InitialShape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "Comparison"} -> 
+        1, {All, "Estimated difference (%)"} -> 1, {All, "95% CI lower (%)"} -> 
+        1, {All, "95% CI upper (%)"} -> 1, {All, "CI excludes zero"} -> 1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "Comparison" -> 
+            TypeSystem`PackageScope`AtomShape[235.20000000000002`], 
+            "Estimated difference (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "95% CI lower (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "95% CI upper (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "CI excludes zero" -> 
+            TypeSystem`PackageScope`AtomShape[33.6]|>], 
+          DirectedInfinity[1], 5, {All}]], 2, 
+        DirectedInfinity[1], {}]], "InitialType" -> TypeSystem`Vector[
+       TypeSystem`Struct[{
+        "Comparison", "Estimated difference (%)", "95% CI lower (%)", 
+         "95% CI upper (%)", "CI excludes zero"}, {
+         TypeSystem`Atom[String], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[String]}], 2], "Meta" -> <||>, "RowTarget" -> 20, 
+     "ColumnTarget" -> 10, "Shape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "Comparison"} -> 
+        1, {All, "Estimated difference (%)"} -> 1, {All, "95% CI lower (%)"} -> 
+        1, {All, "95% CI upper (%)"} -> 1, {All, "CI excludes zero"} -> 1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "Comparison" -> 
+            TypeSystem`PackageScope`AtomShape[235.20000000000002`], 
+            "Estimated difference (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "95% CI lower (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "95% CI upper (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "CI excludes zero" -> 
+            TypeSystem`PackageScope`AtomShape[33.6]|>], 
+          DirectedInfinity[1], 5, {All}]], 2, 
+        DirectedInfinity[1], {}]], "Type" -> TypeSystem`Vector[
+       TypeSystem`Struct[{
+        "Comparison", "Estimated difference (%)", "95% CI lower (%)", 
+         "95% CI upper (%)", "CI excludes zero"}, {
+         TypeSystem`Atom[String], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[String]}], 2], "Path" -> {}, "DisplayedRowCount" -> 
+     2, "DisplayedColumnCount" -> 5, "DataRowCount" -> 2, "DataColumnCount" -> 
+     5, "SortPaths" -> {}, "SortDirections" -> {}, "HiddenItemsMap" -> Null, 
+     "UpdateType" -> 1|>, TypeSystem`NestedGrid`PackagePrivate`$outputID$$, 
+    TypeSystem`NestedGrid`PackagePrivate`$path$$ = {}, 
+    TypeSystem`NestedGrid`PackagePrivate`$vPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$hPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$grid$$ = 
+    DynamicModule[{
+     TypeSystem`NestedGrid`PackagePrivate`renderedGrid = Deploy[
+        Style[
+         Grid[{{
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Comparison", 
+                  Style[
+                  "Comparison", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Comparison"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Comparison"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Estimated difference (%)", 
+                  Style[
+                  "Estimated difference (%)", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Estimated difference (%)"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Estimated difference (%)"}, "ColumnHeader", True], 
+               "Mouse"], ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["95% CI lower (%)", 
+                  Style[
+                  "95% CI lower (%)", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "95% CI lower (%)"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "95% CI lower (%)"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["95% CI upper (%)", 
+                  Style[
+                  "95% CI upper (%)", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "95% CI upper (%)"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "95% CI upper (%)"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["CI excludes zero", 
+                  Style[
+                  "CI excludes zero", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "CI excludes zero"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "CI excludes zero"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}]}, {
+            Item[
+             Pane[
+              Annotation["Achievement vs. Event", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Comparison"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{235.20000000000002`, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["173.4"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Estimated difference (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["87.7"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["95% CI lower (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["298.2"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["95% CI upper (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation["Yes", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["CI excludes zero"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{33.6, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation["Carousel vs. Link", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Comparison"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{235.20000000000002`, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["226.6"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Estimated difference (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["92.6"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["95% CI lower (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["453.6"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["95% CI upper (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation["Yes", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["CI excludes zero"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{33.6, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}}, 
+          BaseStyle -> {
+           ContextMenu -> 
+            Dynamic[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+              Which[TypeSystem`NestedGrid`PackagePrivate`$lastOutputID =!= 
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                 TypeSystem`NestedGrid`PackagePrivate`$outputID$$], {}, 
+                TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger === 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu, True, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger = 
+                 TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu = 
+                 Block[{TypeSystem`NestedGrid`PackagePrivate`$globalScrollPos = \
+{TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$}}, 
+                   
+                   With[{TypeSystem`NestedGrid`PackagePrivate`lastPath$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$\
+lastPathIsLeafHeader, TypeSystem`NestedGrid`PackagePrivate`headerHidden$ = And[
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    Alternatives["RowHeader", "ColumnHeader"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]], 
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`allHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`columnSortDirection[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortPaths"], 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortDirections"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`haveData$ = Not[
+                    FailureQ[
+                    TypeSystem`NestedGrid`PackagePrivate`datasetInitialData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$ = Not[
+                    FreeQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, Keys]]}, 
+                    Join[{
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`anyHidden$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$], 
+                    Nothing, 
+                    MenuItem[
+                    "Show " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "remove"]], MenuEvaluator -> Automatic]], 
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    TypeSystem`NestedGrid`PackagePrivate`pathEmptyQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$, 
+                    And[
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$, 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHidden$]], 
+                    Nothing, 
+                    MenuItem[
+                    "Hide " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, "add"]], 
+                    MenuEvaluator -> Automatic]], Delimiter}, 
+                    If[
+                    And[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`lastPathType$, 
+                    Alternatives["ColumnHeader", "KeyDummy"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`allHidden$]], {
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Ascending", 
+                    MenuItem["Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Ascending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Descending", 
+                    MenuItem["Reverse Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Descending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    None, 
+                    MenuItem["Unsort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, None]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter}, {}], {
+                    MenuItem["Copy Position to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Copy Data to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter, 
+                    MenuItem["Paste Position in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Paste Data in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], Nothing]}]]]]], FontFamily -> 
+            "Source Sans Pro", FontSize -> 14, FontWeight -> Plain}, Dividers -> 
+          All, FrameStyle -> 
+          RGBColor[0.749003690406716, 0.749003690406716, 0.749003690406716], 
+          Spacings -> {0, 0}, Alignment -> Left, 
+          BaseStyle -> {
+           FontFamily -> "Source Sans Pro", FontSize -> 14, FontWeight -> 
+            Plain}], LineBreakWithin -> False, ContextMenu -> {}, NumberMarks -> 
+         False, ShowAutoStyles -> False]], 
+      TypeSystem`NestedGrid`PackagePrivate`initialQ = True}, 
+     Dynamic[
+      TypeSystem`NestedGrid`PackagePrivate`setupViewPath[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, If[
+         Not[TypeSystem`NestedGrid`PackagePrivate`initialQ], 
+         Module[{
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = $Failed, 
+           TypeSystem`NestedGrid`PackagePrivate`tmpData$ = 
+           TypeSystem`NestedGrid`PackagePrivate`datasetData[
+            TypeSystem`NestedGrid`PackagePrivate`$state$$]}, 
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = If[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpData$], 
+             TypeSystem`NestedGrid`PackagePrivate`renderedGrid, 
+             TypeSystem`NestedGrid`PackagePrivate`renderGrid[
+             TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+              TypeSystem`NestedGrid`PackagePrivate`localHold[
+              TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+             TypeSystem`NestedGrid`PackagePrivate`tmpData$]]; If[
+            Not[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]], 
+            TypeSystem`NestedGrid`PackagePrivate`renderedGrid = 
+            TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]; Null]]; 
+       TypeSystem`NestedGrid`PackagePrivate`initialQ = False; 
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$; 
+       TypeSystem`NestedGrid`PackagePrivate`$hPos$$; If[
+         FailureQ[TypeSystem`NestedGrid`PackagePrivate`renderedGrid], 
+         TypeSystem`SparseGrid[
+          TypeSystem`H["(data no longer present)"]], 
+         TypeSystem`NestedGrid`PackagePrivate`renderedGrid]], 
+      TrackedSymbols :> {
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$}], 
+     DynamicModuleValues :> {}], 
+    TypeSystem`NestedGrid`PackagePrivate`$topBar$$ = Dynamic[
+     TypeSystem`NestedGrid`PackagePrivate`makeFramedBar[
+      TypeSystem`PackageScope`SubViewPathbar[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+       TypeSystem`NestedGrid`PackagePrivate`updateState[
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+        TypeSystem`NestedGrid`PackagePrivate`localHold[
+        TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]]], 
+     TrackedSymbols :> {TypeSystem`NestedGrid`PackagePrivate`$path$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$ = Dynamic[
+     Replace[
+      Replace[
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$, {
+       TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][Null, 
+          Blank[]] -> "", TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`path$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`pathType$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+           Blank[]]] :> (
+         Increment[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger]; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPath = 
+          TypeSystem`NestedGrid`PackagePrivate`path$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathType = 
+          TypeSystem`NestedGrid`PackagePrivate`pathType$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathIsLeafHeader = 
+          TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastOutputID = 
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+           TypeSystem`NestedGrid`PackagePrivate`$outputID$$]; 
+         TypeSystem`NestedGrid`PackagePrivate`makePathTrail[
+          TypeSystem`NestedGrid`PackagePrivate`path$, 
+           TypeSystem`NestedGrid`PackagePrivate`makePathElements]), Null :> 
+        Spacer[10], Blank[] :> Spacer[10]}], 
+      Pattern[TypeSystem`NestedGrid`PackagePrivate`bar, 
+        Except[
+         Alternatives[
+          Blank[Spacer], ""]]] :> 
+      TypeSystem`NestedGrid`PackagePrivate`makeFramedPathbar[
+       TypeSystem`NestedGrid`PackagePrivate`bar]], 
+     TrackedSymbols :> {
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = Null}, 
+    DynamicWrapperBox[
+     DynamicBox[ToBoxes[
+       Dataset`DatasetContent[
+       2, "Path" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$path$$], 
+        "Grid" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$grid$$], "State" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$state$$], "VPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$vPos$$], "HPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$hPos$$], "TopBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$topBar$$], "BottomBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$], "OutputID" -> 
+        Hold[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]], StandardForm],
+      ImageSizeCache->{
+       714.21201953125, {37.751251220703125`, 43.042266845703125`}},
+      TrackedSymbols:>{
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$}], 
+     TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = 
+     MouseAnnotation[],
+     ImageSizeCache->{
+      714.21201953125, {37.751251220703125`, 43.042266845703125`}}],
+    BaseStyle->{
+     LineBreakWithin -> False, 
+      LightDarkAutoColorRules -> <|"MarkedColors" -> True|>},
+    DynamicModuleValues:>{},
+    Initialization:>(TypeSystem`NestedGrid`PackagePrivate`$outputID$$ = 
+     CreateUUID[]),
+    UnsavedVariables:>{TypeSystem`NestedGrid`PackagePrivate`$outputID$$}],
+   Deploy,
+   DefaultBaseStyle->"Deploy"],
+  Dataset`InterpretDataset[1],
+  Editable->False,
+  SelectWithContents->True,
+  Selectable->False]], "Print",
+ CellChangeTimes->{{4.0054257832604837`*^9, 4.005425790698496*^9}, 
+   4.005425931425632*^9, 4.005426106688422*^9},
+ CellLabel->
+  "During evaluation of \
+In[379]:=",ExpressionUUID->"43619225-9ee9-4602-9bf4-aee6ebfab495"],
+
+Cell[BoxData["\<\"Additional comparisons shown in the original slides\"\>"], \
+"Print",
+ CellChangeTimes->{{4.0054257832604837`*^9, 4.005425790698496*^9}, 
+   4.005425931425632*^9, 4.0054261067164507`*^9},
+ CellLabel->
+  "During evaluation of \
+In[379]:=",ExpressionUUID->"b946a633-2cad-4565-8c0b-b678f211daa1"],
+
+Cell[BoxData[
+ TagBox[
+  TagBox[
+   DynamicModuleBox[{TypeSystem`NestedGrid`PackagePrivate`$state$$ = <|
+    "InitialData" -> {<|
+       "Comparison" -> "Carousel vs. Photo", "Estimated difference (%)" -> 
+        53.7, "95% CI lower (%)" -> 12.5, "95% CI upper (%)" -> 110.2, 
+        "CI excludes zero" -> "Yes"|>, <|
+       "Comparison" -> "Link vs. Photo", 
+        "Estimated difference (%)" -> -52.900000000000006`, 
+        "95% CI lower (%)" -> -71.4, "95% CI upper (%)" -> -22.6, 
+        "CI excludes zero" -> "Yes"|>}, "AllowEmbedding" -> True, 
+     "InitialShape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "Comparison"} -> 
+        1, {All, "Estimated difference (%)"} -> 1, {All, "95% CI lower (%)"} -> 
+        1, {All, "95% CI upper (%)"} -> 1, {All, "CI excludes zero"} -> 1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "Comparison" -> 
+            TypeSystem`PackageScope`AtomShape[201.60000000000002`], 
+            "Estimated difference (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "95% CI lower (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "95% CI upper (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "CI excludes zero" -> 
+            TypeSystem`PackageScope`AtomShape[33.6]|>], 
+          DirectedInfinity[1], 5, {All}]], 2, 
+        DirectedInfinity[1], {}]], "InitialType" -> TypeSystem`Vector[
+       TypeSystem`Struct[{
+        "Comparison", "Estimated difference (%)", "95% CI lower (%)", 
+         "95% CI upper (%)", "CI excludes zero"}, {
+         TypeSystem`Atom[String], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[String]}], 2], "Meta" -> <||>, "RowTarget" -> 20, 
+     "ColumnTarget" -> 10, "Shape" -> 
+     TypeSystem`PackageScope`HeaderShape[<|{All, "Comparison"} -> 
+        1, {All, "Estimated difference (%)"} -> 1, {All, "95% CI lower (%)"} -> 
+        1, {All, "95% CI upper (%)"} -> 1, {All, "CI excludes zero"} -> 1|>, 
+       TypeSystem`PackageScope`Limited[
+        TypeSystem`PackageScope`ColumnShape[
+         TypeSystem`PackageScope`Limited[
+          
+          TypeSystem`PackageScope`RowShape[<|
+           "Comparison" -> 
+            TypeSystem`PackageScope`AtomShape[201.60000000000002`], 
+            "Estimated difference (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "95% CI lower (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "95% CI upper (%)" -> 
+            TypeSystem`PackageScope`AtomShape[60], "CI excludes zero" -> 
+            TypeSystem`PackageScope`AtomShape[33.6]|>], 
+          DirectedInfinity[1], 5, {All}]], 2, 
+        DirectedInfinity[1], {}]], "Type" -> TypeSystem`Vector[
+       TypeSystem`Struct[{
+        "Comparison", "Estimated difference (%)", "95% CI lower (%)", 
+         "95% CI upper (%)", "CI excludes zero"}, {
+         TypeSystem`Atom[String], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[Real], 
+         TypeSystem`Atom[String]}], 2], "Path" -> {}, "DisplayedRowCount" -> 
+     2, "DisplayedColumnCount" -> 5, "DataRowCount" -> 2, "DataColumnCount" -> 
+     5, "SortPaths" -> {}, "SortDirections" -> {}, "HiddenItemsMap" -> Null, 
+     "UpdateType" -> 1|>, TypeSystem`NestedGrid`PackagePrivate`$outputID$$, 
+    TypeSystem`NestedGrid`PackagePrivate`$path$$ = {}, 
+    TypeSystem`NestedGrid`PackagePrivate`$vPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$hPos$$ = 1, 
+    TypeSystem`NestedGrid`PackagePrivate`$grid$$ = 
+    DynamicModule[{
+     TypeSystem`NestedGrid`PackagePrivate`renderedGrid = Deploy[
+        Style[
+         Grid[{{
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Comparison", 
+                  Style[
+                  "Comparison", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Comparison"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Comparison"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["Estimated difference (%)", 
+                  Style[
+                  "Estimated difference (%)", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "Estimated difference (%)"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "Estimated difference (%)"}, "ColumnHeader", True], 
+               "Mouse"], ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["95% CI lower (%)", 
+                  Style[
+                  "95% CI lower (%)", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "95% CI lower (%)"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "95% CI lower (%)"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["95% CI upper (%)", 
+                  Style[
+                  "95% CI upper (%)", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "95% CI upper (%)"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "95% CI upper (%)"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}], 
+            Item[
+             Pane[
+              Annotation[
+               EventHandler[
+                MouseAppearance[
+                 Mouseover["CI excludes zero", 
+                  Style[
+                  "CI excludes zero", FontColor -> 
+                   RGBColor[
+                    0.2749633796890805, 0.536987306253161, 
+                    0.791992189065661]]], "LinkHand"], {"MouseClicked", 1} :> 
+                If[
+                  TypeSystem`NestedGrid`PackagePrivate`checkInteractivity[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                  TypeSystem`NestedGrid`PackagePrivate`updateState[
+                  TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                   TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][{
+                   All, "CI excludes zero"}, 1]]], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{
+                All, "CI excludes zero"}, "ColumnHeader", True], "Mouse"], 
+              ImageSize -> {{1, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], Background -> 
+             RGBColor[
+              0.9500473017990948, 0.9500473017990948, 0.9500473017990948], 
+             Alignment -> {Left, Baseline}]}, {
+            Item[
+             Pane[
+              Annotation["Carousel vs. Photo", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Comparison"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{201.60000000000002`, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["53.7"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["Estimated difference (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["12.5"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["95% CI lower (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["110.2"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["95% CI upper (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation["Yes", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{1, 
+                 Key["CI excludes zero"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{33.6, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}, {
+            Item[
+             Pane[
+              Annotation["Link vs. Photo", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Comparison"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{201.60000000000002`, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["-52.9"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["Estimated difference (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["-71.4"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["95% CI lower (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation[
+               RawBoxes["-22.6"], 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["95% CI upper (%)"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{60, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}], 
+            Item[
+             Pane[
+              Annotation["Yes", 
+               TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][{2, 
+                 Key["CI excludes zero"]}, "Item", False], "Mouse"], 
+              ImageSize -> {{33.6, Full}, Automatic}, 
+              ImageMargins -> {{5, 3}, {4, 5}}], 
+             ItemSize -> {Full, Automatic}]}}, 
+          BaseStyle -> {
+           ContextMenu -> 
+            Dynamic[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+              Which[TypeSystem`NestedGrid`PackagePrivate`$lastOutputID =!= 
+                TypeSystem`NestedGrid`PackagePrivate`localHold[
+                 TypeSystem`NestedGrid`PackagePrivate`$outputID$$], {}, 
+                TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger === 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu, True, 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenuTrigger = 
+                 TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger; 
+                TypeSystem`NestedGrid`PackagePrivate`$lastContextMenu = 
+                 Block[{TypeSystem`NestedGrid`PackagePrivate`$globalScrollPos = \
+{TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$}}, 
+                   
+                   With[{TypeSystem`NestedGrid`PackagePrivate`lastPath$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`$\
+lastPathIsLeafHeader, TypeSystem`NestedGrid`PackagePrivate`headerHidden$ = And[
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`$lastPathType, 
+                    Alternatives["RowHeader", "ColumnHeader"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]], 
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`allHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHidden$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`anyHiddenQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ = 
+                    TypeSystem`NestedGrid`PackagePrivate`columnSortDirection[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortPaths"], 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$[
+                    "SortDirections"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`haveData$ = Not[
+                    FailureQ[
+                    TypeSystem`NestedGrid`PackagePrivate`datasetInitialData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$]]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$ = Not[
+                    FreeQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, Keys]]}, 
+                    Join[{
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`anyHidden$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$], 
+                    Nothing, 
+                    MenuItem[
+                    "Show " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "remove"]], MenuEvaluator -> Automatic]], 
+                    If[
+                    Or[
+                    Not[TypeSystem`NestedGrid`PackagePrivate`haveData$], 
+                    TypeSystem`NestedGrid`PackagePrivate`pathEmptyQ[
+                    TypeSystem`NestedGrid`PackagePrivate`$lastPath, 
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$], 
+                    TypeSystem`NestedGrid`PackagePrivate`isKeyDummy$, 
+                    And[
+                    TypeSystem`NestedGrid`PackagePrivate`allHidden$, 
+                    TypeSystem`NestedGrid`PackagePrivate`headerHidden$]], 
+                    Nothing, 
+                    MenuItem[
+                    "Hide " <> 
+                    Which[TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "Item", "", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "RowHeader", "Row", 
+                    TypeSystem`NestedGrid`PackagePrivate`lastPathType$ == 
+                    "ColumnHeader", "Column", True, ""], 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateHiddenItems[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, "add"]], 
+                    MenuEvaluator -> Automatic]], Delimiter}, 
+                    If[
+                    And[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MatchQ[TypeSystem`NestedGrid`PackagePrivate`lastPathType$, 
+                    Alternatives["ColumnHeader", "KeyDummy"]], 
+                    TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+                    Not[TypeSystem`NestedGrid`PackagePrivate`allHidden$]], {
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Ascending", 
+                    MenuItem["Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Ascending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    "Descending", 
+                    MenuItem["Reverse Sort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, 
+                    "Descending"]], MenuEvaluator -> Automatic], Nothing], 
+                    If[
+                    TypeSystem`NestedGrid`PackagePrivate`sortDirection$ =!= 
+                    None, 
+                    MenuItem["Unsort", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`updateSort[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`localHold[
+                    TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+                    TypeSystem`NestedGrid`PackagePrivate`lastPath$, None]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter}, {}], {
+                    MenuItem["Copy Position to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Copy Data to Clipboard", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`copyClip]], 
+                    MenuEvaluator -> Automatic], Nothing], Delimiter, 
+                    MenuItem["Paste Position in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentPosition[
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], 
+                    If[TypeSystem`NestedGrid`PackagePrivate`haveData$, 
+                    MenuItem["Paste Data in New Cell", 
+                    KernelExecute[
+                    TypeSystem`NestedGrid`PackagePrivate`toCurrentData[
+                    TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+                    TypeSystem`NestedGrid`PackagePrivate`cellPaste]], 
+                    MenuEvaluator -> Automatic], Nothing]}]]]]], FontFamily -> 
+            "Source Sans Pro", FontSize -> 14, FontWeight -> Plain}, Dividers -> 
+          All, FrameStyle -> 
+          RGBColor[0.749003690406716, 0.749003690406716, 0.749003690406716], 
+          Spacings -> {0, 0}, Alignment -> Left, 
+          BaseStyle -> {
+           FontFamily -> "Source Sans Pro", FontSize -> 14, FontWeight -> 
+            Plain}], LineBreakWithin -> False, ContextMenu -> {}, NumberMarks -> 
+         False, ShowAutoStyles -> False]], 
+      TypeSystem`NestedGrid`PackagePrivate`initialQ = True}, 
+     Dynamic[
+      TypeSystem`NestedGrid`PackagePrivate`setupViewPath[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, If[
+         Not[TypeSystem`NestedGrid`PackagePrivate`initialQ], 
+         Module[{
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = $Failed, 
+           TypeSystem`NestedGrid`PackagePrivate`tmpData$ = 
+           TypeSystem`NestedGrid`PackagePrivate`datasetData[
+            TypeSystem`NestedGrid`PackagePrivate`$state$$]}, 
+          TypeSystem`NestedGrid`PackagePrivate`tmpGrid$ = If[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpData$], 
+             TypeSystem`NestedGrid`PackagePrivate`renderedGrid, 
+             TypeSystem`NestedGrid`PackagePrivate`renderGrid[
+             TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+              TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+              TypeSystem`NestedGrid`PackagePrivate`localHold[
+              TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+             TypeSystem`NestedGrid`PackagePrivate`tmpData$]]; If[
+            Not[
+             FailureQ[TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]], 
+            TypeSystem`NestedGrid`PackagePrivate`renderedGrid = 
+            TypeSystem`NestedGrid`PackagePrivate`tmpGrid$]; Null]]; 
+       TypeSystem`NestedGrid`PackagePrivate`initialQ = False; 
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$; 
+       TypeSystem`NestedGrid`PackagePrivate`$hPos$$; If[
+         FailureQ[TypeSystem`NestedGrid`PackagePrivate`renderedGrid], 
+         TypeSystem`SparseGrid[
+          TypeSystem`H["(data no longer present)"]], 
+         TypeSystem`NestedGrid`PackagePrivate`renderedGrid]], 
+      TrackedSymbols :> {
+       TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$}], 
+     DynamicModuleValues :> {}], 
+    TypeSystem`NestedGrid`PackagePrivate`$topBar$$ = Dynamic[
+     TypeSystem`NestedGrid`PackagePrivate`makeFramedBar[
+      TypeSystem`PackageScope`SubViewPathbar[
+      TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+       TypeSystem`NestedGrid`PackagePrivate`updateState[
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$path$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$vPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$hPos$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$, 
+        TypeSystem`NestedGrid`PackagePrivate`localHold[
+        TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]]], 
+     TrackedSymbols :> {TypeSystem`NestedGrid`PackagePrivate`$path$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$ = Dynamic[
+     Replace[
+      Replace[
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$, {
+       TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][Null, 
+          Blank[]] -> "", TypeSystem`NestedGrid`PackagePrivate`$SliceMarker[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]][
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`path$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`pathType$, 
+           Blank[]], 
+          Pattern[TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$, 
+           Blank[]]] :> (
+         Increment[TypeSystem`NestedGrid`PackagePrivate`$contextMenuTrigger]; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPath = 
+          TypeSystem`NestedGrid`PackagePrivate`path$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathType = 
+          TypeSystem`NestedGrid`PackagePrivate`pathType$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastPathIsLeafHeader = 
+          TypeSystem`NestedGrid`PackagePrivate`isLeafHeader$; 
+         TypeSystem`NestedGrid`PackagePrivate`$lastOutputID = 
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+           TypeSystem`NestedGrid`PackagePrivate`$outputID$$]; 
+         TypeSystem`NestedGrid`PackagePrivate`makePathTrail[
+          TypeSystem`NestedGrid`PackagePrivate`path$, 
+           TypeSystem`NestedGrid`PackagePrivate`makePathElements]), Null :> 
+        Spacer[10], Blank[] :> Spacer[10]}], 
+      Pattern[TypeSystem`NestedGrid`PackagePrivate`bar, 
+        Except[
+         Alternatives[
+          Blank[Spacer], ""]]] :> 
+      TypeSystem`NestedGrid`PackagePrivate`makeFramedPathbar[
+       TypeSystem`NestedGrid`PackagePrivate`bar]], 
+     TrackedSymbols :> {
+      TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$}], 
+    TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = Null}, 
+    DynamicWrapperBox[
+     DynamicBox[ToBoxes[
+       Dataset`DatasetContent[
+       2, "Path" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$path$$], 
+        "Grid" -> Hold[TypeSystem`NestedGrid`PackagePrivate`$grid$$], "State" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$state$$], "VPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$vPos$$], "HPos" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$hPos$$], "TopBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$topBar$$], "BottomBar" -> 
+        Hold[TypeSystem`NestedGrid`PackagePrivate`$bottomBar$$], "OutputID" -> 
+        Hold[
+          TypeSystem`NestedGrid`PackagePrivate`localHold[
+          TypeSystem`NestedGrid`PackagePrivate`$outputID$$]]], StandardForm],
+      ImageSizeCache->{
+       680.6120195312501, {37.751251220703125`, 43.042266845703125`}},
+      TrackedSymbols:>{
+       TypeSystem`NestedGrid`PackagePrivate`$state$$, 
+        TypeSystem`NestedGrid`PackagePrivate`$grid$$}], 
+     TypeSystem`NestedGrid`PackagePrivate`mouseAnnotation$$ = 
+     MouseAnnotation[],
+     ImageSizeCache->{
+      680.6120195312501, {37.751251220703125`, 43.042266845703125`}}],
+    BaseStyle->{
+     LineBreakWithin -> False, 
+      LightDarkAutoColorRules -> <|"MarkedColors" -> True|>},
+    DynamicModuleValues:>{},
+    Initialization:>(TypeSystem`NestedGrid`PackagePrivate`$outputID$$ = 
+     CreateUUID[]),
+    UnsavedVariables:>{TypeSystem`NestedGrid`PackagePrivate`$outputID$$}],
+   Deploy,
+   DefaultBaseStyle->"Deploy"],
+  Dataset`InterpretDataset[1],
+  Editable->False,
+  SelectWithContents->True,
+  Selectable->False]], "Print",
+ CellChangeTimes->{{4.0054257832604837`*^9, 4.005425790698496*^9}, 
+   4.005425931425632*^9, 4.00542610671723*^9},
+ CellLabel->
+  "During evaluation of \
+In[379]:=",ExpressionUUID->"88ccbda0-9052-4f08-a081-24a8a615ec61"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+effectChart[lm_, title_] := Module[{e = effects[lm], col},
+   col = If[#[[3]] < 0.05, If[#[[2]] > 0, RGBColor[\"#13294B\"], \
+RGBColor[\"#E84A27\"]], LightGray] & /@ e;
+   BarChart[Reverse@MapThread[Style, {e[[All, 2]], col}], BarOrigin -> Left,
+    ChartLabels -> Placed[Reverse@names, Before], LabelingFunction -> After,
+    PlotLabel -> title, ImageSize -> 700]];
+effectChart[lmER, \"What moves LinkedIn engagement once school is held \
+constant (% difference; gray = not significant)\"]\
+\>", "Input",
+ CellLabel->
+  "In[366]:=",ExpressionUUID->"3c7055db-707c-4361-8972-dd348c8fb7ae"],
+
+Cell[BoxData[
+ GraphicsBox[{{
+    {Opacity[0], 
+     PointBox[{{0., 0.33075018208302986`}, {0., 
+      11.451201747997086`}}]}, {{}, 
+     {RGBColor[1., 0.835, 0.25], EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+      {GrayLevel[0.85], EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 0.5487982520029133}, {0., 1.4512017479970867`}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{200.38121370298668`, 200.88121370298668`}, {
+          147.5469300162313, 176.6915383019015}}],
+        "DelayedMouseEffectStyle"]}, 
+      {GrayLevel[0.85], EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 1.5487982520029133`}, {2., 2.4512017479970867`}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{200.38121370298668`, 206.38045319413712`}, {
+          115.80435763832563`, 144.9489659239958}}],
+        "DelayedMouseEffectStyle"]}, 
+      {GrayLevel[0.85], EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 2.5487982520029133`}, {-17., 3.4512017479970867`},
+            "RoundingRadius" -> 0]},
+         ImageSizeCache->{{153.63767802820792`, 200.88121370298668`}, {
+          84.06178526041992, 113.20639354609011`}}],
+        "DelayedMouseEffectStyle"]}, 
+      {RGBColor[0.9098039215686274, 0.2901960784313726, 0.15294117647058825`],
+        EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 3.5487982520029133`}, {-53., 4.451201747997087}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{54.65136718749997, 200.88121370298668`}, {
+          52.31921288251423, 81.46382116818441}}],
+        "DelayedMouseEffectStyle"]}, 
+      {GrayLevel[0.85], EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 4.548798252002913}, {-28., 5.451201747997087}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{123.39186082688049`, 200.88121370298668`}, {
+          20.57664050460853, 49.721248790278715`}}],
+        "DelayedMouseEffectStyle"]}, 
+      {RGBColor[
+       0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+       EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 5.548798252002913}, {54., 6.451201747997087}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{200.38121370298668`, 
+          349.3606799640486}, {-11.165931873297172`, 17.978676412373016`}}],
+        "DelayedMouseEffectStyle"]}, 
+      {GrayLevel[0.85], EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 6.548798252002913}, {9., 7.451201747997087}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{200.38121370298668`, 
+          225.62779141316366`}, {-42.90850425120288, -13.763895965532688`}}],
+        "DelayedMouseEffectStyle"]}, 
+      {GrayLevel[0.85], EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 7.548798252002913}, {-16., 8.451201747997086}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{156.38729777378313`, 
+          200.88121370298668`}, {-74.65107662910854, -45.50646834343839}}],
+        "DelayedMouseEffectStyle"]}, 
+      {RGBColor[
+       0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+       EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 8.548798252002912}, {57., 9.451201747997086}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{200.38121370298668`, 
+          357.6095392007743}, {-106.39364900701422`, -77.24904072134403}}],
+        "DelayedMouseEffectStyle"]}, 
+      {GrayLevel[0.85], EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 9.548798252002912}, {11., 10.451201747997086`}, 
+           "RoundingRadius" -> 0]},
+         ImageSizeCache->{{200.38121370298668`, 
+          231.12703090431413`}, {-138.13622138491996`, -108.99161309924976`}}],
+        "DelayedMouseEffectStyle"]}, 
+      {RGBColor[
+       0.07450980392156863, 0.1607843137254902, 0.29411764705882354`], 
+       EdgeForm[{Opacity[0.623], Thickness[Small]}], 
+       TagBox[
+        DynamicBox[{
+          FEPrivate`If[
+           CurrentValue["MouseOver"], 
+           EdgeForm[{
+             GrayLevel[0.5], 
+             AbsoluteThickness[1.5], 
+             Opacity[0.66]}], {}, {}], 
+          
+          RectangleBox[{0., 10.548798252002912`}, {173., 11.451201747997086`},
+            "RoundingRadius" -> 0]},
+         ImageSizeCache->{{200.38121370298668`, 
+          676.5654296875}, {-169.87879376282564`, -140.73418547715545`}}],
+        "DelayedMouseEffectStyle"]}}, {}, {}}, {}, {
+     InsetBox["\<\"call to action\"\>", Offset[{-6, 0}, {0., 1.}], 
+      ImageScaled[{1, 0.5}]], 
+     InsetBox["0", Offset[{6, 0}, {0., 1.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"face shown\"\>", Offset[{-6, 0}, {0., 2.}], 
+      ImageScaled[{1, 0.5}]], 
+     InsetBox["2", Offset[{6, 0}, {2., 2.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"format: video\"\>", Offset[{-6, 0}, {-17., 3.}], 
+      ImageScaled[{1, 0.5}]], InsetBox[
+      RowBox[{"-", "17"}], Offset[{6, 0}, {0., 3.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"format: link\"\>", Offset[{-6, 0}, {-53., 4.}], 
+      ImageScaled[{1, 0.5}]], InsetBox[
+      RowBox[{"-", "53"}], Offset[{6, 0}, {0., 4.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"format: document\"\>", Offset[{-6, 0}, {-28., 5.}], 
+      ImageScaled[{1, 0.5}]], InsetBox[
+      RowBox[{"-", "28"}], Offset[{6, 0}, {0., 5.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"format: carousel\"\>", Offset[{-6, 0}, {0., 6.}], 
+      ImageScaled[{1, 0.5}]], 
+     InsetBox["54", Offset[{6, 0}, {54., 6.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"topic: student life\"\>", Offset[{-6, 0}, {0., 7.}], 
+      ImageScaled[{1, 0.5}]], 
+     InsetBox["9", Offset[{6, 0}, {9., 7.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"topic: research\"\>", Offset[{-6, 0}, {-16., 8.}], 
+      ImageScaled[{1, 0.5}]], InsetBox[
+      RowBox[{"-", "16"}], Offset[{6, 0}, {0., 8.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"topic: other\"\>", Offset[{-6, 0}, {0., 9.}], 
+      ImageScaled[{1, 0.5}]], 
+     InsetBox["57", Offset[{6, 0}, {57., 9.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"topic: careers\"\>", Offset[{-6, 0}, {0., 10.}], 
+      ImageScaled[{1, 0.5}]], 
+     InsetBox["11", Offset[{6, 0}, {11., 10.}], ImageScaled[{0, 0.5}]], 
+     InsetBox["\<\"topic: achievement\"\>", Offset[{-6, 0}, {0., 11.}], 
+      ImageScaled[{1, 0.5}]], 
+     InsetBox["173", Offset[{6, 0}, {173., 11.}], 
+      ImageScaled[{0, 0.5}]]}, {}, {}, 
+    StyleBox[
+     StyleBox[{
+       {Thickness[Tiny], 
+        LineBox[{{0., 0.33075018208302986`}, {0., 11.673610779315366`}}], 
+        StyleBox[{}, "GraphicsLabel",
+         StripOnInput->False]}, 
+       StyleBox[{
+         {Thickness[Tiny], 
+          LineBox[{{0., 0.5487982520029133}, 
+            Offset[{-6., 0.}, {0., 0.5487982520029133}]}], 
+          LineBox[{{0., 11.451201747997086`}, 
+            Offset[{-6., 0.}, {0., 
+             11.451201747997086`}]}], {{}, {}, {}, {}, {}, {}, {}, {}, {}, \
+{}, {}, {}, {}}}, 
+         StyleBox[{}, "GraphicsLabel",
+          StripOnInput->False]}, "GraphicsTicks",
+        StripOnInput->False]},
+      Antialiasing->False], "GraphicsAxes",
+     StripOnInput->False]}, {}},
+  AspectRatio->NCache[GoldenRatio^(-1), 0.6180339887498948],
+  Axes->{True, False},
+  AxesLabel->{None, None},
+  AxesOrigin->{0., 0.33075018208302986`},
+  CoordinatesToolOptions:>{"DisplayFunction" -> ({
+      Identity[
+       Part[#, 1]], 
+      Identity[
+       Part[#, 2]]}& ), "CopiedValueFunction" -> ({
+      Identity[
+       Part[#, 1]], 
+      Identity[
+       Part[#, 2]]}& )},
+  DefaultBaseStyle->{"PlotGraphics", "Graphics"},
+  DisplayFunction->Identity,
+  FrameLabel->{{None, None}, {None, None}},
+  FrameTicks->{{Automatic, Automatic}, {Automatic, Automatic}},
+  GridLines->{None, None},
+  GridLinesStyle->Directive[
+    GrayLevel[0.5, 0.4]],
+  ImageSize->700,
+  PlotInteractivity:>True,
+  PlotLabel->FormBox[
+   "\"What moves LinkedIn engagement once school is held constant (% \
+difference; gray = not significant)\"", TraditionalForm],
+  PlotRange->{{All, All}, {All, All}},
+  PlotRangePadding->{{
+     Scaled[0.02], 
+     Scaled[0.02]}, {
+     Scaled[0.05], 
+     Scaled[0.05]}},
+  Ticks->{Automatic, None}]], "Output",
+ CellChangeTimes->{{4.0036762413123913`*^9, 4.003676259593684*^9}, 
+   4.005425790864089*^9, 4.005425931502688*^9},
+ CellLabel->
+  "Out[367]=",ExpressionUUID->"9a462e03-59f8-44fb-b162-4436ac01985d"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   RowBox[{
+   "Plot", " ", "the", " ", "two", " ", "main", " ", "comparisons", " ", 
+    "with", " ", "95", "%", " ", "confidence", " ", "intervals"}], "*)"}], 
+  RowBox[{
+   RowBox[{
+    RowBox[{"ciPlotRows", "=", "mainComparisonCIs"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ciPlotLabels", "=", 
+     RowBox[{"Lookup", "[", 
+      RowBox[{"ciPlotRows", ",", "\"\<Comparison\>\""}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ciPlotEstimates", "=", 
+     RowBox[{"Lookup", "[", 
+      RowBox[{"ciPlotRows", ",", "\"\<Estimated difference (%)\>\""}], 
+      "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ciPlotLower", "=", 
+     RowBox[{"Lookup", "[", 
+      RowBox[{"ciPlotRows", ",", "\"\<95% CI lower (%)\>\""}], "]"}]}], ";"}],
+    "\n", 
+   RowBox[{
+    RowBox[{"ciPlotUpper", "=", 
+     RowBox[{"Lookup", "[", 
+      RowBox[{"ciPlotRows", ",", "\"\<95% CI upper (%)\>\""}], "]"}]}], ";"}],
+    "\n", 
+   RowBox[{
+    RowBox[{"ciPlotPositions", "=", 
+     RowBox[{"Reverse", "[", 
+      RowBox[{"Range", "[", 
+       RowBox[{"Length", "[", "ciPlotRows", "]"}], "]"}], "]"}]}], ";"}], 
+   "\n", "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"ciPlot", "=", 
+     RowBox[{"Graphics", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Gray", ",", "Dashed", ",", 
+           RowBox[{"Line", "[", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"0", ",", "0.5"}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"0", ",", "2.5"}], "}"}]}], "}"}], "]"}]}], "}"}], ",", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"RGBColor", "[", 
+              RowBox[{"0.15", ",", "0.35", ",", "0.55"}], "]"}], ",", 
+             RowBox[{"AbsoluteThickness", "[", "2", "]"}], ",", 
+             RowBox[{"Line", "[", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"ciPlotLower", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], ",", 
+                  RowBox[{"ciPlotPositions", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}]}], "}"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"ciPlotUpper", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], ",", 
+                  RowBox[{"ciPlotPositions", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}]}], "}"}]}], "}"}], "]"}], ",", 
+             RowBox[{"Line", "[", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"ciPlotLower", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], ",", 
+                  RowBox[{
+                   RowBox[{"ciPlotPositions", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], "-", "0.08"}]}], "}"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"ciPlotLower", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], ",", 
+                  RowBox[{
+                   RowBox[{"ciPlotPositions", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], "+", "0.08"}]}], "}"}]}], 
+               "}"}], "]"}], ",", 
+             RowBox[{"Line", "[", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"ciPlotUpper", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], ",", 
+                  RowBox[{
+                   RowBox[{"ciPlotPositions", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], "-", "0.08"}]}], "}"}], ",", 
+                RowBox[{"{", 
+                 RowBox[{
+                  RowBox[{"ciPlotUpper", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], ",", 
+                  RowBox[{
+                   RowBox[{"ciPlotPositions", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], "+", "0.08"}]}], "}"}]}], 
+               "}"}], "]"}], ",", 
+             RowBox[{"AbsolutePointSize", "[", "9", "]"}], ",", 
+             RowBox[{"Point", "[", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"ciPlotEstimates", "[", 
+                 RowBox[{"[", "i", "]"}], "]"}], ",", 
+                RowBox[{"ciPlotPositions", "[", 
+                 RowBox[{"[", "i", "]"}], "]"}]}], "}"}], "]"}], ",", "Black",
+              ",", 
+             RowBox[{"Text", "[", 
+              RowBox[{
+               RowBox[{"Style", "[", 
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"ToString", "[", 
+                   RowBox[{"ciPlotEstimates", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], "]"}], 
+                  "<>", "\"\<%  (95% CI: \>\"", "<>", 
+                  RowBox[{"ToString", "[", 
+                   RowBox[{"ciPlotLower", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], "]"}], 
+                  "<>", "\"\<% to \>\"", "<>", 
+                  RowBox[{"ToString", "[", 
+                   RowBox[{"ciPlotUpper", "[", 
+                    RowBox[{"[", "i", "]"}], "]"}], "]"}], 
+                  "<>", "\"\<%)\>\""}], ",", "12"}], "]"}], ",", 
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"ciPlotEstimates", "[", 
+                  RowBox[{"[", "i", "]"}], "]"}], ",", 
+                 RowBox[{
+                  RowBox[{"ciPlotPositions", "[", 
+                   RowBox[{"[", "i", "]"}], "]"}], "+", "0.24"}]}], "}"}]}], 
+              "]"}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"i", ",", 
+             RowBox[{"Length", "[", "ciPlotRows", "]"}]}], "}"}]}], "]"}]}], 
+        "}"}], ",", 
+       RowBox[{"Frame", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"True", ",", "False"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"True", ",", "False"}], "}"}]}], "}"}]}], ",", 
+       RowBox[{"Axes", "->", "False"}], ",", 
+       RowBox[{"FrameTicks", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"Transpose", "[", 
+             RowBox[{"{", 
+              RowBox[{"ciPlotPositions", ",", "ciPlotLabels"}], "}"}], "]"}], 
+            ",", "None"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"Automatic", ",", "None"}], "}"}]}], "}"}]}], ",", 
+       RowBox[{"FrameLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"\"\<\>\"", ",", "None"}], "}"}], ",", 
+          RowBox[{"{", 
+           
+           RowBox[{"\"\<Estimated relative difference in engagement rate \
+(%)\>\"", ",", "None"}], "}"}]}], "}"}]}], ",", 
+       RowBox[{"PlotRange", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"-", "20"}], ",", "500"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"0.5", ",", "2.5"}], "}"}]}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Adjusted engagement differences with 95% confidence \
+intervals\>\"", ",", "15", ",", "Bold"}], "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "950"}], ",", 
+       RowBox[{"AspectRatio", "->", "0.32"}], ",", 
+       RowBox[{"ImagePadding", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"190", ",", "30"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"65", ",", "55"}], "}"}]}], "}"}]}], ",", 
+       RowBox[{"LabelStyle", "->", 
+        RowBox[{"Directive", "[", 
+         RowBox[{"12", ",", "Black"}], "]"}]}], ",", 
+       RowBox[{"Background", "->", "White"}]}], "]"}]}], ";"}], "\n", 
+   "ciPlot"}]}]], "Input",
+ CellChangeTimes->{{4.005426266876494*^9, 4.005426266876566*^9}},
+ CellLabel->
+  "In[400]:=",ExpressionUUID->"5e44de88-907c-41f2-9c10-f0f4e95e7962"],
+
+Cell[BoxData[
+ GraphicsBox[{
+   {GrayLevel[0.5], Dashing[{Small, Small}], 
+    LineBox[{{0, 0.5}, {0, 2.5}}]}, {
+    {RGBColor[0.15, 0.35, 0.55], AbsoluteThickness[2], 
+     LineBox[{{87.7, 2}, {298.2, 2}}], LineBox[{{87.7, 1.92}, {87.7, 2.08}}], 
+     LineBox[{{298.2, 1.92}, {298.2, 2.08}}], 
+     {AbsolutePointSize[9], PointBox[{173.4, 2}], 
+      {GrayLevel[0], InsetBox[
+        StyleBox["\<\"173.4%  (95% CI: 87.7% to 298.2%)\"\>",
+         StripOnInput->False,
+         FontSize->12], {173.4, 2.24}]}}}, 
+    {RGBColor[0.15, 0.35, 0.55], AbsoluteThickness[2], 
+     LineBox[{{92.60000000000001, 1}, {453.6, 1}}], 
+     LineBox[{{92.60000000000001, 0.92}, {92.60000000000001, 1.08}}], 
+     LineBox[{{453.6, 0.92}, {453.6, 1.08}}], 
+     {AbsolutePointSize[9], PointBox[{226.60000000000002`, 1}], 
+      {GrayLevel[0], InsetBox[
+        StyleBox["\<\"226.6%  (95% CI: 92.6% to 453.6%)\"\>",
+         StripOnInput->False,
+         FontSize->12], {226.60000000000002, 1.24}]}}}}},
+  AspectRatio->0.32,
+  Axes->False,
+  Background->GrayLevel[1],
+  Frame->{{True, False}, {True, False}},
+  FrameLabel->{{
+     FormBox["\"\"", TraditionalForm], None}, {
+     FormBox[
+     "\"Estimated relative difference in engagement rate (%)\"", 
+      TraditionalForm], None}},
+  FrameTicks->{{{{2, 
+       FormBox["\"Achievement vs. Event\"", TraditionalForm]}, {1, 
+       FormBox["\"Carousel vs. Link\"", TraditionalForm]}}, None}, {
+    Automatic, None}},
+  ImagePadding->{{190, 30}, {65, 55}},
+  ImageSize->950,
+  LabelStyle->Directive[12, 
+    GrayLevel[0]],
+  PlotLabel->FormBox[
+    StyleBox[
+    "\"Adjusted engagement differences with 95% confidence intervals\"", 15, 
+     Bold, StripOnInput -> False], TraditionalForm],
+  PlotRange->{{-20, 500}, {0.5, 2.5}}]], "Output",
+ CellChangeTimes->{4.005426268839089*^9},
+ CellLabel->
+  "Out[407]=",ExpressionUUID->"aefc18bf-86c5-42e6-a948-8628b452221f"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["5. Robustness check: likes rate on all 396 original posts", "Section",ExpressionUUID->"4a28a539-908e-4b01-b3fb-b0602c6975eb"],
+
+Cell["\<\
+The complete-ER file excludes posts with unverified comment or repost counts. \
+To see whether that changes the conclusions, the same model is rerun on all \
+396 original posts using likes \[Divide] followers, computed in memory only. \
+No missing value is filled in.\
+\>", "Text",ExpressionUUID->"cb7ed83c-b043-467d-9287-6763153dac21"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+origL = Append[#, \"likes_rate\" -> \
+N[#[\"likes_clean\"]/#[\"followers_at_capture\"]]] & /@ orig;
+lmLikes = fit[origL, \"likes_rate\"];
+Grid[Prepend[Transpose[{names, effects[lmER][[All, 2]], NumberForm[#, 2] & /@ \
+effects[lmER][[All, 3]],
+     effects[lmLikes][[All, 2]], NumberForm[#, 2] & /@ effects[lmLikes][[All, \
+3]]}],
+   {\"term\", \"% diff (complete ER)\", \"p\", \"% diff (likes, 396)\", \
+\"p\"}], Frame -> All, Background -> {None, {LightGray}}]\
+\>", "Input",
+ CellLabel->
+  "In[368]:=",ExpressionUUID->"437a8ad4-d8ef-41e0-a0fa-b0d4917db36b"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {"\<\"term\"\>", "\<\"% diff (complete ER)\"\>", "\<\"p\"\>", "\<\"% diff \
+(likes, 396)\"\>", "\<\"p\"\>"},
+    {"\<\"topic: achievement\"\>", "173", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"3.3\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-7\"\>"]}],
+        ShowStringCharacters->False],
+       3.3231575784454173`*^-7,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], "177", 
+     TagBox[
+      InterpretationBox[
+       StyleBox[
+        RowBox[{"\<\"2.5\"\>", "\[Times]", 
+         SuperscriptBox["10", "\<\"-9\"\>"]}],
+        ShowStringCharacters->False],
+       2.507679059324569*^-9,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"topic: careers\"\>", "11", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.65\"\>",
+        ShowStringCharacters->False],
+       0.6517900716816186,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], "13", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.5\"\>",
+        ShowStringCharacters->False],
+       0.49911618776501254`,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"topic: other\"\>", "57", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.02\"\>",
+        ShowStringCharacters->False],
+       0.020244028393116422`,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], "24", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.15\"\>",
+        ShowStringCharacters->False],
+       0.1545095831833878,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"topic: research\"\>", 
+     RowBox[{"-", "16"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.46\"\>",
+        ShowStringCharacters->False],
+       0.457367555310495,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], 
+     RowBox[{"-", "35"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.012\"\>",
+        ShowStringCharacters->False],
+       0.01164251796941501,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"topic: student life\"\>", "9", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.67\"\>",
+        ShowStringCharacters->False],
+       0.6699054024143751,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], "37", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.074\"\>",
+        ShowStringCharacters->False],
+       0.07350501159388517,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"format: carousel\"\>", "54", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.0072\"\>",
+        ShowStringCharacters->False],
+       0.007234883019924024,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], "38", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.022\"\>",
+        ShowStringCharacters->False],
+       0.021717369957430354`,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"format: document\"\>", 
+     RowBox[{"-", "28"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.43\"\>",
+        ShowStringCharacters->False],
+       0.4254196224638236,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], 
+     RowBox[{"-", "45"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.016\"\>",
+        ShowStringCharacters->False],
+       0.015803765134727598`,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"format: link\"\>", 
+     RowBox[{"-", "53"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.0032\"\>",
+        ShowStringCharacters->False],
+       0.003176113551049303,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], 
+     RowBox[{"-", "41"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.003\"\>",
+        ShowStringCharacters->False],
+       0.0030393290044412853`,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"format: video\"\>", 
+     RowBox[{"-", "17"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.39\"\>",
+        ShowStringCharacters->False],
+       0.3874406827039715,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], 
+     RowBox[{"-", "26"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.063\"\>",
+        ShowStringCharacters->False],
+       0.06336194691556739,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"face shown\"\>", "2", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.91\"\>",
+        ShowStringCharacters->False],
+       0.9092399389862529,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], "5", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.66\"\>",
+        ShowStringCharacters->False],
+       0.6614588242971107,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]},
+    {"\<\"call to action\"\>", "0", 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.97\"\>",
+        ShowStringCharacters->False],
+       0.9748481810035484,
+       AutoDelete->True],
+      NumberForm[#, 2]& ], 
+     RowBox[{"-", "18"}], 
+     TagBox[
+      InterpretationBox[
+       StyleBox["\<\"0.1\"\>",
+        ShowStringCharacters->False],
+       0.1032774622442364,
+       AutoDelete->True],
+      NumberForm[#, 2]& ]}
+   },
+   AutoDelete->False,
+   GridBoxBackground->{"Columns" -> {{None}}, "Rows" -> {
+       GrayLevel[0.85]}},
+   GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Grid"]], "Output",
+ CellChangeTimes->{{4.003676241345443*^9, 4.003676259631291*^9}, 
+   4.005425790896447*^9, 4.005425931515745*^9},
+ CellLabel->
+  "Out[370]=",ExpressionUUID->"50f2dd2f-29ac-4367-9694-bbd00e9ec55f"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+rankAgree[col_] := Module[{a = Association[#[[1]] -> #[[3]] & /@ \
+groupStats[comp, col, er, 100]],
+    b = Association[#[[1]] -> #[[3]] & /@ groupStats[origL, col, \"likes_rate\
+\", 100]], k},
+   k = Intersection[Keys[a], Keys[b]]; SpearmanRho[N@Lookup[a, k], \
+N@Lookup[b, k]]];
+<|\"topic\" -> rankAgree[\"topic\"], \"format\" -> rankAgree[\"format\"]|>   \
+(* expect about 0.89 and 0.70 *)\
+\>", "Input",
+ CellLabel->
+  "In[371]:=",ExpressionUUID->"50bd2584-3733-4c9f-8af6-25391a83ccb0"],
+
+Cell[BoxData[
+ RowBox[{"\[LeftAssociation]", 
+  RowBox[{
+   RowBox[{"\<\"topic\"\>", "\[Rule]", "0.8857142857142857`"}], ",", 
+   RowBox[{"\<\"format\"\>", "\[Rule]", "0.6999999999999998`"}]}], 
+  "\[RightAssociation]"}]], "Output",
+ CellChangeTimes->{{4.0036762413511667`*^9, 4.003676259638207*^9}, 
+   4.0054257909548283`*^9, 4.0054259315237207`*^9},
+ CellLabel->
+  "Out[372]=",ExpressionUUID->"c7da05bf-ff79-4baa-95a9-5338e6401930"]
+}, Open  ]],
+
+Cell["\<\
+Result: achievement (+173% vs +177%), carousel (+54% vs +38%), link \
+(\[Minus]53% vs \[Minus]41%) and the absence of any face or CTA effect hold \
+on both. The 'other' topic (+57% here, +24% and not significant on likes), \
+research and student life change with the measure, so they are not reported \
+as findings.\
+\>", "Text",ExpressionUUID->"8b52df79-d2e9-4c17-be82-245d9d0872d0"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["6. Findings (preliminary)", "Section",ExpressionUUID->"8021e466-73d9-4f2b-ba46-c90bf2b4b949"],
+
+Cell["\<\
+Achievement posts are the clearest result: median engagement 0.246%, about 2\
+\[Dash]5 times every other topic, 2.0 times their school's typical post, and \
++173% versus event posts with school held constant (p < 0.001). Yet they are \
+only 15% of posts, while events (29%) are the most common topic.\
+\>", "Item",ExpressionUUID->"976b65f2-32a3-495a-8e53-fc761be77bac"],
+
+Cell["\<\
+Carousels beat single photos by about 54% (p = 0.007). Photos are 52% of all \
+posts; carousels 21%.\
+\>", "Item",ExpressionUUID->"c7c38a10-75e7-43eb-a5ed-e75608c042ea"],
+
+Cell["\<\
+Link posts underperform: \[Minus]53% versus photos once school and topic are \
+held constant (p = 0.003). Their ordinary-looking raw median (0.087%) \
+reflects which schools post links. Likewise, video's top raw median does not \
+survive the model (\[Minus]17%, not significant).\
+\>", "Item",ExpressionUUID->"79094fff-19d5-4ce4-8657-fc51e44b9091"],
+
+Cell["\<\
+Faces and calls to action make no measurable difference (+2% and 0%, p > \
+0.9), even though 71% of posts show a face and 60% include a CTA.\
+\>", "Item",ExpressionUUID->"62c66f61-424a-44ae-a021-b4f2c689ddbe"],
+
+Cell["\<\
+Not reported as findings: the 'other' topic, research and student life \
+(results change with the measure) and documents (only 5 complete posts).\
+\>", "Item",ExpressionUUID->"91f3dd2a-faa4-4aaa-a9f1-aca99946c92d"],
+
+Cell[CellGroupData[{
+
+Cell["Limitations", "Subsection",ExpressionUUID->"ab2cde27-1954-4601-8eb1-f2e07cb11b8c"],
+
+Cell["\<\
+The engagement-rate analysis only includes posts with complete engagement \
+data (227 of 396 original posts). Excluded posts are more common among event, \
+research and document posts and have lower like rates, so medians may run \
+high for those groups.\
+\>", "Item",ExpressionUUID->"9e164b55-80d6-46e6-ac59-76e4b0841d60"],
+
+Cell["\<\
+Followers were measured at collection, not at posting; some follower counts \
+are rounded. 4 topic codes are provisional.\
+\>", "Item",ExpressionUUID->"c45eb344-3f13-4371-9ad7-e9caede0913d"],
+
+Cell["\<\
+Observational data: these are associations, not causal effects.\
+\>", "Item",ExpressionUUID->"58a96cb8-ddb9-4323-8699-deb098260eb3"],
+
+Cell["\<\
+Next step: collect Instagram for the same 8 schools and window, then test \
+whether these patterns change by platform.\
+\>", "Item",ExpressionUUID->"b4cbe920-6d33-49d2-9f0e-d9327b1d4b51"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["7. Export", "Section",ExpressionUUID->"c3ff746c-ab2c-4ce1-82dc-ee16a6453c17"],
+
+Cell["\<\
+Export[\"content_mix_format.png\", contentChart[\"format\"]];
+Export[\"content_mix_topic.png\", contentChart[\"topic\"]];
+Export[\"topic_er.png\", charts[\"topic\"]];
+Export[\"format_er.png\", charts[\"format\"]];
+Export[\"model_effects_er.png\", effectChart[lmER, \"What moves LinkedIn \
+engagement once school is held constant (% difference)\"]];
+Export[\"model_effects_er.csv\", Prepend[effects[lmER], {\"term\", \
+\"pct_difference\", \"p_value\"}]];\
+\>", "Input",
+ CellLabel->
+  "In[373]:=",ExpressionUUID->"558df799-1432-4ab4-bcf1-355e065d5fb7"]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{Full, Full},
+WindowMargins->{{4, Automatic}, {Automatic, 4}},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"0283339f-85e2-43ab-bed1-ce8a119ce260"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 168, 3, 96, "Title",ExpressionUUID->"c8861454-4a40-438a-9df7-4d7f4688b1c3"],
+Cell[747, 27, 205, 3, 52, "Subtitle",ExpressionUUID->"f76cb70c-ef15-41a9-9e5b-ac04a56616b4"],
+Cell[CellGroupData[{
+Cell[977, 34, 102, 0, 66, "Section",ExpressionUUID->"0b242a0e-864a-4eaf-a08c-0186dfca5e8e"],
+Cell[1082, 36, 325, 5, 55, "Text",ExpressionUUID->"4a92d756-78f5-45a6-a1ab-a6a77985cf83"],
+Cell[1410, 43, 423, 6, 55, "Text",ExpressionUUID->"14ba1ed7-f2e4-4fab-966f-8774b46b8590"],
+Cell[1836, 51, 394, 6, 55, "Text",ExpressionUUID->"9e42e8c0-2b0f-4d5e-8a63-b3a12fd6e997"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[2267, 62, 97, 0, 66, "Section",ExpressionUUID->"a62c8535-bd21-4f0d-82cf-7b9e4d569e9f"],
+Cell[CellGroupData[{
+Cell[2389, 66, 977, 22, 220, "Input",ExpressionUUID->"b6cbc0a9-8c35-4db9-99d1-50aebcc14ce1"],
+Cell[3369, 90, 310, 6, 33, "Output",ExpressionUUID->"c2ac4279-454e-46fe-a71b-ff5798504edf"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[3728, 102, 128, 0, 66, "Section",ExpressionUUID->"85428c4c-3dda-4d3a-ba49-8e7ebedbd80e"],
+Cell[CellGroupData[{
+Cell[3881, 106, 502, 11, 98, "Input",ExpressionUUID->"59a341e6-a001-4fba-b2dd-874b1a606051"],
+Cell[4386, 119, 1052, 23, 200, "Output",ExpressionUUID->"88ecd8de-d41a-4d88-b6da-910b11494783"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[5475, 147, 436, 9, 81, "Input",ExpressionUUID->"16566a3e-de46-4141-9077-0fe5e6573233"],
+Cell[5914, 158, 2373, 57, 145, "Output",ExpressionUUID->"0d8fae66-9e33-4cfd-81c4-ac51e6a9d16a"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[8324, 220, 512, 10, 98, "Input",ExpressionUUID->"93868771-4d20-4f5c-9479-110456358e7d"],
+Cell[8839, 232, 16174, 438, 270, "Output",ExpressionUUID->"8e714abe-fb60-4f1b-8d40-7c9170a56fda"]
+}, Open  ]],
+Cell[25028, 673, 350, 5, 55, "Text",ExpressionUUID->"4ced7822-8463-42e1-941e-387984dc0593"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[25415, 683, 123, 0, 66, "Section",ExpressionUUID->"1aaafc02-a0a3-4501-a5c8-dad829c7e4d1"],
+Cell[CellGroupData[{
+Cell[25563, 687, 573, 12, 133, "Input",ExpressionUUID->"4184acec-5006-41a3-bd24-aef1a91e8871"],
+Cell[26139, 701, 2409, 57, 145, "Output",ExpressionUUID->"5632a6fc-4c31-4a7e-ae3a-993dbfe0a703"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[28585, 763, 590, 12, 116, "Input",ExpressionUUID->"7540f51a-0810-412b-9c17-ee17a287c41c"],
+Cell[29178, 777, 22083, 557, 767, "Output",ExpressionUUID->"72986925-eaec-46e4-95ff-791d2f007e3b"]
+}, Open  ]],
+Cell[51276, 1337, 358, 5, 55, "Text",ExpressionUUID->"aa3bc3b5-14b1-4417-936c-536371c04ec1"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[51671, 1347, 97, 0, 66, "Section",ExpressionUUID->"d7b8b413-1a74-4d4e-a063-cc04f5c387d8"],
+Cell[CellGroupData[{
+Cell[51793, 1351, 119, 0, 53, "Subsection",ExpressionUUID->"3709dc42-1e8d-410e-b406-2428a4db184f"],
+Cell[CellGroupData[{
+Cell[51937, 1355, 460, 10, 98, "Input",ExpressionUUID->"6b629489-f1b2-4427-b439-3476651cc07e"],
+Cell[52400, 1367, 968, 17, 53, "Output",ExpressionUUID->"f2ea2e8e-9c49-4301-b2d2-faade1db0f4b"],
+Cell[53371, 1386, 2374, 57, 145, "Output",ExpressionUUID->"08f6bf43-0e6c-420c-99e1-ae19405d0dd7"]
+}, Open  ]],
+Cell[55760, 1446, 237, 4, 33, "Text",ExpressionUUID->"3d80756b-0220-4ff1-a3eb-0af73649724d"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[56034, 1455, 126, 0, 53, "Subsection",ExpressionUUID->"14e94d01-e290-4614-8087-13e70cff187f"],
+Cell[56163, 1457, 268, 4, 33, "Text",ExpressionUUID->"b6601cdf-8cd1-40bc-922f-c02e86f563f7"],
+Cell[CellGroupData[{
+Cell[56456, 1465, 1207, 26, 289, "Input",ExpressionUUID->"9f8c7bc1-b0ac-4af0-97e7-d4d1b5926cb2"],
+Cell[57666, 1493, 3238, 107, 239, "Output",ExpressionUUID->"c3f9901c-5a17-4b65-956b-1c00c4be7b43"],
+Cell[60907, 1602, 243, 4, 33, "Output",ExpressionUUID->"4781cbfa-934c-434e-9c5a-57432f5c7bee"]
+}, Open  ]],
+Cell[61165, 1609, 336, 5, 33, "Text",ExpressionUUID->"0743bffd-e982-45c1-b9dd-ea25c06fbed9"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[61538, 1619, 168, 3, 53, "Subsection",ExpressionUUID->"789fadfd-53cf-4250-8af3-9bfa694035d3"],
+Cell[CellGroupData[{
+Cell[61731, 1626, 7566, 212, 703, "Input",ExpressionUUID->"874ffa34-3ef4-482f-8519-987ba8108391"],
+Cell[CellGroupData[{
+Cell[69322, 1842, 402, 9, 23, "Print",ExpressionUUID->"191229ed-a5e8-4fe7-bd8a-0f00b05dcdbd"],
+Cell[69727, 1853, 426, 10, 23, "Print",ExpressionUUID->"8aa62e25-e80b-4328-b107-198b65d6f206"],
+Cell[70156, 1865, 299, 5, 23, "Print",ExpressionUUID->"cbc61e47-f0ef-4977-8a43-f989510b541b"],
+Cell[70458, 1872, 36307, 664, 88, "Print",ExpressionUUID->"43619225-9ee9-4602-9bf4-aee6ebfab495"],
+Cell[106768, 2538, 311, 6, 23, "Print",ExpressionUUID->"b946a633-2cad-4565-8c0b-b678f211daa1"],
+Cell[107082, 2546, 36295, 665, 88, "Print",ExpressionUUID->"88ccbda0-9052-4f08-a081-24a8a615ec61"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[143426, 3217, 598, 11, 116, "Input",ExpressionUUID->"3c7055db-707c-4361-8972-dd348c8fb7ae"],
+Cell[144027, 3230, 10899, 266, 431, "Output",ExpressionUUID->"9a462e03-59f8-44fb-b162-4436ac01985d"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[154963, 3501, 7961, 201, 397, "Input",ExpressionUUID->"5e44de88-907c-41f2-9c10-f0f4e95e7962"],
+Cell[162927, 3704, 1897, 45, 387, "Output",ExpressionUUID->"aefc18bf-86c5-42e6-a948-8628b452221f"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[164885, 3756, 131, 0, 66, "Section",ExpressionUUID->"4a28a539-908e-4b01-b3fb-b0602c6975eb"],
+Cell[165019, 3758, 346, 5, 55, "Text",ExpressionUUID->"cb7ed83c-b043-467d-9287-6763153dac21"],
+Cell[CellGroupData[{
+Cell[165390, 3767, 569, 12, 98, "Input",ExpressionUUID->"437a8ad4-d8ef-41e0-a0fa-b0d4917db36b"],
+Cell[165962, 3781, 5635, 192, 239, "Output",ExpressionUUID->"50f2dd2f-29ac-4367-9694-bbd00e9ec55f"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[171634, 3978, 500, 11, 81, "Input",ExpressionUUID->"50bd2584-3733-4c9f-8af6-25391a83ccb0"],
+Cell[172137, 3991, 435, 9, 33, "Output",ExpressionUUID->"c7da05bf-ff79-4baa-95a9-5338e6401930"]
+}, Open  ]],
+Cell[172587, 4003, 394, 6, 55, "Text",ExpressionUUID->"8b52df79-d2e9-4c17-be82-245d9d0872d0"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[173018, 4014, 99, 0, 66, "Section",ExpressionUUID->"8021e466-73d9-4f2b-ba46-c90bf2b4b949"],
+Cell[173120, 4016, 379, 5, 50, "Item",ExpressionUUID->"976b65f2-32a3-495a-8e53-fc761be77bac"],
+Cell[173502, 4023, 179, 3, 30, "Item",ExpressionUUID->"c7c38a10-75e7-43eb-a5ed-e75608c042ea"],
+Cell[173684, 4028, 358, 5, 50, "Item",ExpressionUUID->"79094fff-19d5-4ce4-8657-fc51e44b9091"],
+Cell[174045, 4035, 219, 3, 30, "Item",ExpressionUUID->"62c66f61-424a-44ae-a021-b4f2c689ddbe"],
+Cell[174267, 4040, 224, 3, 30, "Item",ExpressionUUID->"91f3dd2a-faa4-4aaa-a9f1-aca99946c92d"],
+Cell[CellGroupData[{
+Cell[174516, 4047, 88, 0, 53, "Subsection",ExpressionUUID->"ab2cde27-1954-4601-8eb1-f2e07cb11b8c"],
+Cell[174607, 4049, 333, 5, 50, "Item",ExpressionUUID->"9e164b55-80d6-46e6-ac59-76e4b0841d60"],
+Cell[174943, 4056, 200, 3, 30, "Item",ExpressionUUID->"c45eb344-3f13-4371-9ad7-e9caede0913d"],
+Cell[175146, 4061, 142, 2, 30, "Item",ExpressionUUID->"58a96cb8-ddb9-4323-8699-deb098260eb3"],
+Cell[175291, 4065, 197, 3, 30, "Item",ExpressionUUID->"b4cbe920-6d33-49d2-9f0e-d9327b1d4b51"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[175537, 4074, 83, 0, 66, "Section",ExpressionUUID->"c3ff746c-ab2c-4ce1-82dc-ee16a6453c17"],
+Cell[175623, 4076, 561, 11, 116, "Input",ExpressionUUID->"558df799-1432-4ab4-bcf1-355e065d5fb7"]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
+(* End of internal cache information *)
+

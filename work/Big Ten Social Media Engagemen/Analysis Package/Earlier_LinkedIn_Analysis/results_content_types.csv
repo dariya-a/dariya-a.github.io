@@ -1,0 +1,16 @@
+group,factor,posts,share_%
+photo,format,266,52.5
+carousel,format,106,20.9
+video,format,56,11.0
+link,format,54,10.7
+document,format,25,4.9
+event,topic,148,29.2
+other,topic,109,21.5
+achievement,topic,74,14.6
+research,topic,71,14.0
+student life,topic,58,11.4
+careers,topic,47,9.3
+1,face,362,71.4
+0,face,145,28.6
+1,cta,305,60.2
+0,cta,202,39.8

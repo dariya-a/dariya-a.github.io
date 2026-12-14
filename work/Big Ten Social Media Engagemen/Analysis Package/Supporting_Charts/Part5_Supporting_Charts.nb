@@ -1,0 +1,272 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+Notebook[{
+Cell["BDI 513 - Part 5: Supporting charts (time, location, people, text, scale)", "Title",ExpressionUUID->"d0a0a0c6-f965-47c0-bd04-eaa3b1fb155e"],
+
+Cell["Krithi Kandury - Track B - Reads Combined_Cleaned_Updated.xlsx and never modifies it.", "Subtitle",ExpressionUUID->"17265769-2ce5-4f88-8414-400b896bf99c"],
+
+Cell["0. Question, data and rules", "Section",ExpressionUUID->"23ef6f5a-16a4-4cc4-8e17-b4302efb57b0"],
+
+Cell["Question: beyond topic and format, do posting day, school, faces, caption text and audience size go with higher engagement? Same samples and model as Part 3 (bdi513_platform_comparison.nb), so the numbers line up with the main results. All results are associations in observational data, not causal effects.", "Text",ExpressionUUID->"62713f76-6eb2-4f7f-863f-7c3fdc7e2201"],
+
+Cell["Data: Combined_Cleaned_Updated.xlsx (835 posts: 507 LinkedIn, 328 Instagram). Keep this notebook and the workbook in the same folder, then Evaluation > Evaluate Notebook. \"NA\" stays missing and is never replaced with zero.", "Text",ExpressionUUID->"837391f7-b57c-4f38-8c7a-a38a9cf573d4"],
+
+Cell["Outcome: engagement_rate_common = (likes + comments) / followers_at_capture. Samples: LinkedIn original posts with a common engagement rate (expect 252); Instagram posts with topic and CTA coding (expect 322). Each check cell has the expected value in a comment, taken from the Python version (Part5_Supporting_Charts.ipynb).", "Text",ExpressionUUID->"345211d7-81ab-415b-90d2-793d433e4da4"],
+
+Cell["1. Load the combined file", "Section",ExpressionUUID->"59691345-d669-4dcd-9dc1-2ed7729337ee"],
+
+Cell["SetDirectory[NotebookDirectory[]];
+raw = Import[\"Combined_Cleaned_Updated.xlsx\", {\"Data\", 1}];
+hdr = First[raw];
+rows = AssociationThread[hdr -> #] & /@ Rest[raw];
+{Length[rows], Counts[rows[[All, \"platform\"]]]}   (* expect {835, <|linkedin -> 507, instagram -> 328|>} *)", "Input",ExpressionUUID->"c884b56c-cffc-4edf-be5f-968d51f01e3a"],
+
+Cell["2. Samples, crosswalk and new variables", "Section",ExpressionUUID->"e621c5c7-c0f8-475f-8bf3-d770a073acd8"],
+
+Cell["Same provisional topic crosswalk and CTA rule as Part 3 (Instagram CTA levels 1-3 = call to action). New variables for this part: day of the week (Saturday and Sunday combined as Weekend, since there are few weekend posts), caption word count and length band, and whether the caption has a hashtag.", "Text",ExpressionUUID->"90fc911b-cf0d-445a-a875-99a493d2c597"],
+
+Cell["topicMap = <|\"Rankings & Accolades\" -> \"achievement\", \"Campus Life & Events\" -> \"event\",
+   \"Career & Networking\" -> \"careers\", \"Faculty & Research\" -> \"research\",
+   \"Student & Alumni Stories\" -> \"student life\", \"Brand & Campus Vibes\" -> \"other\",
+   \"Admissions & Recruiting\" -> \"other\"|>;
+li = Select[rows, #[\"platform\"] == \"linkedin\" && NumberQ[#[\"reshare\"]] && #[\"reshare\"] == 0 &&
+     NumberQ[#[\"engagement_rate_common\"]] &];
+ig = Select[rows, #[\"platform\"] == \"instagram\" && KeyExistsQ[topicMap, #[\"topic_ig\"]] &&
+     NumberQ[#[\"cta_level_ig\"]] && NumberQ[#[\"engagement_rate_common\"]] &];
+li = Append[#, <|\"topicX\" -> #[\"topic\"], \"ctaX\" -> Round[#[\"cta\"]]|>] & /@ li;
+ig = Append[#, <|\"topicX\" -> topicMap[#[\"topic_ig\"]], \"ctaX\" -> Boole[#[\"cta_level_ig\"] >= 1]|>] & /@ ig;
+
+(* day of week from \"YYYY-MM-DD\"; Saturday and Sunday combined *)
+dayOf[d_] := Module[{dn},
+   dn = If[StringQ[d], DayName[DateObject[ToExpression /@ StringSplit[StringTake[d, 10], \"-\"]]], DayName[d]];
+   If[MemberQ[{Saturday, Sunday}, dn], \"Weekend\", ToString[dn]]];
+capText[c_] := If[StringQ[c], c, \"\"];
+wordsOf[c_] := Length[StringSplit[capText[c]]];
+lenBand[w_] := Which[w <= 29, \"Under 30 words\", w <= 59, \"30-59 words\", w <= 99, \"60-99 words\", True, \"100+ words\"];
+hasTag[c_] := Boole[StringCount[capText[c], RegularExpression[\"#\\\\w+\"]] > 0];
+addVars[r_] := Append[r, <|\"day\" -> dayOf[r[\"publication_date\"]], \"words\" -> wordsOf[r[\"caption\"]],
+     \"len\" -> lenBand[wordsOf[r[\"caption\"]]], \"hashtag\" -> hasTag[r[\"caption\"]]|>];
+li = addVars /@ li;
+ig = addVars /@ ig;
+Length /@ {li, ig}   (* expect {252, 322} *)", "Input",ExpressionUUID->"bdeda84d-3200-474d-9db8-5d40f7619b2b"],
+
+Cell["Counts[li[[All, \"day\"]]]   (* expect Tuesday 63, Monday 36, Wednesday 48, Thursday 46, Friday 40, Weekend 19 *)", "Input",ExpressionUUID->"7fd19918-4e19-4a48-9dbb-727b2cc08116"],
+
+Cell["3. Model functions (robust 95% confidence intervals)", "Section",ExpressionUUID->"2754eda6-014a-400f-906a-644ef2c1986f"],
+
+Cell["Model: log(engagement rate) ~ factor of interest + topic + format + call to action + school, so school, topic, format and CTA are held constant. Standard errors are heteroskedasticity-robust (HC1), as in Part 3. (e^b - 1) x 100 is the % difference in engagement rate; the 95% CI is (e^(b +/- t*se) - 1) x 100.", "Text",ExpressionUUID->"8858fb70-5eaf-410b-9375-98d0c167dd1c"],
+
+Cell["topics = {\"achievement\", \"careers\", \"other\", \"research\", \"student life\"};   (* baseline: event *)
+formats = {\"carousel\", \"video\", \"link\", \"document\"};                       (* baseline: photo *)
+
+(* a dummy is {name, test}; eqDummy makes one that checks column == value *)
+eqDummy[col_, val_] := {val, Function[r, r[col] == val]};
+
+design2[data_, dummies_] := Module[{sch = Rest@Union[data[[All, \"school\"]]], X, nm, keep},
+   X = N@Map[Function[r, Join[{1}, Boole[#[[2]][r]] & /@ dummies,
+         Boole[r[\"topicX\"] == #] & /@ topics, Boole[r[\"format\"] == #] & /@ formats,
+         {r[\"ctaX\"]}, Boole[r[\"school\"] == #] & /@ sch]], data];
+   nm = Join[{\"const\"}, dummies[[All, 1]], (\"topic: \" <> #) & /@ topics,
+     (\"format: \" <> #) & /@ formats, {\"call to action\"}, (\"school: \" <> #) & /@ sch];
+   keep = Flatten@Position[Total[Abs[X]], _?Positive];   (* drop formats a platform does not have *)
+   {X[[All, keep]], nm[[keep]]}];
+
+olsHC1[X_, y_] := Module[{n, k, xtxi, b, e, V},
+   {n, k} = Dimensions[X]; xtxi = Inverse[Transpose[X].X];
+   b = xtxi.(Transpose[X].y); e = y - X.b;
+   V = n/(n - k) xtxi.(Transpose[X].(X e^2)).xtxi;
+   <|\"b\" -> b, \"se\" -> Sqrt[Diagonal[V]], \"n\" -> n, \"k\" -> k|>];
+
+effRows[fit_, nm_, names_, platform_] := Module[{dist = StudentTDistribution[fit[\"n\"] - fit[\"k\"]], tc, i},
+   tc = Quantile[dist, 0.975];
+   Table[
+    i = First@Flatten@Position[nm, term];
+    <|\"platform\" -> platform, \"term\" -> term,
+     \"pct\" -> 100 (Exp[fit[\"b\"][[i]]] - 1),
+     \"lo\" -> 100 (Exp[fit[\"b\"][[i]] - tc fit[\"se\"][[i]]] - 1),
+     \"hi\" -> 100 (Exp[fit[\"b\"][[i]] + tc fit[\"se\"][[i]]] - 1),
+     \"p\" -> 2 (1 - CDF[dist, Abs[fit[\"b\"][[i]]/fit[\"se\"][[i]]]]),
+     \"n\" -> fit[\"n\"]|>,
+    {term, Select[names, MemberQ[nm, #] &]}]];
+
+runModel[data_, dummies_, platform_] := Module[{X, nm, fit},
+   {X, nm} = design2[data, dummies];
+   fit = olsHC1[X, Log[data[[All, \"engagement_rate_common\"]]]];
+   effRows[fit, nm, dummies[[All, 1]], platform]];
+
+showRes[res_, title_] := Labeled[Dataset[Map[If[NumberQ[#], Round[#, 0.001], #] &, res, {2}]], Style[title, Bold], Top];", "Input",ExpressionUUID->"a6e5bfe5-861c-4aab-8e1e-495d22ad94e8"],
+
+Cell["4. Time: posting day vs. Tuesday", "Section",ExpressionUUID->"48d3d864-db71-48bd-be39-00aada9fce67"],
+
+Cell["dayDummies = eqDummy[\"day\", #] & /@ {\"Monday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Weekend\"};
+timeRes = Join[runModel[li, dayDummies, \"LinkedIn\"], runModel[ig, dayDummies, \"Instagram\"]];
+showRes[timeRes, \"Time: % difference vs. Tuesday\"]
+(* expect Friday: LinkedIn -29.6% (CI -54.2 to +8.1), Instagram -18.7% (CI -42.7 to +15.3) *)", "Input",ExpressionUUID->"20a127ad-9084-4d64-8b67-3114b8ef9f54"],
+
+Cell["(* share of posts by day: LinkedIn originals and all Instagram posts *)
+allp = Select[rows, (#[\"platform\"] == \"linkedin\" && NumberQ[#[\"reshare\"]] && #[\"reshare\"] == 0) || #[\"platform\"] == \"instagram\" &];
+volShare[pl_] := Module[{d = dayOf /@ Select[allp, #[\"platform\"] == pl &][[All, \"publication_date\"]]},
+   N[100 Counts[d]/Length[d]]];
+vol = <|\"LinkedIn\" -> volShare[\"linkedin\"], \"Instagram\" -> volShare[\"instagram\"]|>;
+Map[Round[#, 0.1] &, vol, {2}]   (* expect Tuesday 23.5 / 22.9, Friday 15.9 / 13.1, Weekend 7.3 / 9.8 *)", "Input",ExpressionUUID->"bad93a4e-d483-440c-962c-2a514c032ee4"],
+
+Cell["5. Text: caption length and hashtags", "Section",ExpressionUUID->"e3b5f7ec-9d73-42a3-b187-0c5a1f96f9b1"],
+
+Cell["textDummies = Join[eqDummy[\"len\", #] & /@ {\"Under 30 words\", \"60-99 words\", \"100+ words\"},
+   {{\"Has a hashtag\", Function[r, r[\"hashtag\"] == 1]}}];
+textRes = Join[runModel[li, textDummies, \"LinkedIn\"], runModel[ig, textDummies, \"Instagram\"]];
+showRes[textRes, \"Text: % difference vs. a 30-59-word caption (or no hashtag)\"]
+(* expect Under 30 words: Instagram +33.1% (CI +1.3 to +74.9, p = 0.04), LinkedIn +12.6% *)", "Input",ExpressionUUID->"b15ceff2-ba19-4f61-b0e6-fd6aa347159a"],
+
+Cell["6. People: face shown vs. no face", "Section",ExpressionUUID->"4d761875-840c-4be0-b9cb-c9eb56f9e753"],
+
+Cell["LinkedIn uses the codebook face labels. Instagram uses only the 187 posts with face labels; 141 labels still await visual review, so treat Instagram as provisional.", "Text",ExpressionUUID->"74eb9038-fc35-4f93-8108-a6a759699a3b"],
+
+Cell["liF = Append[#, \"fc\" -> #[\"face\"]] & /@ Select[li, NumberQ[#[\"face\"]] &];
+igF = Append[#, \"fc\" -> #[\"face_ig\"]] & /@ Select[ig, NumberQ[#[\"face_ig\"]] &];
+faceDummy = {{\"Face shown\", Function[r, r[\"fc\"] == 1]}};
+peopleRes = Join[runModel[liF, faceDummy, \"LinkedIn\"], runModel[igF, faceDummy, \"Instagram\"]];
+faceShare = <|\"LinkedIn\" -> 100. Mean[liF[[All, \"fc\"]]], \"Instagram\" -> 100. Mean[igF[[All, \"fc\"]]]|>;
+{showRes[peopleRes, \"People: % difference, face vs. no face\"], faceShare}
+(* expect LinkedIn -1.8% (n = 252), Instagram -17.2% (n = 187); face share 76.2% / 78.6% *)", "Input",ExpressionUUID->"431aa6dc-bd18-422b-86f3-9351ae9d18a7"],
+
+Cell["7. Location and scale: medians by school", "Section",ExpressionUUID->"19d0a146-0797-4e35-b94e-5968f14765e9"],
+
+Cell["schoolMeds[data_] := GroupBy[data, #[\"school\"] &,
+   <|\"med\" -> 100 Median[#[[All, \"engagement_rate_common\"]]], \"n\" -> Length[#],
+     \"foll\" -> First[#][\"followers_at_capture\"]|> &];
+ML = schoolMeds[li]; MI = schoolMeds[ig];
+Dataset[Association[# -> <|\"LinkedIn %\" -> Round[ML[#][\"med\"], 0.01], \"Instagram %\" -> Round[MI[#][\"med\"], 0.01]|> & /@ Keys[ML]]]
+(* expect Wisconsin 0.20 / 0.90, Northwestern - Kellogg 0.04 / 0.30, Ohio State - Fisher 0.11 / 3.98 *)", "Input",ExpressionUUID->"8d7bd95d-9391-4f51-8158-171d69f4ffbc"],
+
+Cell["rho[M_] := SpearmanRho[Values[M][[All, \"foll\"]], Values[M][[All, \"med\"]]];
+rhoP[M_] := SpearmanRankTest[Values[M][[All, \"foll\"]], Values[M][[All, \"med\"]]];
+{{\"LinkedIn\", rho[ML], rhoP[ML]}, {\"Instagram\", rho[MI], rhoP[MI]}}
+(* expect rho -0.79 / -0.64. p-values may differ slightly from Python's (0.021 / 0.086) because the two use different small-sample methods *)", "Input",ExpressionUUID->"940a2a0a-1a82-458e-b775-a93d3faca285"],
+
+Cell["8. Charts", "Section",ExpressionUUID->"cfe6718e-0713-4cc2-8066-d25f5bfa5d4a"],
+
+Cell["Colours match Part 4's dashboard (LinkedIn blue, Instagram orange). Solid dot and * = 95% CI excludes zero (p < 0.05); hollow dot = CI includes zero. Each chart has its one-line takeaway underneath. Charts are also exported as PNGs with a _wolfram suffix.", "Text",ExpressionUUID->"e420ef41-8a19-429c-8d57-3a64851ad014"],
+
+Cell["liCol = RGBColor[\"#4E79A7\"]; igCol = RGBColor[\"#F28E2B\"]; ink = RGBColor[\"#1F2933\"]; muted = RGBColor[\"#5F6B7A\"];
+colOf = <|\"LinkedIn\" -> liCol, \"Instagram\" -> igCol|>;
+src = \"Source: 8 Big Ten business schools, Aug 24 - Nov 10, 2026. Engagement rate = (likes + comments) / followers. Associations, not causes.\";
+pctStr[v_] := If[Round[v] > 0, \"+\", \"\"] <> ToString[Round[v]] <> \"%\";
+tr[v_] := Log[1 + v/100];   (* plot % differences on a log scale, like the other team charts *)
+
+makeFig[title_, sub_, g_, takeaway_, note_] := Column[{
+    Style[title, Bold, 20, ink], Pane[Style[sub, 12, muted], 900], g,
+    Pane[Style[\"Takeaway: \" <> takeaway, Bold, 14, ink], 900],
+    Pane[Style[note <> \"\\n\" <> src, 10, muted], 900]}, Spacings -> 1.2];
+
+forestPlot[res_, terms_, labels_, xticks_, xrange_] := Module[{n = Length[terms], prims},
+   prims = Table[
+      With[{r = SelectFirst[res, #[\"term\"] == terms[[i]] && #[\"platform\"] == pl &],
+        y = -(i - 1) - If[pl == \"LinkedIn\", -0.17, 0.17]},
+       If[MissingQ[r], {},
+        {colOf[pl], AbsoluteThickness[2.5], Line[{{tr[r[\"lo\"]], y}, {tr[r[\"hi\"]], y}}],
+         AbsolutePointSize[12], Point[{tr[r[\"pct\"]], y}],
+         If[r[\"p\"] < 0.05, {}, {White, AbsolutePointSize[6], Point[{tr[r[\"pct\"]], y}]}],
+         Black, Text[Style[pctStr[r[\"pct\"]] <> If[r[\"p\"] < 0.05, \" *\", \"\"], 12], {tr[r[\"hi\"]] + 0.03, y}, {-1, 0}]}]],
+      {i, n}, {pl, {\"LinkedIn\", \"Instagram\"}}];
+   Legended[
+    Graphics[{prims, muted, Line[{{0, 0.6}, {0, -(n - 0.4)}}]},
+     Frame -> {{True, False}, {True, False}}, FrameStyle -> muted,
+     FrameTicks -> {{Table[{-(i - 1), labels[[i]]}, {i, n}], None},
+       {{tr[#], If[# == 0, \"0\", pctStr[#]]} & /@ xticks, None}},
+     GridLines -> {tr /@ xticks, None}, GridLinesStyle -> LightGray,
+     PlotRange -> {tr /@ xrange, {-(n - 0.4), 0.6}}, AspectRatio -> 0.55, ImageSize -> 900],
+    PointLegend[{liCol, igCol}, {\"LinkedIn\", \"Instagram\"}, LegendMarkerSize -> 12]]];", "Input",ExpressionUUID->"febd1d25-d146-4f66-97c1-5033f9bb59ad"],
+
+Cell["(* Chart 1: Time *)
+dayTerms = {\"Monday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Weekend\"};
+dayLabels = # <> \"\\n\" <> ToString[Round[vol[\"LinkedIn\"][#]]] <> \"% / \" <> ToString[Round[vol[\"Instagram\"][#]]] <> \"% of posts\" & /@ dayTerms;
+fig1 = makeFig[\"Time: does the posting day matter?\",
+   \"Difference in engagement rate vs. Tuesday posts (the most common day), school, topic, format and CTA held constant. Line = 95% CI.\",
+   forestPlot[timeRes, dayTerms, dayLabels, {-50, -25, 0, 25, 50}, {-62, 80}],
+   \"no posting day clearly stands out. Friday trails on both platforms (-30% LinkedIn, -19% Instagram), but both gaps could be chance.\",
+   \"LinkedIn n = 252 original posts; Instagram n = 322. Saturday and Sunday combined (few posts).\"]", "Input",ExpressionUUID->"79cbcf04-2dc9-4c22-836a-b04a40334d0b"],
+
+Cell["(* Chart 2: Location (school) *)
+schools = Keys[ML];
+rankDesc[M_] := AssociationThread[Reverse@SortBy[Keys[M], M[#][\"med\"] &] -> Range[Length[M]]];
+rL = rankDesc[ML]; rI = rankDesc[MI];
+order = SortBy[schools, rL[#] + rI[#] &];   (* average rank across both platforms *)
+shortName[s_] := Module[{p = StringSplit[s, \" - \"]}, p[[2]] <> \" (\" <> p[[1]] <> \")\"];
+schoolBars[M_, col_, labelsQ_, title_] := BarChart[Reverse[M[#][\"med\"] & /@ order],
+   BarOrigin -> Left, ChartStyle -> col, PlotLabel -> Style[title, Bold, 14],
+   ChartLabels -> If[labelsQ, Reverse[shortName /@ order], None],
+   LabelingFunction -> (Placed[ToString[NumberForm[#, {4, 2}]] <> \"%\", After] &),
+   ImageSize -> If[labelsQ, 520, 380]];
+fig2 = makeFig[\"Location: engagement rate by school\",
+   \"Median engagement rate per post, by school and platform. Schools ordered by their average rank across both platforms.\",
+   Row[{schoolBars[ML, liCol, True, \"LinkedIn\"], Spacer[30], schoolBars[MI, igCol, False, \"Instagram\"]}],
+   \"Kellogg and Kelley trail on both platforms, while the leaders differ: WSB on LinkedIn, Fisher and Broad on Instagram.\",
+   \"LinkedIn n = 252 original posts; Instagram n = 322. Medians, not adjusted for topic or format. Instagram rates run about 10x LinkedIn's, so each platform has its own scale.\"]", "Input",ExpressionUUID->"6f2e81b8-7899-40e5-bdd3-ea6bccba983d"],
+
+Cell["(* Chart 3: People *)
+faceBars = BarChart[{faceShare[\"Instagram\"], faceShare[\"LinkedIn\"]}, BarOrigin -> Left,
+   ChartStyle -> {igCol, liCol}, ChartLabels -> {\"Instagram\", \"LinkedIn\"},
+   LabelingFunction -> (Placed[ToString[Round[#]] <> \"%\", After] &),
+   PlotRange -> {0, 100}, PlotLabel -> Style[\"Posts showing a face\", Bold, 14], ImageSize -> 400];
+fig3 = makeFig[\"People: does showing a face help?\",
+   \"Left: share of posts that show a face. Right: difference in engagement rate, face vs. no face, school, topic, format and CTA held constant. Line = 95% CI.\",
+   Row[{faceBars, Spacer[30], forestPlot[peopleRes, {\"Face shown\"}, {\"Face shown\\nvs. no face\"}, {-50, -25, 0, 25, 50}, {-50, 60}]}],
+   \"about three in four posts show a face, but faces show no clear link to engagement on either platform.\",
+   \"LinkedIn n = 252 original posts (codebook face labels). Instagram n = 187 coded posts; 141 Instagram face labels still await visual review, so treat Instagram as provisional.\"]", "Input",ExpressionUUID->"b1f59cc6-21bb-400b-b94d-fa14543fba74"],
+
+Cell["(* Chart 4: Text *)
+textTerms = {\"Under 30 words\", \"60-99 words\", \"100+ words\", \"Has a hashtag\"};
+textLabels = {\"Under 30 words\\nvs. 30-59 words\", \"60-99 words\\nvs. 30-59 words\", \"100+ words\\nvs. 30-59 words\", \"Has a hashtag\\nvs. none\"};
+fig4 = makeFig[\"Text: caption length and hashtags\",
+   \"Difference in engagement rate vs. a 30-59-word caption (or no hashtag), school, topic, format and CTA held constant. Line = 95% CI.\",
+   forestPlot[textRes, textTerms, textLabels, {-25, 0, 25, 50, 100, 150}, {-35, 190}],
+   \"short Instagram captions (under 30 words) go with 33% higher engagement. On LinkedIn, caption length and hashtags show no clear link.\",
+   \"LinkedIn n = 252 original posts; Instagram n = 322. Words counted from the caption text; hashtags = any #tag in the caption.\"]", "Input",ExpressionUUID->"9bec41dc-1b8d-4184-b50a-50e80f1ffe63"],
+
+Cell["(* Chart 5: Scale *)
+scalePlot[M_, col_, name_] := ListLogLogPlot[
+   KeyValueMap[Callout[{#2[\"foll\"], #2[\"med\"]}, StringSplit[#1, \" - \"][[2]]] &, M],
+   PlotStyle -> Directive[col, PointSize[0.025]], Frame -> True,
+   FrameLabel -> {\"Followers (log scale)\", \"Median engagement rate, % (log scale)\"},
+   PlotLabel -> Style[name <> \"   (rho = \" <> ToString[Round[rho[M], 0.01]] <> \")\", Bold, 14],
+   GridLines -> Automatic, GridLinesStyle -> LightGray, ImageSize -> 450];
+fig5 = makeFig[\"Scale: do bigger audiences engage less?\",
+   \"Each dot is one school: follower count (log scale) vs. median engagement rate per post (log scale).\",
+   Row[{scalePlot[ML, liCol, \"LinkedIn\"], Spacer[30], scalePlot[MI, igCol, \"Instagram\"]}],
+   \"schools with bigger audiences earn lower engagement rates on both platforms, which is why we compare posts within each school.\",
+   \"Spearman rank correlation across 8 schools. Followers = one snapshot at collection, not at publication.\"]", "Input",ExpressionUUID->"46cf2ec0-ccf0-4ef6-87b5-7efcc50468c3"],
+
+Cell["9. Save results and charts", "Section",ExpressionUUID->"22652337-b36a-46cc-b300-35fc9c5bc1af"],
+
+Cell["toTable[res_] := Prepend[Values /@ res, Keys[First[res]]];
+Export[\"part5_results_wolfram.xlsx\", {\"time\" -> toTable[timeRes], \"text\" -> toTable[textRes], \"people\" -> toTable[peopleRes]}];
+MapThread[Export[#1, #2, ImageResolution -> 150] &,
+  {{\"part5_1_time_wolfram.png\", \"part5_2_location_wolfram.png\", \"part5_3_people_wolfram.png\",
+    \"part5_4_text_wolfram.png\", \"part5_5_scale_wolfram.png\"}, {fig1, fig2, fig3, fig4, fig5}}]", "Input",ExpressionUUID->"7b1761f2-d02b-4268-8b90-020bc565be90"],
+
+Cell["10. Verification: numbers quoted in the takeaways", "Section",ExpressionUUID->"01ca7032-3015-4511-8779-febf12ea4d17"],
+
+Cell["Each line prints the Wolfram result next to the Python result (Part5_Supporting_Charts.ipynb). They should match to one decimal place.", "Text",ExpressionUUID->"812ed836-ed80-4c5f-b2eb-129445342eda"],
+
+Cell["pick[res_, term_, pl_] := SelectFirst[res, #[\"term\"] == term && #[\"platform\"] == pl &];
+fmt[r_] := pctStr[r[\"pct\"]] <> \" (CI \" <> pctStr[r[\"lo\"]] <> \" to \" <> pctStr[r[\"hi\"]] <> \", p = \" <> ToString[NumberForm[r[\"p\"], 2]] <> \", n = \" <> ToString[r[\"n\"]] <> \")\";
+Grid[{
+   {\"Check\", \"Wolfram\", \"Python\"},
+   {\"Friday vs Tuesday, LinkedIn\", fmt@pick[timeRes, \"Friday\", \"LinkedIn\"], \"-30% (CI -54% to +8%, p = 0.11, n = 252)\"},
+   {\"Friday vs Tuesday, Instagram\", fmt@pick[timeRes, \"Friday\", \"Instagram\"], \"-19% (CI -43% to +15%, p = 0.25, n = 322)\"},
+   {\"Under 30 words, Instagram\", fmt@pick[textRes, \"Under 30 words\", \"Instagram\"], \"+33% (CI +1% to +75%, p = 0.040, n = 322)\"},
+   {\"Under 30 words, LinkedIn\", fmt@pick[textRes, \"Under 30 words\", \"LinkedIn\"], \"+13% (CI -22% to +63%, p = 0.52, n = 252)\"},
+   {\"Face shown, LinkedIn\", fmt@pick[peopleRes, \"Face shown\", \"LinkedIn\"], \"-2% (CI -27% to +33%, p = 0.91, n = 252)\"},
+   {\"Face shown, Instagram\", fmt@pick[peopleRes, \"Face shown\", \"Instagram\"], \"-17% (CI -40% to +14%, p = 0.25, n = 187)\"},
+   {\"Face share LinkedIn / Instagram\", ToString[Round[faceShare[\"LinkedIn\"]]] <> \"% / \" <> ToString[Round[faceShare[\"Instagram\"]]] <> \"%\", \"76% / 79%\"},
+   {\"Spearman rho LinkedIn / Instagram\", ToString[Round[rho[ML], 0.01]] <> \" / \" <> ToString[Round[rho[MI], 0.01]], \"-0.79 / -0.64\"}},
+  Frame -> All, Alignment -> Left, Background -> {None, {LightGray}}]", "Input",ExpressionUUID->"a5631bf0-3a1b-4a8a-a767-46faef96efb6"]
+},
+WindowSize->{1200, 900},
+FrontEndVersion->"14.0",
+StyleDefinitions->"Default.nb"
+]

@@ -1,0 +1,16 @@
+group,factor,n,median_ER_pct,median_relative_to_school
+achievement,topic,50,0.246,2.009
+careers,topic,26,0.064,1.019
+event,topic,50,0.077,0.843
+other,topic,44,0.119,0.859
+research,topic,25,0.048,0.569
+student life,topic,32,0.087,1.074
+carousel,format,54,0.115,1.19
+document,format,5,0.03,0.606
+link,format,22,0.087,0.512
+photo,format,121,0.083,1.059
+video,format,25,0.142,0.92
+0,face,58,0.103,0.97
+1,face,169,0.09,1.0
+0,cta,101,0.126,1.091
+1,cta,126,0.075,0.951

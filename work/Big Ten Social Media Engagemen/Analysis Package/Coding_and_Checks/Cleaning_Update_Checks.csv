@@ -1,0 +1,6 @@
+"Check","Passed"
+"Master row count unchanged",true
+"Dates, metrics and post identities unchanged",true
+"No duplicate platform-school-post keys",true
+"All returned records matched the master",true
+"Returned topic and CTA values are valid categories",true

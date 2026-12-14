@@ -1,0 +1,73 @@
+﻿Platform,Term,Statistic,Value,Source,Verification status
+LI,topic: achievement,pct_difference,174.708,results_platform_comparison.xlsx / LinkedIn_model!B2,independently recomputed to 3-decimal rounding
+LI,topic: achievement,ci95_low,77.826,results_platform_comparison.xlsx / LinkedIn_model!C2,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: achievement,ci95_high,324.371,results_platform_comparison.xlsx / LinkedIn_model!D2,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: achievement,p_value,0.0,results_platform_comparison.xlsx / LinkedIn_model!E2,source traced; not independently recomputed in appendix check
+LI,topic: careers,pct_difference,13.023,results_platform_comparison.xlsx / LinkedIn_model!B3,independently recomputed to 3-decimal rounding
+LI,topic: careers,ci95_low,-23.519,results_platform_comparison.xlsx / LinkedIn_model!C3,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: careers,ci95_high,67.024,results_platform_comparison.xlsx / LinkedIn_model!D3,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: careers,p_value,0.537,results_platform_comparison.xlsx / LinkedIn_model!E3,source traced; not independently recomputed in appendix check
+LI,topic: other,pct_difference,65.216,results_platform_comparison.xlsx / LinkedIn_model!B4,independently recomputed to 3-decimal rounding
+LI,topic: other,ci95_low,15.231,results_platform_comparison.xlsx / LinkedIn_model!C4,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: other,ci95_high,136.884,results_platform_comparison.xlsx / LinkedIn_model!D4,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: other,p_value,0.007,results_platform_comparison.xlsx / LinkedIn_model!E4,source traced; not independently recomputed in appendix check
+LI,topic: research,pct_difference,-25.747,results_platform_comparison.xlsx / LinkedIn_model!B5,independently recomputed to 3-decimal rounding
+LI,topic: research,ci95_low,-48.411,results_platform_comparison.xlsx / LinkedIn_model!C5,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: research,ci95_high,6.874,results_platform_comparison.xlsx / LinkedIn_model!D5,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: research,p_value,0.109,results_platform_comparison.xlsx / LinkedIn_model!E5,source traced; not independently recomputed in appendix check
+LI,topic: student life,pct_difference,21.002,results_platform_comparison.xlsx / LinkedIn_model!B6,independently recomputed to 3-decimal rounding
+LI,topic: student life,ci95_low,-15.317,results_platform_comparison.xlsx / LinkedIn_model!C6,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: student life,ci95_high,72.899,results_platform_comparison.xlsx / LinkedIn_model!D6,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,topic: student life,p_value,0.294,results_platform_comparison.xlsx / LinkedIn_model!E6,source traced; not independently recomputed in appendix check
+LI,format: carousel,pct_difference,55.106,results_platform_comparison.xlsx / LinkedIn_model!B7,independently recomputed to 3-decimal rounding
+LI,format: carousel,ci95_low,13.366,results_platform_comparison.xlsx / LinkedIn_model!C7,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,format: carousel,ci95_high,112.213,results_platform_comparison.xlsx / LinkedIn_model!D7,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,format: carousel,p_value,0.006,results_platform_comparison.xlsx / LinkedIn_model!E7,source traced; not independently recomputed in appendix check
+LI,format: video,pct_difference,-25.539,results_platform_comparison.xlsx / LinkedIn_model!B8,independently recomputed to 3-decimal rounding
+LI,format: video,ci95_low,-54.57,results_platform_comparison.xlsx / LinkedIn_model!C8,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,format: video,ci95_high,22.042,results_platform_comparison.xlsx / LinkedIn_model!D8,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,format: video,p_value,0.241,results_platform_comparison.xlsx / LinkedIn_model!E8,source traced; not independently recomputed in appendix check
+LI,format: link,pct_difference,-44.795,results_platform_comparison.xlsx / LinkedIn_model!B9,independently recomputed to 3-decimal rounding
+LI,format: link,ci95_low,-64.109,results_platform_comparison.xlsx / LinkedIn_model!C9,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,format: link,ci95_high,-15.089,results_platform_comparison.xlsx / LinkedIn_model!D9,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,format: link,p_value,0.007,results_platform_comparison.xlsx / LinkedIn_model!E9,source traced; not independently recomputed in appendix check
+LI,format: document,pct_difference,-24.987,results_platform_comparison.xlsx / LinkedIn_model!B10,independently recomputed to 3-decimal rounding
+LI,format: document,ci95_low,-55.617,results_platform_comparison.xlsx / LinkedIn_model!C10,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,format: document,ci95_high,26.781,results_platform_comparison.xlsx / LinkedIn_model!D10,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,format: document,p_value,0.282,results_platform_comparison.xlsx / LinkedIn_model!E10,source traced; not independently recomputed in appendix check
+LI,call to action,pct_difference,-4.217,results_platform_comparison.xlsx / LinkedIn_model!B11,independently recomputed to 3-decimal rounding
+LI,call to action,ci95_low,-28.101,results_platform_comparison.xlsx / LinkedIn_model!C11,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,call to action,ci95_high,27.602,results_platform_comparison.xlsx / LinkedIn_model!D11,source traced in appendix check; team reports Python/Mathematica CI replication
+LI,call to action,p_value,0.768,results_platform_comparison.xlsx / LinkedIn_model!E11,source traced; not independently recomputed in appendix check
+IG,topic: achievement,pct_difference,63.087,results_platform_comparison.xlsx / Instagram_model_aligned!B2,independently recomputed to 3-decimal rounding
+IG,topic: achievement,ci95_low,-11.468,results_platform_comparison.xlsx / Instagram_model_aligned!C2,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: achievement,ci95_high,200.426,results_platform_comparison.xlsx / Instagram_model_aligned!D2,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: achievement,p_value,0.116,results_platform_comparison.xlsx / Instagram_model_aligned!E2,source traced; not independently recomputed in appendix check
+IG,topic: careers,pct_difference,-16.099,results_platform_comparison.xlsx / Instagram_model_aligned!B3,independently recomputed to 3-decimal rounding
+IG,topic: careers,ci95_low,-47.883,results_platform_comparison.xlsx / Instagram_model_aligned!C3,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: careers,ci95_high,35.07,results_platform_comparison.xlsx / Instagram_model_aligned!D3,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: careers,p_value,0.469,results_platform_comparison.xlsx / Instagram_model_aligned!E3,source traced; not independently recomputed in appendix check
+IG,topic: other,pct_difference,-6.129,results_platform_comparison.xlsx / Instagram_model_aligned!B4,independently recomputed to 3-decimal rounding
+IG,topic: other,ci95_low,-33.485,results_platform_comparison.xlsx / Instagram_model_aligned!C4,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: other,ci95_high,32.478,results_platform_comparison.xlsx / Instagram_model_aligned!D4,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: other,p_value,0.718,results_platform_comparison.xlsx / Instagram_model_aligned!E4,source traced; not independently recomputed in appendix check
+IG,topic: research,pct_difference,-49.248,results_platform_comparison.xlsx / Instagram_model_aligned!B5,independently recomputed to 3-decimal rounding
+IG,topic: research,ci95_low,-66.1,results_platform_comparison.xlsx / Instagram_model_aligned!C5,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: research,ci95_high,-24.017,results_platform_comparison.xlsx / Instagram_model_aligned!D5,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: research,p_value,0.001,results_platform_comparison.xlsx / Instagram_model_aligned!E5,source traced; not independently recomputed in appendix check
+IG,topic: student life,pct_difference,-4.553,results_platform_comparison.xlsx / Instagram_model_aligned!B6,independently recomputed to 3-decimal rounding
+IG,topic: student life,ci95_low,-35.912,results_platform_comparison.xlsx / Instagram_model_aligned!C6,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: student life,ci95_high,42.148,results_platform_comparison.xlsx / Instagram_model_aligned!D6,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,topic: student life,p_value,0.818,results_platform_comparison.xlsx / Instagram_model_aligned!E6,source traced; not independently recomputed in appendix check
+IG,format: carousel,pct_difference,94.456,results_platform_comparison.xlsx / Instagram_model_aligned!B7,independently recomputed to 3-decimal rounding
+IG,format: carousel,ci95_low,47.0,results_platform_comparison.xlsx / Instagram_model_aligned!C7,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,format: carousel,ci95_high,157.231,results_platform_comparison.xlsx / Instagram_model_aligned!D7,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,format: carousel,p_value,0.0,results_platform_comparison.xlsx / Instagram_model_aligned!E7,source traced; not independently recomputed in appendix check
+IG,format: video,pct_difference,4.858,results_platform_comparison.xlsx / Instagram_model_aligned!B8,independently recomputed to 3-decimal rounding
+IG,format: video,ci95_low,-24.147,results_platform_comparison.xlsx / Instagram_model_aligned!C8,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,format: video,ci95_high,44.955,results_platform_comparison.xlsx / Instagram_model_aligned!D8,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,format: video,p_value,0.773,results_platform_comparison.xlsx / Instagram_model_aligned!E8,source traced; not independently recomputed in appendix check
+IG,call to action,pct_difference,-43.08,results_platform_comparison.xlsx / Instagram_model_aligned!B9,independently recomputed to 3-decimal rounding
+IG,call to action,ci95_low,-55.167,results_platform_comparison.xlsx / Instagram_model_aligned!C9,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,call to action,ci95_high,-27.734,results_platform_comparison.xlsx / Instagram_model_aligned!D9,source traced in appendix check; team reports Python/Mathematica CI replication
+IG,call to action,p_value,0.0,results_platform_comparison.xlsx / Instagram_model_aligned!E9,source traced; not independently recomputed in appendix check

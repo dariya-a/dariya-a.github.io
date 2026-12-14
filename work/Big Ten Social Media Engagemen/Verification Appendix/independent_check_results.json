@@ -1,0 +1,205 @@
+{
+  "counts": {
+    "master": 835,
+    "linkedin": 507,
+    "instagram": 328,
+    "li_model": 252,
+    "ig_model": 322,
+    "schools": 8,
+    "ig_face_coded": 187,
+    "ig_face_missing": 141
+  },
+  "dates": [
+    "2026-08-24",
+    "2026-11-10"
+  ],
+  "duplicate_keys": 0,
+  "rate_check": {
+    "n": 656,
+    "max_absolute_error": 4.996003610813204e-16
+  },
+  "rates_missing_inputs_but_stored": 0,
+  "models": {
+    "LI": [
+      {
+        "term": "topic: achievement",
+        "workbook_pct": 174.708,
+        "independent_pct": 174.70770456671667,
+        "difference_pp": -0.0002954332833269291,
+        "source_cell": "LinkedIn_model!B2"
+      },
+      {
+        "term": "topic: careers",
+        "workbook_pct": 13.023,
+        "independent_pct": 13.02267706838694,
+        "difference_pp": -0.0003229316130592963,
+        "source_cell": "LinkedIn_model!B3"
+      },
+      {
+        "term": "topic: other",
+        "workbook_pct": 65.216,
+        "independent_pct": 65.21638406061996,
+        "difference_pp": 0.00038406061996454355,
+        "source_cell": "LinkedIn_model!B4"
+      },
+      {
+        "term": "topic: research",
+        "workbook_pct": -25.747,
+        "independent_pct": -25.747242783835272,
+        "difference_pp": -0.00024278383527231995,
+        "source_cell": "LinkedIn_model!B5"
+      },
+      {
+        "term": "topic: student life",
+        "workbook_pct": 21.002,
+        "independent_pct": 21.00245337756451,
+        "difference_pp": 0.00045337756451147015,
+        "source_cell": "LinkedIn_model!B6"
+      },
+      {
+        "term": "format: carousel",
+        "workbook_pct": 55.106,
+        "independent_pct": 55.10570828348005,
+        "difference_pp": -0.0002917165199534111,
+        "source_cell": "LinkedIn_model!B7"
+      },
+      {
+        "term": "format: video",
+        "workbook_pct": -25.539,
+        "independent_pct": -25.539454435949978,
+        "difference_pp": -0.00045443594997607306,
+        "source_cell": "LinkedIn_model!B8"
+      },
+      {
+        "term": "format: link",
+        "workbook_pct": -44.795,
+        "independent_pct": -44.79507040752707,
+        "difference_pp": -7.040752706899411e-05,
+        "source_cell": "LinkedIn_model!B9"
+      },
+      {
+        "term": "format: document",
+        "workbook_pct": -24.987,
+        "independent_pct": -24.987482064718186,
+        "difference_pp": -0.00048206471818801333,
+        "source_cell": "LinkedIn_model!B10"
+      },
+      {
+        "term": "call to action",
+        "workbook_pct": -4.217,
+        "independent_pct": -4.2167797872364075,
+        "difference_pp": 0.0002202127635921869,
+        "source_cell": "LinkedIn_model!B11"
+      }
+    ],
+    "IG": [
+      {
+        "term": "topic: achievement",
+        "workbook_pct": 63.087,
+        "independent_pct": 63.0866919505284,
+        "difference_pp": -0.0003080494716058979,
+        "source_cell": "Instagram_model_aligned!B2"
+      },
+      {
+        "term": "topic: careers",
+        "workbook_pct": -16.099,
+        "independent_pct": -16.09873298663903,
+        "difference_pp": 0.00026701336097190165,
+        "source_cell": "Instagram_model_aligned!B3"
+      },
+      {
+        "term": "topic: other",
+        "workbook_pct": -6.129,
+        "independent_pct": -6.12905045447015,
+        "difference_pp": -5.045447015028515e-05,
+        "source_cell": "Instagram_model_aligned!B4"
+      },
+      {
+        "term": "topic: research",
+        "workbook_pct": -49.248,
+        "independent_pct": -49.24757876519254,
+        "difference_pp": 0.00042123480745459574,
+        "source_cell": "Instagram_model_aligned!B5"
+      },
+      {
+        "term": "topic: student life",
+        "workbook_pct": -4.553,
+        "independent_pct": -4.553428700182289,
+        "difference_pp": -0.00042870018228935436,
+        "source_cell": "Instagram_model_aligned!B6"
+      },
+      {
+        "term": "format: carousel",
+        "workbook_pct": 94.456,
+        "independent_pct": 94.45561846025198,
+        "difference_pp": -0.000381539748019577,
+        "source_cell": "Instagram_model_aligned!B7"
+      },
+      {
+        "term": "format: video",
+        "workbook_pct": 4.858,
+        "independent_pct": 4.858481589559375,
+        "difference_pp": 0.0004815895593752728,
+        "source_cell": "Instagram_model_aligned!B8"
+      },
+      {
+        "term": "call to action",
+        "workbook_pct": -43.08,
+        "independent_pct": -43.079899788923946,
+        "difference_pp": 0.00010021107605240331,
+        "source_cell": "Instagram_model_aligned!B9"
+      }
+    ]
+  },
+  "schools": {
+    "LI": {
+      "Illinois - Gies": 0.150877930816949,
+      "Indiana - Kelley": 0.0456834532374101,
+      "Michigan - Ross": 0.0831145141478556,
+      "Michigan State - Broad": 0.140200837700005,
+      "Northwestern - Kellogg": 0.037676056338028154,
+      "Ohio State - Fisher": 0.11474358974358999,
+      "Purdue - Daniels": 0.102313420110271,
+      "Wisconsin - WSB": 0.2018520445323065
+    },
+    "IG": {
+      "Illinois - Gies": 1.084975262564015,
+      "Indiana - Kelley": 0.479449406488033,
+      "Michigan - Ross": 0.899857062416078,
+      "Michigan State - Broad": 2.53559322033898,
+      "Northwestern - Kellogg": 0.299996984954925,
+      "Ohio State - Fisher": 3.984121255864305,
+      "Purdue - Daniels": 0.8947566011763229,
+      "Wisconsin - WSB": 0.8961577237593814
+    }
+  },
+  "achievement_share": {
+    "LI": {
+      "n": 55,
+      "denominator": 252,
+      "pct": 21.825396825396826
+    },
+    "IG": {
+      "n": 28,
+      "denominator": 322,
+      "pct": 8.695652173913043
+    }
+  },
+  "spearman": {
+    "LI": -0.7857142857142858,
+    "IG": -0.6428571428571429
+  },
+  "fisher": {
+    "n": 26,
+    "median_interactions": 552.0,
+    "followers": [
+      13855
+    ],
+    "direct_median_er_pct": 3.984121255864305,
+    "hand_formula_pct": 3.9841212558643093
+  },
+  "input_sha256": {
+    "Combined_Cleaned_Updated.xlsx": "6a2a432259d5fd2f2cc547c9df8d5c16a21372f7f963cbb72471b2bf34dc0c60",
+    "results_platform_comparison.xlsx": "d569189bb3538c0a68d78c1000ae763a1ec27b65bf240bb5bf5cd7c3ccb0287c"
+  }
+}

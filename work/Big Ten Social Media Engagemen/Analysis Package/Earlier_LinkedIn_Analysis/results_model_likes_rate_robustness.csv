@@ -1,0 +1,12 @@
+,pct_difference,p_standard,p_robust
+"C(topic, Treatment('event'))[T.achievement]",177.0,0.0,0.0
+"C(topic, Treatment('event'))[T.careers]",13.0,0.499,0.454
+"C(topic, Treatment('event'))[T.other]",24.0,0.155,0.138
+"C(topic, Treatment('event'))[T.research]",-35.0,0.012,0.009
+"C(topic, Treatment('event'))[T.student life]",37.0,0.074,0.038
+"C(format, Treatment('photo'))[T.carousel]",38.0,0.022,0.033
+"C(format, Treatment('photo'))[T.document]",-45.0,0.016,0.0
+"C(format, Treatment('photo'))[T.link]",-41.0,0.003,0.005
+"C(format, Treatment('photo'))[T.video]",-26.0,0.063,0.12
+face,5.0,0.661,0.685
+cta,-18.0,0.103,0.105
