@@ -1389,8 +1389,9 @@ body.site .landing .landing-name {
   .entry-photo { margin-top: 0; }
 }
 
-/* First name in pink on the Home landing */
-body.site .landing .landing-name .name-first {
+/* First and last name in pink on the Home landing */
+body.site .landing .landing-name .name-first,
+body.site .landing .landing-name .name-last {
   color: #f07a95;
 }
 
