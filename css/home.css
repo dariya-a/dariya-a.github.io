@@ -799,6 +799,20 @@ body.site .entry {
   body.site .entry {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   }
+  /* Entries with a photo: school name, then the photo under it, with the details on the right */
+  body.site .entry.has-photo > h3 {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  body.site .entry.has-photo > .entry-photo {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+  body.site .entry.has-photo > div {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 
 body.site .entry h3 {
@@ -817,6 +831,16 @@ body.site .entry > div .muted {
 
 body.site .entry ul {
   margin-top: 0.4rem;
+}
+
+body.site .entry .entry-degree {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0 0 0.35rem;
+}
+
+body.site .entry > div li {
+  margin: 0.2rem 0;
 }
 
 body.site .credit {
@@ -1397,6 +1421,6 @@ body.site .landing .landing-name .name-last {
 
 .entry-photo-portrait {
   aspect-ratio: 3 / 4;
-  max-width: 11rem;
+  max-width: 25rem;
   object-position: 50% 20%;
 }
