@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/theme-creative.css">
   <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/travel-sphere.css">
 </head>
 <body class="theme-analytics site home-landing landing-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -44,10 +45,55 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="work-heading">
+    <section class="section travel-section" aria-labelledby="travel-heading">
       <div class="wrap">
-        <h2 id="work-heading" class="visually-hidden">Creative work</h2>
-        <div class="grid four">
+        <div class="travel-head">
+          <h2 id="travel-heading">Travel photos</h2>
+          <p class="travel-intro">Beaches, skylines, and parks from trips to Florida and Tennessee. Drag the sphere to spin it, and select a photo to see it larger.</p>
+          <div class="travel-dock" role="group" aria-label="Choose how to view the photos">
+            <button type="button" class="travel-dock-btn" data-view="sphere" aria-pressed="false">Sphere</button>
+            <button type="button" class="travel-dock-btn" data-view="grid" aria-pressed="true">Grid</button>
+          </div>
+        </div>
+
+        <div class="travel-sphere-view" id="travel-view-sphere" hidden>
+          <div class="travel-sphere" id="travel-sphere"></div>
+        </div>
+
+        <div class="travel-grid-view" id="travel-view-grid">
+          <ul class="travel-grid" role="list">
+            <li><button type="button" class="travel-tile" data-photo="0"><img src="images/travel/fl-st-petersburg-waterfront.jpg" width="900" height="1200" loading="lazy" alt="Waterfront walkway with the skyline behind it, St. Petersburg."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="1"><img src="images/travel/fl-st-petersburg-park.jpg" width="900" height="1200" loading="lazy" alt="A park lawn under the palms, St. Petersburg."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="2"><img src="images/travel/fl-st-petersburg-marina.jpg" width="900" height="1200" loading="lazy" alt="Yachts at the marina, with towers across the water."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="3"><img src="images/travel/fl-sea-oats-ocean.jpg" width="900" height="1200" loading="lazy" alt="Sea oats and the ocean, Florida."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="4"><img src="images/travel/fl-beach-path.jpg" width="900" height="1200" loading="lazy" alt="A sandy beach entrance under sea grape, Florida."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="5"><img src="images/travel/fl-miami-beach-view.jpg" width="900" height="1200" loading="lazy" alt="The ocean and palms from above, Florida."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="6"><img src="images/travel/fl-clearwater-beach.jpg" width="1200" height="900" loading="lazy" alt="Clear water and white sand, Florida."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="7"><img src="images/travel/fl-beach-flowers.jpg" width="900" height="1200" loading="lazy" alt="Yellow dune flowers above the beach, Florida."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="8"><img src="images/travel/tn-aquarium-tunnel.jpg" width="900" height="1200" loading="lazy" alt="Walking through the aquarium tunnel, Tennessee."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="9"><img src="images/travel/tn-park-field.jpg" width="900" height="1200" loading="lazy" alt="A park field framed by tall trees, Tennessee."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="10"><img src="images/travel/tn-parthenon-nashville.jpg" width="900" height="1200" loading="lazy" alt="The Parthenon replica, Nashville."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="11"><img src="images/travel/tn-geese.jpg" width="900" height="1200" loading="lazy" alt="A goose and her goslings on the water, Tennessee."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="12"><img src="images/travel/tn-mountain-mall-bear.jpg" width="900" height="1200" loading="lazy" alt="The bear at The Mountain Mall, Tennessee."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="13"><img src="images/travel/tn-river-rocks.jpg" width="900" height="1200" loading="lazy" alt="A mountain stream over the rocks, Tennessee."></button></li>
+            <li><button type="button" class="travel-tile" data-photo="14"><img src="images/travel/tn-gatlinburg-street.jpg" width="900" height="1200" loading="lazy" alt="A brick walkway of shops, Tennessee."></button></li>
+          </ul>
+        </div>
+
+        <div class="travel-lightbox" id="travel-lightbox" role="dialog" aria-modal="true" aria-label="Travel photo" hidden>
+          <figure>
+            <button type="button" class="travel-lightbox-close">Close</button>
+            <img src="" alt="">
+            <figcaption></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="other-heading">
+      <div class="wrap">
+        <h2 id="other-heading" class="other-heading">More hobbies</h2>
+        <div class="grid three">
           <a class="card theme-creative" href="work/cooking-dumplings.html" data-theme="creative">
             <img class="card-img" src="images/cooking/plated.jpg" width="900" height="1200" loading="lazy" alt="A platter of steamed dumplings with two side salads.">
             <span class="tag">Creative</span>
@@ -65,12 +111,6 @@
             <span class="tag">Creative</span>
             <h3>Instagram reels</h3>
             <p>Short personal videos on Instagram about everyday life, study, and travel.</p>
-          </a>
-          <a class="card theme-creative" href="work/travel.html" data-theme="creative">
-            <img class="card-img" src="images/travel/tn-parthenon-nashville.jpg" width="900" height="1200" loading="lazy" alt="The Parthenon replica in Nashville, Tennessee, with columns and sculpted pediment.">
-            <span class="tag">Creative</span>
-            <h3>Travel photos</h3>
-            <p>Beaches, skylines, and parks from trips to Florida and Tennessee, plus a short aesthetic video.</p>
           </a>
         </div>
       </div>
@@ -91,5 +131,6 @@
   <script src="js/landing.js"></script>
   <script src="js/blur-reveal.js"></script>
   <script src="js/cursor-circle.js"></script>
+  <script type="module" src="js/travel-sphere.js"></script>
 </body>
 </html>

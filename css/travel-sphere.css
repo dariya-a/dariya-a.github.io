@@ -1,0 +1,175 @@
+/* Hobbies page: travel sphere, view dock, grid and lightbox */
+
+body.site .travel-section {
+  padding-top: clamp(3rem, 6vw, 5rem);
+}
+
+body.site .travel-head {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+body.site .travel-head h2 {
+  margin: 0;
+  font-family: var(--font-display, serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  color: var(--ink);
+}
+
+body.site .travel-intro {
+  margin: 0;
+  max-width: 44rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+body.site .travel-dock {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  width: max-content;
+  border: 1px solid var(--soft-line, #c2c3c8);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+body.site .travel-dock-btn {
+  font: inherit;
+  font-size: 0.95rem;
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+body.site .travel-dock-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+body.site .travel-dock-btn:focus-visible,
+body.site .travel-tile:focus-visible,
+body.site .travel-lightbox-close:focus-visible {
+  outline: 2px solid var(--accent, #f07a95);
+  outline-offset: 3px;
+}
+
+/* ---------- sphere ---------- */
+
+body.site .travel-sphere {
+  position: relative;
+  width: 100%;
+  height: clamp(420px, 70vh, 680px);
+}
+
+body.site .travel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+/* ---------- grid ---------- */
+
+body.site .travel-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+}
+
+body.site .travel-tile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+body.site .travel-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+body.site .travel-tile:hover img {
+  transform: scale(1.04);
+}
+
+/* ---------- lightbox ---------- */
+
+body.site .travel-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(15, 15, 17, 0.86);
+}
+
+body.site .travel-lightbox[hidden] {
+  display: none;
+}
+
+body.site .travel-lightbox figure {
+  position: relative;
+  margin: 0;
+  max-width: min(960px, 100%);
+  max-height: 100%;
+  display: grid;
+  gap: 0.75rem;
+}
+
+body.site .travel-lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius, 10px);
+}
+
+body.site .travel-lightbox figcaption {
+  color: #f4f4f5;
+  font-size: 1rem;
+  text-align: center;
+}
+
+body.site .travel-lightbox-close {
+  justify-self: end;
+  font: inherit;
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.other-heading,
+body.site .other-heading {
+  font-size: 1.25rem;
+  margin: 0 0 1rem;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.site .travel-tile img {
+    transition: none;
+  }
+}

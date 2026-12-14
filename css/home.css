@@ -1371,3 +1371,31 @@ body.site .landing .landing-name {
   color: var(--ink);
   text-underline-offset: 3px;
 }
+
+/* Education entries: a picture of the school beside the text */
+.entry-photo {
+  display: block;
+  width: 100%;
+  max-width: 14rem;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: 3px;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .entry-photo { margin-top: 0; }
+}
+
+/* First name in pink on the Home landing */
+body.site .landing .landing-name .name-first {
+  color: #f07a95;
+}
+
+.entry-photo-portrait {
+  aspect-ratio: 3 / 4;
+  max-width: 11rem;
+  object-position: 50% 20%;
+}
