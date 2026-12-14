@@ -8,12 +8,39 @@
 
   var ctx = canvas.getContext('2d');
   var COLOURS = ['#ffffff', '#ffe9b0', '#ffd1dc', '#f07a95', '#fff7d6'];
-  var MAX = 260;
+  var MAX = 140;
+  var SPRITE = 40; // px, size of each pre-drawn sparkle
   var particles = [];
   var running = false;
   var lastSpawn = 0;
   var lastX = null, lastY = null;
   var width = 0, height = 0, dpr = 1;
+
+  // Each colour is drawn once into a small image. Drawing an image per particle is far
+  // cheaper than drawing shapes with a shadow blur on every frame.
+  var sprites = COLOURS.map(function (colour) {
+    var c = document.createElement('canvas');
+    c.width = c.height = SPRITE;
+    var g = c.getContext('2d');
+    var mid = SPRITE / 2;
+    var glow = g.createRadialGradient(mid, mid, 0, mid, mid, mid);
+    glow.addColorStop(0, colour);
+    glow.addColorStop(0.25, colour);
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, SPRITE, SPRITE);
+    // Four-point star: two thin crossing diamonds, in the same colour.
+    g.fillStyle = colour;
+    g.beginPath();
+    g.moveTo(mid, mid - mid * 0.95); g.lineTo(mid + 2, mid);
+    g.lineTo(mid, mid + mid * 0.95); g.lineTo(mid - 2, mid);
+    g.closePath();
+    g.moveTo(mid - mid * 0.95, mid); g.lineTo(mid, mid + 2);
+    g.lineTo(mid + mid * 0.95, mid); g.lineTo(mid, mid - 2);
+    g.closePath();
+    g.fill();
+    return c;
+  });
 
   var resize = function () {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -38,12 +65,10 @@
         y: y + rand(-6, 6),
         vx: Math.cos(angle) * v,
         vy: Math.sin(angle) * v - rand(0, 0.6),
-        size: rand(1.6, 4.2),
+        scale: rand(0.25, 0.6),
         life: 1,
-        decay: rand(0.012, 0.03),
-        spin: rand(0, Math.PI),
-        twinkle: rand(0.05, 0.15),
-        colour: COLOURS[Math.floor(Math.random() * COLOURS.length)]
+        decay: rand(0.02, 0.04),
+        sprite: sprites[Math.floor(Math.random() * sprites.length)]
       });
     }
     if (!running) {
@@ -52,38 +77,25 @@
     }
   };
 
-  // A four-point sparkle: two thin crossing diamonds.
-  var drawSparkle = function (p) {
-    var s = p.size * (0.6 + 0.4 * Math.sin(p.spin));
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.fillStyle = p.colour;
-    ctx.shadowColor = p.colour;
-    ctx.shadowBlur = 12;
-    ctx.translate(p.x, p.y);
-    ctx.beginPath();
-    ctx.moveTo(0, -s * 4); ctx.lineTo(s * 0.6, 0);
-    ctx.lineTo(0, s * 4); ctx.lineTo(-s * 0.6, 0);
-    ctx.closePath();
-    ctx.moveTo(-s * 4, 0); ctx.lineTo(0, s * 0.6);
-    ctx.lineTo(s * 4, 0); ctx.lineTo(0, -s * 0.6);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  };
-
   var step = function () {
     ctx.clearRect(0, 0, width, height);
-    particles = particles.filter(function (p) {
+    var live = [];
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
       p.vx *= 0.97;
       p.vy = p.vy * 0.97 + 0.01; // gentle fall
-      p.spin += p.twinkle;
       p.life -= p.decay;
-      return p.life > 0;
-    });
-    particles.forEach(drawSparkle);
+      if (p.life > 0) {
+        var size = SPRITE * p.scale;
+        ctx.globalAlpha = p.life;
+        ctx.drawImage(p.sprite, p.x - size / 2, p.y - size / 2, size, size);
+        live.push(p);
+      }
+    }
+    ctx.globalAlpha = 1;
+    particles = live;
     if (particles.length) {
       window.requestAnimationFrame(step);
     } else {
@@ -99,11 +111,11 @@
   landing.addEventListener('pointermove', function (e) {
     var p = local(e);
     var now = performance.now();
-    // Spawn while moving, but not on every event, so the trail stays light.
-    if (now - lastSpawn > 16) {
+    // Spawn while moving, but at most about every 40ms, so the trail stays light.
+    if (now - lastSpawn > 40) {
       var moved = lastX === null ? 0 : Math.hypot(p.x - lastX, p.y - lastY);
-      if (moved > 2) {
-        spawn(p.x, p.y, Math.min(4, 1 + Math.floor(moved / 12)), 1.2);
+      if (moved > 4) {
+        spawn(p.x, p.y, Math.min(3, 1 + Math.floor(moved / 16)), 1);
         lastSpawn = now;
       }
     }
@@ -113,7 +125,7 @@
 
   landing.addEventListener('pointerdown', function (e) {
     var p = local(e);
-    spawn(p.x, p.y, 36, 3.2);
+    spawn(p.x, p.y, 28, 2.8);
   });
 
   landing.addEventListener('pointerleave', function () {
