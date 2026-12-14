@@ -913,17 +913,6 @@ body.home-landing .site-nav a[aria-current="page"] {
   color: #ffffff;
 }
 
-.landing-intro {
-  pointer-events: none;
-  user-select: none;
-  margin: 0 0 1.25rem;
-  font-size: clamp(18px, 4vw, 26px);
-  line-height: 1.3;
-  font-weight: 400;
-  color: #ffffff;
-  filter: blur(4px);
-}
-
 .landing-typed {
   margin: 0 0 1.25rem;
   min-height: 54px;
@@ -1257,7 +1246,6 @@ html.has-cursor-circle * {
 
 /* Landing text stays white over the video (the general paragraph rule would otherwise turn it black) */
 body.site .landing .landing-typed,
-body.site .landing .landing-intro,
 body.site .landing .landing-name {
   color: #ffffff;
 }
