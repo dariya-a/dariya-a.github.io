@@ -26,7 +26,27 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     { file: 'tn-geese.jpg', caption: 'A goose and her goslings on the water, Tennessee.' },
     { file: 'tn-mountain-mall-bear.jpg', caption: 'The bear at The Mountain Mall, Tennessee.' },
     { file: 'tn-river-rocks.jpg', caption: 'A mountain stream over the rocks, Tennessee.' },
-    { file: 'tn-gatlinburg-street.jpg', caption: 'A brick walkway of shops, Tennessee.' }
+    { file: 'tn-gatlinburg-street.jpg', caption: 'A brick walkway of shops, Tennessee.' },
+    { file: 'tr-palm-parking.jpg', caption: 'Palm trees and parked cars outside a seaside building.' },
+    { file: 'tr-lake-skyline.jpg', caption: 'The city skyline across a lake on a cloudy day.' },
+    { file: 'tr-fence-field-mountains.jpg', caption: 'A wooden fence across a dry field, with mountains in the distance.' },
+    { file: 'tr-sunset-windshield.jpg', caption: 'Mountain peaks at sunset, seen through a car windshield.' },
+    { file: 'tr-hydrangeas-pink-building.jpg', caption: 'White hydrangeas under a tree in front of a pink brick building.' },
+    { file: 'tr-river-towers.jpg', caption: 'Tall towers beside a green river on a sunny day.' },
+    { file: 'tr-cafe-hydrangeas.jpg', caption: 'Hydrangeas and cafe umbrellas beside a tall building.' },
+    { file: 'tr-pink-sunset-mountains.jpg', caption: 'A pink sunset over mountains and fields.' },
+    { file: 'tr-river-skyscrapers.jpg', caption: 'Skyscrapers above a river, with a tour boat on the water.' },
+    { file: 'tr-harbor-skyline-dusk.jpg', caption: 'Sailboats in a harbor with the city skyline at dusk.' },
+    { file: 'tr-flower-stall.jpg', caption: 'Roses and gerbera daisies at a flower stall.' },
+    { file: 'tr-delicate-arch.jpg', caption: 'Delicate Arch in the red desert, Utah.' },
+    { file: 'tr-marina-boats.jpg', caption: 'Boats moored along a marina under a blue sky.' },
+    { file: 'tr-capitol-night.jpg', caption: 'The state capitol lit up at night, Utah.' },
+    { file: 'tr-teton-trail.jpg', caption: 'A trail through pines below snowy mountain peaks.' },
+    { file: 'tr-sunset-hillside.jpg', caption: 'A pink sunset over a hillside and parked cars.' },
+    { file: 'tr-cabin-window.jpg', caption: 'A view through a log cabin window to mountains and a green field.' },
+    { file: 'tr-snowy-ridge.jpg', caption: 'A snow-covered mountain ridge with dark pine trees.' },
+    { file: 'tr-street-mountains.jpg', caption: 'A sunny street with a traffic light and mountains behind it.' },
+    { file: 'tr-plane-sunset.jpg', caption: 'Sunset clouds seen from an airplane window, past the wing.' }
   ];
   var BASE = 'images/travel/';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
