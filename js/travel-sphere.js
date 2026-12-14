@@ -7,7 +7,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   var mount = document.getElementById('travel-sphere');
   var sphereView = document.getElementById('travel-view-sphere');
   var gridView = document.getElementById('travel-view-grid');
-  var dock = document.querySelectorAll('[data-view]');
   var lightbox = document.getElementById('travel-lightbox');
   if (!mount || !sphereView || !gridView) return;
 
@@ -64,12 +63,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   var sphereOK = false;
   var setView = function (name) {
     if (name === 'sphere' && !sphereOK) name = 'grid';
+    if (name === current) return;
     current = name;
     sphereView.hidden = name !== 'sphere';
     gridView.hidden = name !== 'grid';
-    dock.forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === name));
-    });
     if (name === 'sphere') {
       resize(); // the container was hidden at start-up, so measure it now
       startLoop();
@@ -77,9 +74,32 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       stopLoop();
     }
   };
-  dock.forEach(function (b) {
-    b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+
+  /* Scrolling picks the view: scrolling down through the section shows the grid,
+     scrolling back up shows the sphere. Large jumps (such as the hero's link to
+     this section) do not switch, so that link lands on the sphere. */
+  var section = document.querySelector('.travel-section');
+  var dir = 'down', lastY = window.scrollY, ticking = false, ignoreUntil = 0;
+  var jumpLinks = document.querySelectorAll('a[href="#travel-heading"]');
+  jumpLinks.forEach(function (a) {
+    // A link jump is a smooth scroll, so ignore it for a moment and land on the sphere.
+    a.addEventListener('click', function () { ignoreUntil = Date.now() + 1500; setView('sphere'); });
   });
+  var onScroll = function () {
+    var y = window.scrollY, delta = y - lastY;
+    lastY = y;
+    if (delta === 0 || Math.abs(delta) > 200 || Date.now() < ignoreUntil) return;
+    dir = delta > 0 ? 'down' : 'up';
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      ticking = false;
+      var r = section.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) {
+        setView(dir === 'down' ? 'grid' : 'sphere');
+      }
+    });
+  };
 
   /* ---------- WebGL sphere ---------- */
   var renderer = null, scene, camera, group, loader;
@@ -201,11 +221,6 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
       dragging = false;
       pointer.set(-2, -2);
     });
-    canvas.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      userTouched = true;
-      vYaw += e.deltaY * 0.00015;
-    }, { passive: false });
 
     return true;
   };
@@ -265,10 +280,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   sphereOK = init();
   if (sphereOK) {
     setView('sphere');
+    window.addEventListener('scroll', onScroll, { passive: true });
   } else {
-    dock.forEach(function (b) {
-      if (b.getAttribute('data-view') === 'sphere') b.hidden = true;
-    });
     setView('grid');
   }
 })();
