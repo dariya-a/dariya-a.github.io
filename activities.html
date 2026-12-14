@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/theme-creative.css">
   <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/landing-cinematic.css">
 </head>
 <body class="theme-analytics site home-landing landing-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,7 +32,11 @@
 
   <main id="main">
     <section class="landing" aria-label="Activities">
-      <video class="landing-video" src="videos/travel-clip.mp4" poster="images/landing-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+      <div class="landing-media" aria-hidden="true">
+        <video class="landing-clip is-active" src="videos/hero-1.mp4" muted autoplay playsinline loop preload="auto"></video>
+        <video class="landing-clip" src="videos/hero-2.mp4" muted autoplay playsinline loop preload="auto"></video>
+        <video class="landing-clip" src="videos/hero-3.mp4" muted autoplay playsinline loop preload="auto"></video>
+      </div>
       <div class="landing-scrim" aria-hidden="true"></div>
       <div class="landing-inner">
         <h1 class="landing-name">Activities</h1>
@@ -122,6 +127,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/landing.js"></script>
+  <script src="js/landing-clips.js"></script>
   <script src="js/blur-reveal.js"></script>
   <script src="js/cursor-circle.js"></script>
 </body>
