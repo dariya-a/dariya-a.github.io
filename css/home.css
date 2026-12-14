@@ -862,11 +862,7 @@ body.home-landing .site-nav a[aria-current="page"] {
   color: #ffffff;
 }
 
-/* Home background photo: black and white, with the colour revealed around the pointer */
-@property --px { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
-@property --py { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
-@property --pr { syntax: "<length>"; inherits: true; initial-value: 0px; }
-
+/* Home background photo in full colour, with glitter that follows the pointer */
 .landing-photo {
   position: absolute;
   inset: 0;
@@ -874,7 +870,7 @@ body.home-landing .site-nav a[aria-current="page"] {
   overflow: hidden;
 }
 
-.landing-photo img {
+.landing-photo-img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -883,14 +879,12 @@ body.home-landing .site-nav a[aria-current="page"] {
   object-position: 50% 25%;
 }
 
-.landing-photo-base {
-  filter: grayscale(1) contrast(1.05) brightness(0.8);
-}
-
-.landing-photo-color {
-  -webkit-mask-image: radial-gradient(circle var(--pr) at var(--px) var(--py), #000 55%, transparent 100%);
-          mask-image: radial-gradient(circle var(--pr) at var(--px) var(--py), #000 55%, transparent 100%);
-  transition: --px 0.25s ease-out, --py 0.25s ease-out, --pr 0.35s ease;
+.landing-glitter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .landing-scrim {
