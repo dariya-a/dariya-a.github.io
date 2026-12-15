@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manty · Dariya Alibi</title>
+<meta name="description" content="Homemade manty by Dariya Alibi: dough cut by hand, a ground-meat and carrot filling, steamed and served with salads.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #ececee;
+    --ink: #0f0f11;
+    --muted: #55565e;
+    --accent: #f07a95;
+    --soft-line: #c2c3c8;
+    --font-display: "Instrument Serif", Georgia, serif;
+    --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  .top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px clamp(20px, 5vw, 56px);
+    background: rgba(236, 236, 238, .92);
+    border-bottom: 1px solid var(--soft-line);
+  }
+  .top a { text-decoration: none; font-size: 15px; }
+  .top .brand { font-family: var(--font-display); font-size: 22px; }
+  .top nav a { margin-left: 22px; color: var(--muted); }
+
+  /* Scroll story: the height is the scroll length; the stage stays in view */
+  .story { position: relative; height: 340vh; }
+  .stage {
+    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center; gap: clamp(24px, 5vw, 80px);
+    padding: 80px clamp(20px, 6vw, 96px) 40px;
+  }
+
+  /* Copy column: the step text cross-fades with the scroll */
+  .copy { display: grid; max-width: 520px; justify-self: end; }
+  .step {
+    grid-area: 1 / 1;
+    opacity: 0; transform: translateY(18px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .step.is-active { opacity: 1; transform: none; }
+  .eyebrow {
+    font-size: 13px; font-weight: 600; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 14px;
+  }
+  h1, h2 {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(44px, 6.2vw, 84px); line-height: 1.02; margin: 0 0 18px;
+  }
+  .lede { font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; color: var(--muted); margin: 0; max-width: 46ch; }
+
+  /* Photo column: photos wipe in from the bottom, labels draw onto them */
+  .frame { justify-self: start; width: min(100%, 520px); }
+  .frame-box {
+    position: relative; aspect-ratio: 3 / 4; width: 100%;
+    border-radius: 4px; overflow: hidden; background: #ddd;
+  }
+  .frame-box img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; will-change: clip-path, transform;
+    clip-path: inset(100% 0 0 0);
+  }
+  .frame-box img.is-base { clip-path: inset(0 0 0 0); }
+  .frame-box .scale-wrap { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+
+  .labels {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; overflow: visible;
+  }
+  .labels line, .labels path {
+    stroke: var(--ink); stroke-width: 1.5; fill: none;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .labels .dot { fill: var(--ink); opacity: 0; }
+  .tag {
+    position: absolute; font-size: 13px; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink); background: rgba(236,236,238,.9);
+    padding: 6px 10px; border-radius: 999px; opacity: 0; white-space: nowrap;
+    transform: translateY(6px);
+  }
+
+  .progress {
+    position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+    display: flex; gap: 10px;
+  }
+  .progress span { width: 44px; height: 2.5px; background: var(--ink); opacity: .2; transition: opacity .4s ease, background .4s ease; }
+  .progress span.is-active { opacity: 1; background: var(--accent); }
+
+  .end {
+    padding: 120px clamp(20px, 6vw, 96px);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center;
+  }
+  .end img { width: 100%; border-radius: 4px; aspect-ratio: 4 / 3; object-fit: cover; }
+  .end p { font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 48ch; }
+  .end h2 { font-size: clamp(36px, 4.5vw, 60px); }
+
+  /* Narrow screens: no pinning; photos and text stack and scroll normally */
+  @media (max-width: 820px) {
+    .top nav a { margin-left: 14px; }
+    .story { height: auto; }
+    .stage { position: relative; height: auto; overflow: visible; grid-template-columns: 1fr; padding: 96px 22px 48px; gap: 28px; }
+    .copy { justify-self: stretch; max-width: none; }
+    .step { position: relative; grid-area: auto; opacity: 1; transform: none; display: none; }
+    .step.is-active { display: block; }
+    .frame { justify-self: stretch; width: 100%; }
+    .frame-box img { clip-path: none !important; }
+    .frame-box .scale-wrap { transform: none !important; }
+    .labels, .tag { display: none; }
+    .progress { display: none; }
+    .end { grid-template-columns: 1fr; padding: 48px 22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step, .progress span { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="../../index.html">Dariya Alibi</a>
+  <nav aria-label="Main">
+    <a href="../../projects.html">Projects</a>
+    <a href="../../work.html">Hobbies</a>
+    <a href="../../activities.html">Activities</a>
+  </nav>
+</header>
+
+<main>
+  <section class="story" aria-label="Making manty">
+    <div class="stage">
+      <div class="copy" aria-live="polite">
+        <div class="step is-active" data-step="0">
+          <p class="eyebrow">Cooking · Manty</p>
+          <h1>Manty</h1>
+          <p class="lede">Homemade manty: dough rolled out and cut by hand, a ground-meat and carrot filling, steamed and served alongside salads.</p>
+        </div>
+        <div class="step" data-step="1">
+          <p class="eyebrow">Step one · Dough and filling</p>
+          <h2>Cut by hand.</h2>
+          <p class="lede">Dough rolled out and cut into neat squares, next to a bowl of ground meat mixed with diced carrot and onion.</p>
+        </div>
+        <div class="step" data-step="2">
+          <p class="eyebrow">Step two · Steam</p>
+          <h2>Pleated and steamed.</h2>
+          <p class="lede">Dumplings with pleated tops, arranged in a two-tier steamer on the stove.</p>
+        </div>
+        <div class="step" data-step="3">
+          <p class="eyebrow">Step three · Serve</p>
+          <h2>Served with salads.</h2>
+          <p class="lede">A platter of steamed dumplings with a tomato and mozzarella salad and a potato salad with peas and ham.</p>
+        </div>
+      </div>
+
+      <div class="frame">
+        <div class="frame-box">
+          <div class="scale-wrap" id="scale">
+            <img class="is-base" src="../../images/cooking/dough-squares.jpg" width="900" height="1200" alt="Rolled dough cut into neat squares on a counter, next to a glass bowl of ground meat mixed with diced carrot and onion.">
+            <img src="../../images/cooking/steaming.jpg" width="900" height="1200" alt="Dumplings with pleated tops arranged in a two-tier steamer on the stove.">
+            <img src="../../images/cooking/plated.jpg" width="900" height="1200" alt="A platter of steamed dumplings with two side salads, a tomato and mozzarella salad and a potato salad with peas and ham.">
+          </div>
+          <svg class="labels" viewBox="0 0 100 133.33" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Stage 1 labels: rolled dough, ground-meat filling -->
+            <path pathLength="1" class="lead" data-stage="1" d="M30 40 L64 26"/>
+            <circle class="dot" data-stage="1" cx="30" cy="40" r="1.2"/>
+            <path pathLength="1" class="lead" data-stage="1" d="M24 88 L64 74"/>
+            <circle class="dot" data-stage="1" cx="24" cy="88" r="1.2"/>
+            <!-- Stage 2 labels: pleated tops, two-tier steamer -->
+            <path pathLength="1" class="lead" data-stage="2" d="M42 56 L66 44"/>
+            <circle class="dot" data-stage="2" cx="42" cy="56" r="1.2"/>
+            <path pathLength="1" class="lead" data-stage="2" d="M30 98 L66 92"/>
+            <circle class="dot" data-stage="2" cx="30" cy="98" r="1.2"/>
+            <!-- Stage 3 labels: salads -->
+            <path pathLength="1" class="lead" data-stage="3" d="M50 60 L68 48"/>
+            <circle class="dot" data-stage="3" cx="50" cy="60" r="1.2"/>
+            <path pathLength="1" class="lead" data-stage="3" d="M36 102 L68 110"/>
+            <circle class="dot" data-stage="3" cx="36" cy="102" r="1.2"/>
+          </svg>
+          <span class="tag" data-stage="1" style="left:66%;top:18%">Rolled dough</span>
+          <span class="tag" data-stage="1" style="left:66%;top:66%">Ground-meat filling</span>
+          <span class="tag" data-stage="2" style="left:68%;top:38%">Pleated tops</span>
+          <span class="tag" data-stage="2" style="left:68%;top:86%">Two-tier steamer</span>
+          <span class="tag" data-stage="3" style="left:70%;top:50%">Side salads</span>
+          <span class="tag" data-stage="3" style="left:70%;top:92%">Steamed platter</span>
+        </div>
+      </div>
+
+      <div class="progress" aria-hidden="true">
+        <span class="is-active"></span><span></span><span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="end" aria-label="Recipe note">
+    <img src="../../images/cooking/plated.jpg" width="900" height="1200" loading="lazy" alt="A platter of steamed dumplings with two side salads.">
+    <div>
+      <p class="eyebrow" style="font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 14px">Background</p>
+      <h2>From the same recipe.</h2>
+      <p>Background from About Kazakhstan, <a href="https://about-kazakhstan.com/manty/">"Manty: Kazakhstan's Steamed Dumplings Explained"</a> (November 24, 2026), which cites Massaget, The Astana Times, NUR.KZ, and Ratel.kz.</p>
+      <p><a href="../../work/cooking-dumplings.html">Back to the Manty project page</a></p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var story = document.querySelector('.story');
+  var steps = document.querySelectorAll('.step');
+  var imgs = document.querySelectorAll('.frame-box img');
+  var scale = document.getElementById('scale');
+  var dashes = document.querySelectorAll('.progress span');
+  var leads = document.querySelectorAll('.labels .lead');
+  var dots = document.querySelectorAll('.labels .dot');
+  var tags = document.querySelectorAll('.tag');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var narrow = window.matchMedia('(max-width: 820px)').matches;
+  if (narrow) return;
+
+  function clamp(v) { return Math.min(1, Math.max(0, v)); }
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a)); }
+
+  /* Scroll progress across the whole story: 0 at the top, 1 at the end */
+  function progress() {
+    var rect = story.getBoundingClientRect();
+    var total = story.offsetHeight - window.innerHeight;
+    return clamp(-rect.top / total);
+  }
+
+  /* Four copy stages across the scroll: intro, dough, steam, serve */
+  var STAGE_AT = [0, .25, .5, .75];
+  /* Photo wipes: photo 2 wipes in at .42-.56, photo 3 at .67-.81 */
+  var WIPE = [[.42, .56], [.67, .81]];
+  /* Labels for photo n draw in during its own stage, and fade once the next photo wipes in */
+  var LABEL = [[.05, .20], [.55, .70], [.80, .95]];
+
+  function render() {
+    var p = reduce ? 1 : progress();
+
+    /* Copy and dashes */
+    var stage = 0;
+    for (var k = 0; k < STAGE_AT.length; k++) { if (p >= STAGE_AT[k]) stage = k; }
+    steps.forEach(function (el, n) { el.classList.toggle('is-active', n === stage); });
+    var photo = Math.max(0, stage - 1);
+    dashes.forEach(function (el, n) { el.classList.toggle('is-active', n === photo); });
+
+    /* Photo wipes, from the bottom edge upward */
+    var w1 = ease(seg(p, WIPE[0][0], WIPE[0][1]));
+    var w2 = ease(seg(p, WIPE[1][0], WIPE[1][1]));
+    imgs[1].style.clipPath = 'inset(' + ((1 - w1) * 100) + '% 0 0 0)';
+    imgs[2].style.clipPath = 'inset(' + ((1 - w2) * 100) + '% 0 0 0)';
+
+    /* Slight drift on the frame across the whole story */
+    scale.style.transform = 'scale(' + (1 + .03 * (1 - p)).toFixed(4) + ')';
+
+    /* Each photo's labels: which photo is showing (0, 1 or 2) */
+    var showing = p >= WIPE[1][0] ? 2 : (p >= WIPE[0][0] ? 1 : 0);
+    var fadeOut = 1;
+    leads.forEach(function (el) {
+      var s = +el.getAttribute('data-stage') - 1;
+      var v = ease(seg(p, LABEL[s][0], LABEL[s][1]));
+      var on = (showing === s) ? 1 : 0;
+      el.style.strokeDashoffset = (1 - v).toFixed(4);
+      el.style.strokeOpacity = on;
+    });
+    dots.forEach(function (el) {
+      var s = +el.getAttribute('data-stage') - 1;
+      var v = seg(p, LABEL[s][0], LABEL[s][0] + .04);
+      el.style.opacity = (showing === s ? v : 0).toFixed(3);
+    });
+    tags.forEach(function (el) {
+      var s = +el.getAttribute('data-stage') - 1;
+      var v = ease(seg(p, LABEL[s][0] + .08, LABEL[s][1] + .04));
+      var on = (showing === s) ? 1 : 0;
+      el.style.opacity = (v * on).toFixed(3);
+      el.style.transform = 'translateY(' + ((1 - v) * 6).toFixed(2) + 'px)';
+    });
+  }
+
+  if (reduce) { render(); return; }
+  window.addEventListener('scroll', render, { passive: true });
+  window.addEventListener('resize', render);
+  render();
+})();
+</script>
+</body>
+</html>
