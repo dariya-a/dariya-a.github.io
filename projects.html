@@ -7,7 +7,7 @@
 <title>Built for Intelligent Performance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap">
 <script>
   document.documentElement.classList.add("entrance-active");
   window.__entranceFailsafe = setTimeout(() => document.documentElement.classList.remove("entrance-active"), 3200);
@@ -26,7 +26,7 @@
   --gap: clamp(8px, 1.5vw, 23px);
   --gutter: clamp(14px, 3.6vw, 54px);
   --content-max: calc(var(--row-count) * var(--card-ref-w) * 1px + (var(--row-count) - 1) * var(--gap));
-  --pad-top: clamp(20px, 9.6vh, 94px);
+  --pad-top: clamp(96px, 13vh, 124px);
   --pad-bottom: clamp(16px, 3vh, 52px);
   --masthead-gap: clamp(16px, 3vw, 40px);
   --cards-offset: clamp(14px, 9.4vh, 92px);
@@ -482,9 +482,35 @@ html.entrance-active .learn-more {
   }
   .learn-more, .learn-more:hover { transition-duration: .01ms; }
 }
+
+/* Site navigation, matching the other pages */
+.site-nav-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px clamp(20px, 5vw, 56px);
+  background: rgba(236, 236, 234, .92);
+  border-bottom: 1px solid #c2c3c8;
+  font-family: "Instrument Sans", system-ui, sans-serif;
+}
+.site-nav-bar .brand { font-family: "Instrument Serif", Georgia, serif; font-size: 22px; color: #0f0f11; text-decoration: none; }
+.site-nav-bar nav a { margin-left: 22px; color: #55565e; text-decoration: none; font-size: 15px; }
+.site-nav-bar nav a[aria-current="page"] { color: #0f0f11; }
+@media (max-width: 767px) {
+  .site-nav-bar nav a { margin-left: 12px; font-size: 13px; }
+  .site-nav-bar .brand { font-size: 19px; }
+}
 </style>
 </head>
 <body>
+<header class="site-nav-bar">
+  <a class="brand" href="index.html">Dariya Alibi</a>
+  <nav aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="projects.html" aria-current="page">Projects</a>
+    <a href="work.html">Hobbies</a>
+    <a href="activities.html">Activities</a>
+  </nav>
+</header>
 
 <svg class="filter-defs" aria-hidden="true" focusable="false">
   <defs>
@@ -556,6 +582,7 @@ html.entrance-active .learn-more {
 
     <section class="cards" aria-label="Project 1">
       <article class="card card--speed">
+        <video class="card__media" src="videos/hero-4.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
         <div class="card__grain" aria-hidden="true">
           <svg viewBox="0 0 429 554" preserveAspectRatio="none"><rect width="429" height="554" filter="url(#cardNoise)"/></svg>
         </div>
