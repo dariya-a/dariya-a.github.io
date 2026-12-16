@@ -1413,10 +1413,19 @@ body.site .landing .landing-name {
   .entry-photo { margin-top: 0; }
 }
 
-/* First and last name in pink on the Home landing */
-body.site .landing .landing-name .name-first,
-body.site .landing .landing-name .name-last {
-  color: #f07a95;
+/* Home name: first and last name in one line, same font as the text below, lighter pink */
+body.home-page .site-header .brand {
+  font-family: var(--font-body);
+}
+body.site .landing .landing-name--home {
+  white-space: nowrap;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+}
+body.site .landing .landing-name--home .name-first,
+body.site .landing .landing-name--home .name-last {
+  color: #f06a8c;
+  font-family: var(--font-body);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.28);
 }
 
 .entry-photo-portrait {
