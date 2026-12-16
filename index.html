@@ -100,31 +100,36 @@
     <section class="section" aria-labelledby="experience-heading">
       <div class="wrap">
         <h2 id="experience-heading">Work experience</h2>
-        <ul class="entries">
-          <li class="entry">
-            <h3>Software Engineering Analyst, Goldman Sachs</h3>
-            <div>
+        <div class="thread-wrap">
+          <svg class="thread" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="twine" d="M0 0" /><path class="twist" d="M0 0" />
+          </svg>
+          <ol class="pinned">
+            <li class="pin-card c1">
+              <img class="clip-img clip-img-binder" src="images/home/clip-binder.webp" alt="" width="136" height="150" aria-hidden="true" decoding="async">
+              <h3>Software Engineering Analyst</h3>
+              <p class="org">Goldman Sachs · Full-time</p>
               <p class="muted">Salt Lake City, UT · July 2024 to December 2025</p>
               <ul>
                 <li>Launched an automated workflow product that supports more than 3,000 daily asset transfers and cut manual processing by 90%.</li>
                 <li>Ran five cross-functional product initiatives from requirements through security validation, on schedule.</li>
                 <li>Built an exception-management system that screens transfers, auto-approves routine cases, and routes exceptions to account managers.</li>
               </ul>
-            </div>
-          </li>
-          <li class="entry">
-            <h3>Software Engineering Intern, Goldman Sachs</h3>
-            <div>
+            </li>
+            <li class="pin-card c2">
+              <img class="clip-img clip-img-tape" src="images/home/clip-tape.webp" alt="" width="185" height="64" aria-hidden="true" decoding="async">
+              <h3>Software Engineering Intern</h3>
+              <p class="org">Goldman Sachs · Internship</p>
               <p class="muted">2023</p>
-            </div>
-          </li>
-          <li class="entry">
-            <h3>Teaching Assistant, Advanced Database for IT</h3>
-            <div>
-              <p class="muted">University of South Florida · 2023 to 2024</p>
-            </div>
-          </li>
-        </ul>
+            </li>
+            <li class="pin-card c3">
+              <img class="clip-img clip-img-wood" src="images/home/clip-wood.webp" alt="" width="51" height="170" aria-hidden="true" decoding="async">
+              <h3>Teaching Assistant, Advanced Database for IT</h3>
+              <p class="org">University of South Florida</p>
+              <p class="muted">2023 to 2024</p>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -157,5 +162,46 @@
   <script src="js/landing.js"></script>
   <script src="js/glitter.js"></script>
   <script src="js/cursor-circle.js"></script>
+  <script>
+  /* Run the thread through the centre of each clip, so it reads as hung from them */
+  (function () {
+    var wrap = document.querySelector('.thread-wrap');
+    if (!wrap) return;
+    var svg = wrap.querySelector('.thread');
+    var twine = svg.querySelector('.twine');
+    var twist = svg.querySelector('.twist');
+    var SAG_MAX = 34;
+    function draw() {
+      if (window.matchMedia('(max-width: 767px)').matches) return;
+      var base = wrap.getBoundingClientRect();
+      var W = base.width, H = wrap.offsetHeight;
+      var pts = [];
+      wrap.querySelectorAll('.clip-img').forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        pts.push({ x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * 0.4 });
+      });
+      if (!pts.length) return;
+      pts.sort(function (a, b) { return a.x - b.x; });
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var first = pts[0], last = pts[pts.length - 1];
+      var nodes = [{ x: -12, y: first.y - 26 }].concat(pts, [{ x: W + 12, y: last.y - 18 }]);
+      var d = 'M ' + nodes[0].x + ' ' + nodes[0].y;
+      for (var i = 1; i < nodes.length; i++) {
+        var a = nodes[i - 1], b = nodes[i];
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var sag = Math.min(SAG_MAX, Math.hypot(dx, dy) * 0.14);
+        var c1x = a.x + dx * 0.33, c1y = a.y + sag + dy * 0.1;
+        var c2x = a.x + dx * 0.67, c2y = b.y + sag - dy * 0.1;
+        d += ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + b.x + ' ' + b.y;
+      }
+      twine.setAttribute('d', d);
+      twist.setAttribute('d', d);
+    }
+    draw();
+    window.addEventListener('resize', draw);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    window.addEventListener('load', draw);
+  })();
+  </script>
 </body>
 </html>

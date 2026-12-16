@@ -1433,3 +1433,53 @@ body.site .landing .landing-name--home .name-last {
   max-width: 25rem;
   object-position: 50% 20%;
 }
+
+
+/* ---- Work experience: cards pinned to a thread with binder clips ---- */
+.thread-wrap { position: relative; padding-top: 40px; }
+.thread {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible;
+  pointer-events: none; filter: drop-shadow(0 3px 2px rgba(40, 30, 20, .22));
+}
+/* Natural twine: a darker base strand with a lighter twist highlight on top */
+.thread path.twine { fill: none; stroke: #a58a5e; stroke-width: 3; stroke-linecap: round; }
+.thread path.twist { fill: none; stroke: #d8c49b; stroke-width: 1; stroke-linecap: round; stroke-dasharray: 9 5; opacity: .85; }
+.pinned {
+  position: relative; list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 28px 26px;
+}
+.pin-card {
+  position: relative; width: min(100%, 320px); margin: 0; padding: 40px 22px 22px;
+  background: #fff; color: #17181c; border-radius: 4px;
+  box-shadow: 0 14px 26px -14px rgba(60,40,70,.45), 0 1px 0 rgba(0,0,0,.04);
+}
+.pin-card.c1 { transform: rotate(-1.6deg); margin-top: 0; }
+.pin-card.c2 { transform: rotate(1.2deg); margin-top: 46px; }
+.pin-card.c3 { transform: rotate(-0.8deg); margin-top: 8px; }
+.pin-card h3 { font: 400 1.4rem/1.2 var(--font-display); margin: 0 0 6px; }
+.pin-card .org { margin: 0 0 4px; font-weight: 600; font-size: 0.95rem; }
+.pin-card .muted { margin: 0 0 10px; font-size: 0.88rem; }
+.pin-card ul { margin: 0; padding-left: 1.1rem; font-size: 0.92rem; }
+.pin-card li { margin-bottom: 6px; }
+/* Binder clip: black metal with a wire hinge, drawn in CSS */
+.clip {
+  position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: 60px; height: 34px;
+  background: linear-gradient(180deg, #4a4b52 0%, #17181c 55%, #0d0e10 100%);
+  border-radius: 3px 3px 4px 4px; box-shadow: 0 4px 6px rgba(0,0,0,.3);
+}
+.clip::before {
+  content: ""; position: absolute; left: 8px; right: 8px; top: -26px; height: 34px;
+  border: 3px solid #b9bbc2; border-bottom: 0; border-radius: 22px 22px 0 0;
+}
+.clip-img { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; z-index: 2; }
+.clip-img-binder { top: -66px; height: 74px; width: auto; }
+.clip-img-wood { top: -92px; height: 110px; width: auto; }
+.clip-img-tape { top: -34px; height: 56px; width: auto; transform: translateX(-50%) rotate(-3deg); }
+.clip-pink { background: linear-gradient(180deg, #f3a6bd 0%, #e97b9c 60%, #d8607f 100%); }
+.clip-pink::before { border-color: #c7c9d0; }
+@media (max-width: 767px) {
+  .thread { display: none; }
+  .thread-wrap { padding-top: 0; }
+  .pinned { flex-direction: column; align-items: center; }
+  .pin-card.c1, .pin-card.c2, .pin-card.c3 { margin-top: 36px; transform: none; }
+}
