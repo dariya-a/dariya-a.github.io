@@ -12,6 +12,32 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/theme-creative.css">
   <link rel="stylesheet" href="../css/home.css">
+  <style>
+    .ig-profile { max-width: 935px; margin: 0 auto; padding: 2.5rem 1.25rem 1rem; background: #fff; color: #262626; }
+    .ig-head { display: flex; gap: clamp(1.5rem, 6vw, 4.5rem); align-items: flex-start; padding: 0 0 2rem; flex-wrap: wrap; }
+    .ig-avatar { flex: 0 0 auto; }
+    .ig-avatar img { display: block; width: 150px; height: 150px; border-radius: 50%; object-fit: cover; }
+    .ig-info { flex: 1 1 320px; min-width: 0; }
+    .ig-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .ig-profile .ig-user { font: 300 1.5rem/1.2 var(--font-body); margin: 0; letter-spacing: 0; text-transform: none; }
+    .ig-btn { background: #efefef; color: #262626; padding: .4rem 1rem; border-radius: 8px; font-weight: 600; font-size: .9rem; text-decoration: none; }
+    .ig-btn:hover { background: #dbdbdb; }
+    .ig-stats { list-style: none; display: flex; gap: 2rem; padding: 0; margin: 1.1rem 0; font-size: 1rem; }
+    .ig-stats strong { font-weight: 600; }
+    .ig-name { font-weight: 600; margin: 0 0 .2rem; }
+    .ig-bio { margin: 0; line-height: 1.5; font-size: .95rem; }
+    .ig-tabs { display: flex; justify-content: center; gap: 3rem; border-top: 1px solid #dbdbdb; }
+    .ig-tab { background: none; border: 0; border-top: 1px solid transparent; margin-top: -1px; padding: 14px 4px; font: 600 .75rem/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: #8e8e8e; cursor: pointer; display: flex; align-items: center; gap: .4rem; }
+    .ig-tab svg { width: 12px; height: 12px; fill: currentColor; }
+    .ig-tab.is-active { color: #262626; border-top-color: #262626; }
+    .ig-grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 1.5rem 0 0; margin: 0; }
+    .ig-tile { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #efefef; margin: 0; }
+    .ig-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ig-tile svg { display: none; position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; fill: #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+    .ig-grid[data-mode="reels"] .ig-tile { aspect-ratio: 9 / 16; }
+    .ig-grid[data-mode="reels"] .ig-tile svg { display: block; }
+    @media (max-width: 560px) { .ig-grid { gap: 2px; } .ig-tile svg { width: 14px; height: 14px; } .ig-avatar img { width: 90px; height: 90px; } .ig-tabs { gap: 1.5rem; } }
+  </style>
 </head>
 <body class="theme-analytics site">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,25 +57,51 @@
 
   <main id="main">
     <article>
-      <header class="work-hero">
-        <div class="wrap">
-          <p class="meta"><span class="tag">Creative</span><span class="tag">Video</span><span class="tag">Instagram</span></p>
-          <h1>Instagram reels</h1>
-          <p class="lede">Short personal videos on Instagram, about everyday life, study, travel, and the people around me.</p>
-          <p class="button-row">
-            <a class="button" href="https://www.instagram.com/daraa_dark/">Visit the account</a>
-          </p>
+      <div class="ig-profile">
+        <header class="ig-head">
+          <div class="ig-avatar"><img src="../images/youtube/profile.webp" alt="Dariya Alibi" width="400" height="400" decoding="async"></div>
+          <div class="ig-info">
+            <div class="ig-row">
+              <h1 class="ig-user">daraa_dark</h1>
+              <a class="ig-btn" href="https://www.instagram.com/daraa_dark/">View on Instagram</a>
+            </div>
+            <ul class="ig-stats">
+              <li><strong>288</strong> posts</li>
+              <li><strong>681</strong> followers</li>
+            </ul>
+            <p class="ig-name">Dariya Alibi</p>
+            <p class="ig-bio">Short personal videos on Instagram, about everyday life, study, travel, and the people around me.</p>
+          </div>
+        </header>
+
+        <div class="ig-tabs" role="tablist" aria-label="Profile sections">
+          <button type="button" role="tab" id="tab-posts" class="ig-tab is-active" aria-selected="true" aria-controls="ig-grid" data-mode="posts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>Posts</button>
+          <button type="button" role="tab" id="tab-reels" class="ig-tab" aria-selected="false" aria-controls="ig-grid" data-mode="reels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Reels</button>
         </div>
-      </header>
+
+        <ul class="ig-grid" id="ig-grid" role="tabpanel" aria-labelledby="tab-posts" data-mode="posts">
+            <li class="ig-tile"><img src="../images/instagram/reel-01.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-02.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-03.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-04.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-05.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-06.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-07.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-08.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-09.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-10.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-11.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-12.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-13.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-14.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-15.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-16.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+            <li class="ig-tile"><img src="../images/instagram/reel-17.webp" alt="" width="360" height="640" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></li>
+        </ul>
+      </div>
 
       <div class="section">
         <div class="wrap work-body">
-          <h2>The account</h2>
-          <ul class="stat-list">
-            <li><strong>288</strong>posts</li>
-            <li><strong>681</strong>followers</li>
-          </ul>
-
           <h2>Recent reels</h2>
           <ul>
             <li><strong>"How life feels when I'm back with my sister and everything is 10x funnier"</strong>, 5,128 views.</li>
@@ -60,8 +112,11 @@
           </ul>
           <p class="muted">View counts are from the account when I captured them.</p>
 
+          <p class="muted">View counts are from the account when I captured them.</p>
+
           <h2>What I make</h2>
           <p>Short vertical videos with on-screen captions, about college life, travel, and small everyday moments.</p>
+
 
           <a class="back-link" href="../work.html">← Back to all hobbies</a>
           <a class="back-link" href="../index.html" style="margin-left:1.5rem">← Back to home</a>
@@ -78,5 +133,23 @@
   </footer>
 
   <script src="../js/nav.js"></script>
+  <script>
+  (function () {
+    var grid = document.getElementById('ig-grid');
+    var tabs = document.querySelectorAll('.ig-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () {
+        var mode = this.getAttribute('data-mode');
+        grid.setAttribute('data-mode', mode);
+        grid.setAttribute('aria-labelledby', 'tab-' + mode);
+        for (var j = 0; j < tabs.length; j++) {
+          var on = tabs[j] === this;
+          tabs[j].classList.toggle('is-active', on);
+          tabs[j].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+      });
+    }
+  })();
+  </script>
 </body>
 </html>
