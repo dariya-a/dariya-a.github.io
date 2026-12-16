@@ -1453,9 +1453,20 @@ body.site .landing .landing-name--home .name-last {
   background: #fff; color: #17181c; border-radius: 4px;
   box-shadow: 0 14px 26px -14px rgba(60,40,70,.45), 0 1px 0 rgba(0,0,0,.04);
 }
-.pin-card.c1 { transform: rotate(-1.6deg); margin-top: 0; }
-.pin-card.c2 { transform: rotate(1.2deg); margin-top: 46px; }
-.pin-card.c3 { transform: rotate(-0.8deg); margin-top: 8px; }
+.pin-card.c1 { --base: -1.6deg; margin-top: 0; }
+.pin-card.c2 { --base: 1.2deg; margin-top: 46px; }
+.pin-card.c3 { --base: -0.8deg; margin-top: 8px; }
+/* Cards hang from their clip: they swing when hovered or focused */
+.pin-card { transform: rotate(var(--base, 0deg)); transform-origin: 50% 0; transition: transform .5s ease; outline: none; }
+.pin-card:hover, .pin-card:focus-visible { animation: pin-swing 1.2s ease-in-out 1; }
+@keyframes pin-swing {
+  0%   { transform: rotate(var(--base)); }
+  18%  { transform: rotate(calc(var(--base) + 5deg)); }
+  38%  { transform: rotate(calc(var(--base) - 4deg)); }
+  58%  { transform: rotate(calc(var(--base) + 2.5deg)); }
+  76%  { transform: rotate(calc(var(--base) - 1.5deg)); }
+  100% { transform: rotate(var(--base)); }
+}
 .pin-card h3 { font: 400 1.4rem/1.2 var(--font-display); margin: 0 0 6px; }
 .pin-card .org { margin: 0 0 4px; font-weight: 600; font-size: 0.95rem; }
 .pin-card .muted { margin: 0 0 10px; font-size: 0.88rem; }
@@ -1481,5 +1492,5 @@ body.site .landing .landing-name--home .name-last {
   .thread { display: none; }
   .thread-wrap { padding-top: 0; }
   .pinned { flex-direction: column; align-items: center; }
-  .pin-card.c1, .pin-card.c2, .pin-card.c3 { margin-top: 36px; transform: none; }
+  .pin-card.c1, .pin-card.c2, .pin-card.c3 { margin-top: 36px; --base: 0deg; }
 }
