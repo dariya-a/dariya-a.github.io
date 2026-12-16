@@ -49,3 +49,9 @@
     animation: none;
   }
 }
+
+/* Same title size and height on Hobbies, Activities and Projects (desktop) */
+.landing-name { font-size: clamp(3rem, 9vw, 7rem); }
+@media (min-width: 768px) {
+  .landing-inner { justify-content: flex-start; padding-top: 32vh; }
+}
