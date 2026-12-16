@@ -186,6 +186,21 @@ button, a { font: inherit; }
 }
 .learn-more:focus-visible { outline: 3px solid rgba(255,255,255,.78); outline-offset: 3px; }
 
+/* Light-up on pointer, touch or keyboard focus: a white glow that fades in and out */
+.card { transition: box-shadow .9s cubic-bezier(.2,.8,.2,1); }
+.card__media { transition: filter .9s cubic-bezier(.2,.8,.2,1); }
+.card::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 90% 70% at 50% 38%, rgba(255,255,255,.40), rgba(255,255,255,.12) 55%, transparent 82%);
+  transition: opacity .9s cubic-bezier(.2,.8,.2,1);
+}
+.card.lit::after, .card:hover::after, .card:focus-within::after { opacity: 1; }
+.card.lit, .card:hover, .card:focus-within {
+  box-shadow: 0 2px 4px rgba(50,28,39,.30), inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.55), inset 0 0 70px rgba(255,255,255,.28);
+}
+.card.lit .card__media, .card:hover .card__media { filter: brightness(1.08) saturate(1.05); }
+
 /* Card 1: speed (gauge) */
 .card--speed {
   --entrance-delay: .46s;
@@ -460,6 +475,7 @@ html.entrance-active .learn-more {
     animation: none !important;
   }
   .learn-more, .learn-more:hover { transition-duration: .01ms; }
+  .card, .card::after, .card__media { transition: none; }
 }
 
 /* Header and banner, matching the Hobbies page */
@@ -817,6 +833,14 @@ html.entrance-active .learn-more {
       out += '<line x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '" stroke="rgba(255,188,210,.34)" stroke-width="' + ((t % 5 === 0) ? 1.5 : 1) + '" stroke-linecap="round"/>';
     }
     ticks.innerHTML = out;
+  }
+
+  /* 2b. Light up a card while it is pointed at or touched */
+  var cards = document.querySelectorAll('.card');
+  for (var c = 0; c < cards.length; c++) {
+    cards[c].addEventListener('pointerenter', function (e) { this.classList.add('lit'); });
+    cards[c].addEventListener('pointerleave', function (e) { this.classList.remove('lit'); });
+    cards[c].addEventListener('pointercancel', function () { this.classList.remove('lit'); });
   }
 
   /* 3. Entrance: end it after the last learn-more settles, or at once when reduced */
