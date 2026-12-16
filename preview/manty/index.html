@@ -82,16 +82,17 @@
     pointer-events: none; overflow: visible;
   }
   .labels line, .labels path {
-    stroke: var(--ink); stroke-width: 1.5; fill: none;
+    stroke: #ffffff; stroke-width: 2.4; fill: none;
     stroke-dasharray: 1; stroke-dashoffset: 1;
     vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 2px rgba(0,0,0,.65));
   }
-  .labels .dot { fill: var(--ink); opacity: 0; }
+  .labels .dot { fill: #ffffff; opacity: 0; filter: drop-shadow(0 0 2px rgba(0,0,0,.65)); }
   .tag {
     position: absolute; font-size: 13px; font-weight: 600; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--ink); background: rgba(236,236,238,.9);
-    padding: 6px 10px; border-radius: 999px; opacity: 0; white-space: nowrap;
-    transform: translateY(6px);
+    text-transform: uppercase; color: #ffffff; background: rgba(15,15,17,.84);
+    padding: 6px 12px; border-radius: 999px; opacity: 0; white-space: nowrap;
+    transform: translateY(6px); box-shadow: 0 2px 8px rgba(0,0,0,.25);
   }
 
   .progress {
@@ -247,7 +248,7 @@
   /* Photo wipes: photo 2 wipes in at .42-.56, photo 3 at .67-.81 */
   var WIPE = [[.42, .56], [.67, .81]];
   /* Labels for photo n draw in during its own stage, and fade once the next photo wipes in */
-  var LABEL = [[.05, .20], [.55, .70], [.80, .95]];
+  var LABEL = [[.05, .20], [.52, .64], [.80, .95]];
 
   function render() {
     var p = reduce ? 1 : progress();
@@ -285,7 +286,7 @@
     });
     tags.forEach(function (el) {
       var s = +el.getAttribute('data-stage') - 1;
-      var v = ease(seg(p, LABEL[s][0] + .08, LABEL[s][1] + .04));
+      var v = ease(seg(p, LABEL[s][0] + .02, LABEL[s][0] + .10));
       var on = (showing === s) ? 1 : 0;
       el.style.opacity = (v * on).toFixed(3);
       el.style.transform = 'translateY(' + ((1 - v) * 6).toFixed(2) + 'px)';

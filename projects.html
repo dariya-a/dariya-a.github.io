@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ececeb">
-<title>Built for Intelligent Performance</title>
+<title>Projects · Dariya Alibi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/landing-cinematic.css">
 <script>
   document.documentElement.classList.add("entrance-active");
   window.__entranceFailsafe = setTimeout(() => document.documentElement.classList.remove("entrance-active"), 3200);
@@ -21,18 +22,18 @@
   --card-ref-w: 429;
   --card-ref-h: 554;
   --card-radius: 17;
-  --card-count: 1;
+  --card-count: 3;
   --row-count: 3;
-  --gap: clamp(8px, 1.5vw, 23px);
+  --gap: clamp(6px, .9vw, 14px);
   --gutter: clamp(14px, 3.6vw, 54px);
   --content-max: calc(var(--row-count) * var(--card-ref-w) * 1px + (var(--row-count) - 1) * var(--gap));
   --pad-top: clamp(96px, 13vh, 124px);
   --pad-bottom: clamp(16px, 3vh, 52px);
   --masthead-gap: clamp(16px, 3vw, 40px);
-  --cards-offset: clamp(14px, 9.4vh, 92px);
+  --cards-offset: clamp(8px, 2.6vh, 28px);
 }
 * { box-sizing: border-box; }
-html { scroll-snap-type: y mandatory; }
+html { scroll-behavior: smooth; }
 html, body { margin: 0; min-width: 100%; background: var(--paper); }
 body {
   color: var(--ink);
@@ -43,42 +44,22 @@ body {
 }
 button, a { font: inherit; }
 
-/* Background video (the owner's own clip), fixed behind the stages */
-.stage-motion {
-  position: fixed; inset: 0; z-index: -2;
-  width: 100%; height: 100%;
-  object-fit: cover; pointer-events: none;
-}
-.page-shade {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(rgba(236,236,234,.10), rgba(236,236,234,.10)), var(--paper);
-}
-.paper-texture, .filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.paper-texture { display: none; }
+.filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* Stages: one project per full screen, snapping as you scroll down */
-.stage {
+/* Projects: the three cards sit together in one row under the banner */
+.projects {
   position: relative; isolation: isolate;
   display: flex; flex-direction: column;
   height: 100svh; overflow: hidden;
-  padding: var(--pad-top) var(--gutter) var(--pad-bottom);
-  scroll-snap-align: start;
+  padding: clamp(40px, 6vh, 64px) var(--gutter) var(--pad-bottom);
+  background: #ececee;
 }
 
-.masthead, .cards {
+.cards {
   width: min(100%, var(--content-max));
   margin-inline: auto;
 }
 
-/* Masthead */
-.masthead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, clamp(260px, 32vw, 483px));
-  gap: var(--masthead-gap);
-  align-items: start;
-  z-index: 2;
-  flex: 0 0 auto;
-}
 .headline {
   margin: 0; max-width: 100%;
   color: #202020;
@@ -456,10 +437,8 @@ html.entrance-active .learn-more {
 
 /* Portrait and narrow: stack and scroll */
 @media (max-width: 767px) {
-  html { scroll-snap-type: none; }
   html, body { height: auto; overflow: visible; }
-  .stage { height: auto; min-height: 100svh; overflow: visible; scroll-snap-align: none; }
-  .masthead { grid-template-columns: minmax(0, 1fr); }
+  .projects { height: auto; min-height: 100svh; overflow: visible; }
   .cards {
     container-type: inline-size;
     flex: 0 0 auto;
@@ -474,7 +453,7 @@ html.entrance-active .learn-more {
 
 /* Reduced motion: no videos, no entrance motion, no transitions */
 @media (prefers-reduced-motion: reduce) {
-  .stage-motion, .card__media { display: none; }
+  .card__media { display: none; }
   html.entrance-active *,
   html.entrance-active *::before,
   html.entrance-active *::after {
@@ -483,26 +462,82 @@ html.entrance-active .learn-more {
   .learn-more, .learn-more:hover { transition-duration: .01ms; }
 }
 
-/* Site navigation, matching the other pages */
-.site-nav-bar {
+/* Header and banner, matching the Hobbies page */
+.site-header {
   position: fixed; top: 0; left: 0; right: 0; z-index: 30;
   display: flex; justify-content: space-between; align-items: center;
   padding: 18px clamp(20px, 5vw, 56px);
-  background: rgba(236, 236, 234, .92);
-  border-bottom: 1px solid #c2c3c8;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color .3s ease, border-color .3s ease;
   font-family: "Instrument Sans", system-ui, sans-serif;
 }
-.site-nav-bar .brand { font-family: "Instrument Serif", Georgia, serif; font-size: 22px; color: #0f0f11; text-decoration: none; }
-.site-nav-bar nav a { margin-left: 22px; color: #55565e; text-decoration: none; font-size: 15px; }
-.site-nav-bar nav a[aria-current="page"] { color: #0f0f11; }
-@media (max-width: 767px) {
-  .site-nav-bar nav a { margin-left: 12px; font-size: 13px; }
-  .site-nav-bar .brand { font-size: 19px; }
+.site-header.is-scrolled {
+  background: rgba(236,236,238,.8);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: #c2c3c8;
 }
+.site-header .brand { font-family: "Instrument Serif", Georgia, serif; font-size: 22px; color: #ffffff; text-decoration: none; }
+.site-header nav a { margin-left: 22px; color: #ffffff; text-decoration: none; font-size: 15px; transition: color .3s ease; }
+.site-header nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
+.site-header.is-scrolled .brand { color: #0f0f11; }
+.site-header.is-scrolled nav a { color: #55565e; }
+.site-header.is-scrolled nav a[aria-current="page"] { color: #0f0f11; }
+@media (max-width: 767px) {
+  .site-header nav a { margin-left: 12px; font-size: 13px; }
+  .site-header .brand { font-size: 19px; }
+}
+
+.landing {
+  position: relative;
+  height: 100vh; height: 100svh;
+  overflow: hidden; background: #000; color: #ffffff;
+}
+.landing-inner {
+  position: relative; z-index: 2; height: 100%;
+  max-width: 36rem;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 0 1.25rem 3rem;
+}
+@media (min-width: 640px) { .landing-inner { padding: 0 2rem; } }
+@media (min-width: 768px) { .landing-inner { justify-content: center; padding: 0 2.5rem; } }
+.landing-name {
+  font-family: "Instrument Serif", Georgia, serif; font-weight: 400;
+  font-size: clamp(3rem, 9vw, 6rem); line-height: 1;
+  margin: 0 0 1.5rem; color: #ffffff;
+}
+.landing-typed {
+  margin: 0 0 1.25rem; min-height: 54px;
+  font-size: clamp(18px, 4vw, 26px); line-height: 1.35; font-weight: 400;
+  color: #ffffff;
+}
+.typed-ghost { visibility: hidden; }
+.typed-caret {
+  display: inline-block; width: 2px; height: 1.1em; margin-left: 2px;
+  vertical-align: middle; background: #ffffff;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .typed-caret { display: none; } }
+.landing-pills {
+  display: flex; flex-wrap: wrap; gap: .25rem 0;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.landing-pills.is-visible { opacity: 1; transform: none; }
+.landing-pill {
+  display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap; margin: 0 .2em .4em 0; padding: .3em 1.25rem;
+  border-radius: 999px; border: 1px solid rgba(0,0,0,.1);
+  background: #ffffff; color: #0f0f11;
+  font-family: "Instrument Sans", system-ui, sans-serif; font-size: 15px;
+  text-decoration: none; transition: background-color .2s, color .2s;
+}
+.landing-pill:hover { background: #0f0f11; color: #ffffff; }
 </style>
 </head>
 <body>
-<header class="site-nav-bar">
+<header class="site-header">
   <a class="brand" href="index.html">Dariya Alibi</a>
   <nav aria-label="Main">
     <a href="index.html">Home</a>
@@ -565,22 +600,27 @@ html.entrance-active .learn-more {
   </defs>
 </svg>
 
-<div class="page-shade" aria-hidden="true"></div>
-<video class="stage-motion" src="videos/hero-4.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
 
-<main class="deck">
+<main id="main">
+  <section class="landing" aria-label="Projects">
+    <div class="landing-media" aria-hidden="true">
+      <video class="landing-clip is-active" src="videos/hero-4.mp4" muted autoplay playsinline loop preload="auto"></video>
+      <video class="landing-clip" src="videos/hero-2.mp4" muted autoplay playsinline loop preload="auto"></video>
+      <video class="landing-clip" src="videos/hero-3.mp4" muted autoplay playsinline loop preload="auto"></video>
+    </div>
+    <div class="landing-inner">
+      <h1 class="landing-name">Projects</h1>
+      <p class="landing-typed" aria-label="Analytics projects on social media engagement, home sales, and pricing."><span class="typed-text" aria-hidden="true"></span><span class="typed-caret" aria-hidden="true"></span></p>
+      <div class="landing-pills">
+        <a class="landing-pill" href="work.html">See my hobbies</a>
+        <a class="landing-pill" href="activities.html">See my activities</a>
+        <a class="landing-pill" href="index.html">Back to home</a>
+      </div>
+    </div>
+  </section>
 
-  <!-- Project 1 of 3 -->
-  <section class="stage" aria-label="Project 1 of 3">
-    <header class="masthead">
-      <h1 class="headline">
-        <span class="headline__line">Built for <span class="dot-word" data-dots="Intelligent" aria-label="Intelligent"></span></span>
-        <span class="headline__line">Performance</span>
-      </h1>
-      <p class="intro">What post topics, formats, and calls to action go with higher engagement at eight Big Ten business schools.</p>
-    </header>
-
-    <section class="cards" aria-label="Project 1">
+  <section class="projects" aria-label="Projects">
+    <div class="cards">
       <article class="card card--speed">
         <video class="card__media" src="videos/hero-4.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
         <div class="card__grain" aria-hidden="true">
@@ -613,20 +653,6 @@ html.entrance-active .learn-more {
         <p class="caption">Achievement posts vs.<br>a typical post</p>
         <a class="learn-more" href="work/linkedin-vs-instagram.html">Learn More</a>
       </article>
-    </section>
-  </section>
-
-  <!-- Project 2 of 3 -->
-  <section class="stage" aria-label="Project 2 of 3">
-    <header class="masthead">
-      <h2 class="headline">
-        <span class="headline__line">Built for <span class="dot-word" data-dots="Intelligent" aria-label="Intelligent"></span></span>
-        <span class="headline__line">Performance</span>
-      </h2>
-      <p class="intro">An interactive report on 35,442 home sales near 11 university campuses, with ten business questions answered.</p>
-    </header>
-
-    <section class="cards" aria-label="Project 2">
       <article class="card card--context">
         <video class="card__media" src="videos/hero-2.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
         <div class="card__grain" aria-hidden="true">
@@ -667,20 +693,6 @@ html.entrance-active .learn-more {
         <p class="caption">Home sales<br>analysed</p>
         <a class="learn-more" href="work/campustown-home-sales.html">Learn More</a>
       </article>
-    </section>
-  </section>
-
-  <!-- Project 3 of 3 -->
-  <section class="stage" aria-label="Project 3 of 3">
-    <header class="masthead">
-      <h2 class="headline">
-        <span class="headline__line">Built for <span class="dot-word" data-dots="Intelligent" aria-label="Intelligent"></span></span>
-        <span class="headline__line">Performance</span>
-      </h2>
-      <p class="intro">A business practicum on store order response to price changes across more than 3,300 products. In progress.</p>
-    </header>
-
-    <section class="cards" aria-label="Project 3">
       <article class="card card--connections">
         <video class="card__media" src="videos/hero-3.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
         <div class="card__grain" aria-hidden="true">
@@ -715,9 +727,8 @@ html.entrance-active .learn-more {
         <p class="caption">Products in the<br>pricing practicum</p>
         <a class="learn-more" href="work/awg-pricing.html">Learn More</a>
       </article>
-    </section>
+    </div>
   </section>
-
 </main>
 
 <script>
@@ -812,6 +823,54 @@ html.entrance-active .learn-more {
     };
     if (target) target.addEventListener('animationend', done, { once: true });
   }
+})();
+</script>
+<script src="js/landing-clips.js"></script>
+<script>
+(function () {
+  /* Pill buttons fade in 400ms after load, as on the Hobbies page */
+  var pills = document.querySelector('.landing-pills');
+  if (pills) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) pills.classList.add('is-visible');
+    else window.setTimeout(function () { pills.classList.add('is-visible'); }, 400);
+  }
+
+  /* Typewriter under the banner title, same as the Hobbies page */
+  var typed = document.querySelector('.landing-typed .typed-text');
+  if (!typed) return;
+  var wrap = typed.parentElement;
+  var caret = wrap.querySelector('.typed-caret');
+  var text = wrap.getAttribute('aria-label') || '';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    typed.textContent = text;
+    if (caret) caret.style.display = 'none';
+    return;
+  }
+  /* Hidden copy of the rest of the text keeps the height fixed while typing */
+  var ghost = document.createElement('span');
+  ghost.className = 'typed-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.textContent = text;
+  wrap.appendChild(ghost);
+  window.setTimeout(function () {
+    var i = 0;
+    var iv = window.setInterval(function () {
+      i = Math.min(i + 1, text.length);
+      typed.textContent = text.slice(0, i);
+      ghost.textContent = text.slice(i);
+      if (i >= text.length) {
+        window.clearInterval(iv);
+        if (caret) caret.style.display = 'none';
+      }
+    }, 38);
+  }, 600);
+})();
+
+(function () {
+  var header = document.querySelector('.site-header');
+  var update = function () { header.classList.toggle('is-scrolled', window.scrollY > 40); };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 })();
 </script>
 </body>
