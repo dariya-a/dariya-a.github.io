@@ -504,10 +504,25 @@ html.entrance-active .learn-more {
 .site-header.is-scrolled .brand { color: #0f0f11; }
 .site-header.is-scrolled nav a { color: #55565e; }
 .site-header.is-scrolled nav a[aria-current="page"] { color: #0f0f11; }
-@media (max-width: 767px) {
-  .site-header nav { gap: 0.75rem; }
-  .site-header nav a { font-size: 13px; }
+.site-header .nav-toggle { display: none; }
+@media (max-width: 719px) {
   .site-header .brand { font-size: 1.1rem; }
+  /* Phones: Menu button opens the same four-page list as the other pages */
+  .site-header .nav-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; min-width: 44px; padding: 0 14px;
+    background: #ffffff; color: #0f0f11; border: 1px solid #c2c3c8;
+    border-radius: 6px; font: inherit; font-size: 16px; cursor: pointer;
+  }
+  .site-header nav.site-nav { display: none; }
+  .site-header nav.site-nav.is-open {
+    display: flex; flex-direction: column; gap: 0;
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: rgba(236,236,238,.97); border-bottom: 1px solid #c2c3c8;
+    padding: 8px 20px 16px;
+  }
+  .site-header nav.site-nav.is-open a { color: #55565e; min-height: 44px; display: flex; align-items: center; font-size: 16px; }
+  .site-header nav.site-nav.is-open a[aria-current="page"] { color: #0f0f11; }
 }
 
 .landing {
@@ -574,7 +589,8 @@ html.entrance-active .learn-more {
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="index.html">Dariya Alibi</a>
-    <nav aria-label="Main">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="projects.html" aria-current="page">Projects</a>
       <a href="work.html">Hobbies</a>
@@ -924,5 +940,6 @@ html.entrance-active .learn-more {
   update();
 })();
 </script>
+<script src="js/nav.js"></script>
 </body>
 </html>

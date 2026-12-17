@@ -55,23 +55,17 @@ body.site .site-nav a[aria-current="page"] {
   text-underline-offset: 6px;
 }
 
-/* Phones: the links sit in one row at the top right, as on Projects (no Menu button) */
+/* Phones: the open Menu list gets a light panel on every page, including the Home photo */
 @media (max-width: 719px) {
-  body.site .nav-toggle { display: none; }
-  body.site .site-header .wrap { flex-wrap: nowrap; }
-  body.site .site-nav {
-    width: auto;
-    display: flex;
-    flex-direction: row;
-    gap: 0.75rem;
-    padding: 0;
+  body.site .site-header .site-nav.is-open {
+    position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; gap: 0; width: auto; padding: 8px 20px 16px;
+    background: rgba(236, 236, 238, 0.97); border-bottom: 1px solid var(--soft-line);
   }
-  body.site .site-nav a {
-    min-height: auto;
-    padding: 0.25rem 0;
-    font-size: 13px;
+  body.site .site-header .site-nav.is-open a {
+    color: #55565e; min-height: 44px; display: flex; align-items: center; font-size: 16px;
   }
-  body.site .site-header .brand { font-size: 1.1rem; }
+  body.site .site-header .site-nav.is-open a[aria-current="page"] { color: #0f0f11; text-decoration-color: #0f0f11; }
 }
 
 .visually-hidden {
