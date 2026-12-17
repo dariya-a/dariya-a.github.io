@@ -32,4 +32,6 @@ Seven work items are live: three analytics (LinkedIn vs Instagram, Campustown ho
 
 Checks run on every page at 320, 375, 768, and 1280 px: no sideways scrolling, no console errors, no broken images, alt text on every image, and all local links resolve.
 
-Still to do: one more work item, AWG slides, a decision on the Grace Hopper photo (needs consent), the final merge to `main`, making the repo public, and enabling GitHub Pages.
+The Grace Hopper group photo was removed from the Activities page because it shows people who have not consented to it being posted.
+
+Still to do: one more work item, the AWG slides, a decision on the CSE group photo in the Activities leadership collage, and team credits for the LinkedIn vs. Instagram study.
