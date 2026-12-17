@@ -28,10 +28,14 @@ Plain HTML, CSS, and JavaScript with no build step. Publish from the `main` bran
 
 ## Status
 
-Seven work items are live: three analytics (LinkedIn vs Instagram, Campustown home sales, AWG pricing in progress) and four creative (Manty, YouTube channel, Instagram reels, travel). The site needs one more work item to reach eight. The AWG slides and filming videos are still to come.
+Eight work items are live.
+
+Analytics (3): College-town home sales, LinkedIn vs. Instagram, AWG pricing and elasticity.
+
+Creative (5): Manty, YouTube channel, Instagram reels, travel photos, and boba with friends.
 
 Checks run on every page at 320, 375, 768, and 1280 px: no sideways scrolling, no console errors, no broken images, alt text on every image, and all local links resolve.
 
 The Grace Hopper group photo was removed from the Activities page because it shows people who have not consented to it being posted.
 
-Still to do: one more work item and the AWG slides.
+Still to do: the AWG slides.
