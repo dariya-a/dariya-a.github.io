@@ -30,6 +30,22 @@
     .act-gcpsa-1 { left: 12%; top: 8%; width: 42%; transform: rotate(-3deg); }
     .act-gcpsa-label { right: 6%; bottom: 8%; transform: rotate(3deg); }
     .act-card h3 { margin-top: 0; }
+    .act-board { position: relative; aspect-ratio: 16 / 11; border-radius: var(--radius); background: #3d3b82; overflow: hidden; }
+    .act-board .act-photo { padding: 6px 6px 18px; }
+    .act-board-swe-1 { left: 3%; top: 6%; width: 36%; transform: rotate(-3deg); }
+    .act-board-swe-2 { left: 33%; top: 14%; width: 34%; transform: rotate(2deg); }
+    .act-board-swe-3 { left: 60%; top: 4%; width: 30%; transform: rotate(4deg); }
+    .act-board-swe-4 { left: 64%; top: 48%; width: 26%; transform: rotate(-3deg); }
+    .act-board .act-label { color: #fff; font-size: 2.4rem; left: 6%; top: 66%; width: 46%; white-space: normal; transform: rotate(-3deg); }
+    @media (max-width: 560px) { .act-board .act-label { font-size: 1.8rem; } }
+    .act-board2-1 { left: 2%; top: 4%; width: 22%; transform: rotate(-3deg); }
+    .act-board2-2 { left: 26%; top: 6%; width: 34%; transform: rotate(2deg); }
+    .act-board2-3 { left: 66%; top: 4%; width: 22%; transform: rotate(4deg); }
+    .act-board2-4 { left: 4%; top: 54%; width: 22%; transform: rotate(-2deg); }
+    .act-board2-5 { left: 33%; top: 36%; width: 26%; transform: rotate(3deg); }
+    .act-board2-6 { left: 74%; top: 52%; width: 20%; transform: rotate(-4deg); }
+    .act-board2 .act-label { color: #fff; font-size: 2.2rem; left: 30%; top: 80%; width: 40%; white-space: normal; transform: rotate(-2deg); }
+    @media (max-width: 560px) { .act-board2 .act-label { font-size: 1.6rem; } }
   </style>
 </head>
 <body class="theme-analytics site home-landing landing-page">
@@ -141,6 +157,34 @@
       </div>
     </section>
 
+    <section class="section" aria-labelledby="swe-board-heading">
+      <div class="wrap">
+        <h2 id="swe-board-heading">Society of Women Engineers, more photos</h2>
+        <div class="act-board">
+          <img class="act-photo act-board-swe-1" src="images/activities/swe-stairs.webp" width="700" height="566" loading="lazy" alt="Society of Women Engineers members standing on a staircase in a university building, making the Hook 'em hand sign.">
+          <img class="act-photo act-board-swe-2" src="images/activities/swe-advisor.webp" width="700" height="595" loading="lazy" alt="Society of Women Engineers members in purple polo shirts posing with a woman in a white blazer and blue top.">
+          <img class="act-photo act-board-swe-3" src="images/activities/swe-table.webp" width="700" height="672" loading="lazy" alt="Four Society of Women Engineers members at a information table with a mission statement board.">
+          <img class="act-photo act-board-swe-4" src="images/activities/swe-award.webp" width="700" height="845" loading="lazy" alt="Dariya Alibi holding a framed Engineering Student of the Year certificate in front of a glass building.">
+          <span class="act-label">Engineering Student of the Year, 2023 to 2024</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="booths-board-heading">
+      <div class="wrap">
+        <h2 id="booths-board-heading">Booths, tables, and conference days</h2>
+        <div class="act-board act-board2">
+          <img class="act-photo act-board2-1" src="images/activities/swe-booth.webp" width="700" height="960" loading="lazy" alt="A Society of Women Engineers booth with a display board, a student in a purple polo shirt standing beside it.">
+          <img class="act-photo act-board2-2" src="images/activities/cse-table.webp" width="800" height="437" loading="lazy" alt="Four Computer Science and Engineering ambassadors in black CSE shirts at a registration table, making the hook 'em hand sign.">
+          <img class="act-photo act-board2-3" src="images/activities/swe-expo.webp" width="648" height="800" loading="lazy" alt="Society of Women Engineers members in purple and lavender shirts at an Engineering EXPO 2022 table with bridge models.">
+          <img class="act-photo act-board2-4" src="images/activities/gcpsa-table.webp" width="628" height="696" loading="lazy" alt="Two students smiling at a Global Citizens table with a laptop and green Global Citizens bags.">
+          <img class="act-photo act-board2-5" src="images/activities/swe-conference.webp" width="800" height="722" loading="lazy" alt="Members of the Society of Women Engineers posing in front of a conference sponsor wall.">
+          <img class="act-photo act-board2-6" src="images/activities/swe-group.webp" width="600" height="800" loading="lazy" alt="Society of Women Engineers members posing together in front of a conference backdrop.">
+          <span class="act-label">Our tables, our events, our conference days</span>
+        </div>
+      </div>
+    </section>
+
     <section class="section" aria-labelledby="interests-heading">
       <div class="wrap">
         <h2 id="interests-heading">Interests</h2>
@@ -183,7 +227,6 @@
     <div class="wrap">
       <span>© 2026 Dariya Alibi</span>
       <a href="index.html#contact">Contact</a>
-      <p class="credit">Layout inspired by <a href="https://selinameusel.com/">Selina Meusel's portfolio</a>.</p>
     </div>
   </footer>
 
