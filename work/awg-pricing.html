@@ -20,7 +20,9 @@
     .score-bar { height: 1.1rem; border-radius: 3px; position: relative; }
     .score-bar.governed { background: #2b3d7c; }
     .score-bar.naive { background: #c2185b; }
-    .score-val { position: absolute; left: .4rem; top: 50%; transform: translateY(-50%); color: #fff; font-size: .8rem; font-weight: 600; }
+    .score-val { position: absolute; left: .4rem; top: 50%; transform: translateY(-50%); color: #fff; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+    .score-bar-wrap { display: flex; align-items: center; gap: .5rem; height: 1.1rem; }
+    .score-out { font-size: .8rem; font-weight: 600; color: #17181c; white-space: nowrap; }
     .score-legend { font-size: .9rem; color: #5a5b63; margin: .25rem 0 0; }
     .roles { display: grid; gap: .75rem; grid-template-columns: 1fr; margin: 1.25rem 0 2rem; }
     @media (min-width: 720px) { .roles { grid-template-columns: repeat(3, 1fr); } }
@@ -78,7 +80,7 @@
           <p>The same model answered 23 test questions in two setups. The naive setup let the model write queries freely. The governed setup gave it a business rulebook, an order form, a check by the Manager, and fixed recipes for the calculations.</p>
           <div class="scorecard" role="img" aria-label="Correct answers out of 23 for the naive setup (12) and the governed setup (23).">
             <div class="score-row"><span class="score-name">Should answer</span><div class="score-bars"><div class="score-bar governed" style="width:100%"><span class="score-val">14 of 14</span></div><div class="score-bar naive" style="width:57%"><span class="score-val">8 of 14</span></div></div></div>
-            <div class="score-row"><span class="score-name">Should ask</span><div class="score-bars"><div class="score-bar governed" style="width:100%"><span class="score-val">3 of 3</span></div><div class="score-bar naive" style="width:4%"><span class="score-val" style="color:#17181c;left:1.4rem">0 of 3</span></div></div></div>
+            <div class="score-row"><span class="score-name">Should ask</span><div class="score-bars"><div class="score-bar governed" style="width:100%"><span class="score-val">3 of 3</span></div><div class="score-bar-wrap"><div class="score-bar naive" style="width:0"></div><span class="score-out">0 of 3</span></div></div></div>
             <div class="score-row"><span class="score-name">Should decline</span><div class="score-bars"><div class="score-bar governed" style="width:100%"><span class="score-val">6 of 6</span></div><div class="score-bar naive" style="width:67%"><span class="score-val">4 of 6</span></div></div></div>
             <p class="score-legend"><span style="color:#2b3d7c">■</span> Governed setup, 23 of 23 correct. <span style="color:#c2185b">■</span> Naive setup, 12 of 23 correct. The governed setup gave 0 answers that quoted numbers not in the result; the naive setup gave 10.</p>
           </div>
