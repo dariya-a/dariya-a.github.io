@@ -28,6 +28,17 @@
       display: block; height: 420px; width: auto; max-width: min(82vw, 560px);
       border-radius: 8px; object-fit: cover;
     }
+    .swipe-card { display: flex; flex-direction: column; width: max-content; max-width: min(82vw, 560px); }
+    .swipe-card figcaption {
+      width: 0; min-width: 100%; /* caption follows the photo width, never widens the card */
+      padding: 12px 4px 4px; font-size: .95rem; line-height: 1.45; color: #3b2f3a;
+    }
+    .swipe-card figcaption strong { display: block; font-size: 1.05rem; letter-spacing: .01em; }
+    .swipe-card .cap-place {
+      display: inline-block; margin: 4px 0 6px; padding: 2px 9px; border-radius: 999px;
+      background: #fde7ee; color: #b0365b; font-size: .8rem; font-weight: 600;
+    }
+    .swipe-card .cap-text { display: block; color: #5b4f59; }
     @media (max-width: 560px) {
       .swipe-card img { height: 360px; }
     }
@@ -66,19 +77,19 @@
           <div class="swipe-row" role="region" aria-label="Boba photos, swipe to see more" tabindex="0">
             <figure class="swipe-card">
   <img src="../images/hobbies/boba/boba-1.webp" width="900" height="491" loading="lazy" alt="Two iced drinks on a wooden table, one amber tea and one green matcha milk tea with tapioca pearls, next to a phone and a straw.">
-              <figcaption>Matcha-En, Champaign. An amber tea and a green matcha milk tea with tapioca pearls.</figcaption>
+              <figcaption><strong>Matcha-En</strong><span class="cap-place">Champaign</span><span class="cap-text">An amber tea and a green matcha milk tea with tapioca pearls.</span></figcaption>
             </figure>
             <figure class="swipe-card">
   <img src="../images/hobbies/boba/boba-2.webp" width="512" height="900" loading="lazy" alt="Three iced milk teas in paper sleeves, with tapioca pearls at the bottom of each cup, beside a plant.">
-              <figcaption>Taiwan 吃茶, Chicago. Three milk teas in paper sleeves, with pearls at the bottom of each cup.</figcaption>
+              <figcaption><strong>Taiwan 吃茶</strong><span class="cap-place">Chicago</span><span class="cap-text">Three milk teas in paper sleeves, with pearls at the bottom of each cup.</span></figcaption>
             </figure>
             <figure class="swipe-card">
   <img src="../images/hobbies/boba/boba-3.webp" width="529" height="900" loading="lazy" alt="Two milk teas in clear jars held up in friends' hands, one with tapioca pearls at the bottom.">
-              <figcaption>debutea, New York. Two milk teas in jars, with pearls at the bottom of one.</figcaption>
+              <figcaption><strong>debutea</strong><span class="cap-place">New York</span><span class="cap-text">Two milk teas in jars, with pearls at the bottom of one.</span></figcaption>
             </figure>
             <figure class="swipe-card">
   <img src="../images/hobbies/boba/boba-4.webp" width="900" height="492" loading="lazy" alt="A brown tea and a milk tea with tapioca pearls in clear cups on a wooden table.">
-              <figcaption>Kung Fu Tea, Champaign. A dark tea and a milk tea with black pearls.</figcaption>
+              <figcaption><strong>Kung Fu Tea</strong><span class="cap-place">Champaign</span><span class="cap-text">A dark tea and a milk tea with black pearls.</span></figcaption>
             </figure>
           </div>
 
