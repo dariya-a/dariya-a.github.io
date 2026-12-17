@@ -886,6 +886,9 @@ body.home-landing .site-nav a[aria-current="page"] {
   color: #ffffff;
 }
 
+/* Home: the photo's average tone, so nothing flashes black before the photo paints */
+body.home-landing .landing { background: #756452; }
+
 /* Home background photo in full colour, with glitter that follows the pointer */
 .landing-photo {
   position: absolute;
