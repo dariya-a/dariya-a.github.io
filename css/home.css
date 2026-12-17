@@ -251,6 +251,12 @@ body.site .tile ul:last-child {
   margin-bottom: 0;
 }
 
+/* Activities: the Interests list sits under its heading without the rule */
+body.site #interests-heading + .tile {
+  border-top: 0;
+  padding-top: 0;
+}
+
 body.site .tile-dark {
   background: transparent;
   color: var(--ink);
