@@ -15,6 +15,11 @@
   <link rel="stylesheet" href="css/landing-cinematic.css">
   <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap" rel="stylesheet">
   <style>
+    .pin-card.pin-photo { padding: 40px 14px 16px; }
+    .pin-card.pin-photo img.pin-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: 0 0 12px; }
+    .pin-card.pin-photo img.pin-img.tall { aspect-ratio: 3 / 4; }
+    .pin-card.pin-photo h3 { font-size: 1.2rem; padding: 0 6px; }
+    .pin-card.pin-photo ul { padding: 0 6px 0 1.4rem; }
     .act-grid { display: grid; gap: 2.5rem; grid-template-columns: 1fr; }
     @media (min-width: 900px) { .act-grid { grid-template-columns: repeat(3, 1fr); } }
     .act-card { margin: 0; }
@@ -30,22 +35,7 @@
     .act-gcpsa-1 { left: 12%; top: 8%; width: 42%; transform: rotate(-3deg); }
     .act-gcpsa-label { right: 6%; bottom: 8%; transform: rotate(3deg); }
     .act-card h3 { margin-top: 0; }
-    .act-board { position: relative; aspect-ratio: 16 / 11; border-radius: var(--radius); background: #3d3b82; overflow: hidden; }
-    .act-board .act-photo { padding: 6px 6px 18px; }
-    .act-board-swe-1 { left: 3%; top: 6%; width: 36%; transform: rotate(-3deg); }
-    .act-board-swe-2 { left: 33%; top: 14%; width: 34%; transform: rotate(2deg); }
-    .act-board-swe-3 { left: 60%; top: 4%; width: 30%; transform: rotate(4deg); }
-    .act-board-swe-4 { left: 64%; top: 48%; width: 26%; transform: rotate(-3deg); }
-    .act-board .act-label { color: #fff; font-size: 2.4rem; left: 6%; top: 66%; width: 46%; white-space: normal; transform: rotate(-3deg); }
-    @media (max-width: 560px) { .act-board .act-label { font-size: 1.8rem; } }
-    .act-board2-1 { left: 2%; top: 4%; width: 22%; transform: rotate(-3deg); }
-    .act-board2-2 { left: 26%; top: 6%; width: 34%; transform: rotate(2deg); }
-    .act-board2-3 { left: 66%; top: 4%; width: 22%; transform: rotate(4deg); }
-    .act-board2-4 { left: 4%; top: 54%; width: 22%; transform: rotate(-2deg); }
-    .act-board2-5 { left: 33%; top: 36%; width: 26%; transform: rotate(3deg); }
-    .act-board2-6 { left: 74%; top: 52%; width: 20%; transform: rotate(-4deg); }
-    .act-board2 .act-label { color: #fff; font-size: 2.2rem; left: 30%; top: 80%; width: 40%; white-space: normal; transform: rotate(-2deg); }
-    @media (max-width: 560px) { .act-board2 .act-label { font-size: 1.6rem; } }
+    .pin-card.pin-photo p.muted { padding: 0 6px; }
   </style>
 </head>
 <body class="theme-analytics site home-landing landing-page">
@@ -79,34 +69,6 @@
           <a class="landing-pill" href="projects.html">See my projects</a>
           <a class="landing-pill" href="work.html">See my hobbies</a>
           <a class="landing-pill" href="index.html">Back to home</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="leadership-heading">
-      <div class="wrap">
-        <h2 id="leadership-heading">Leadership and service</h2>
-        <div class="tiles two">
-          <article class="tile">
-            <h3>Society of Women Engineers, University of South Florida section</h3>
-            <p class="muted">Tampa, FL · April 2021 to May 2024</p>
-            <ul>
-              <li><strong>President</strong> (April 2023 to May 2024): led an 18-member executive board and represented the section of 400+ members.</li>
-              <li><strong>Vice President</strong> (April 2022 to April 2023).</li>
-              <li><strong>Events Chair</strong> (April 2021 to April 2022): planned facility tours, socials, and workshops with guest speakers, and organized the end-of-year banquet.</li>
-              <li><strong>Engineering EXPO Chair</strong> (April 2021 to April 2022): served as liaison between SWE and Engineering EXPO, managing events and the budget for expenses.</li>
-            </ul>
-          </article>
-          <article class="tile">
-            <h3>Computer Science Ambassador, University of South Florida</h3>
-            <p class="muted">February 2021 to May 2024</p>
-            <ul>
-              <li>Met monthly with CSE chairs and senior leadership to make the program more inclusive for current and incoming students.</li>
-              <li>Ran a peer-led support group for first- and second-year CSE students and newly admitted students.</li>
-              <li>Hosted events that brought students from other backgrounds into CSE, reaching over 12 CSE groups on campus.</li>
-              <li>Ran social media that reached 17,000+ views and grew followers by 15%.</li>
-            </ul>
-          </article>
         </div>
       </div>
     </section>
@@ -173,14 +135,61 @@
     <section class="section" aria-labelledby="booths-board-heading">
       <div class="wrap">
         <h2 id="booths-board-heading">Booths, tables, and conference days</h2>
-        <div class="act-board act-board2">
-          <img class="act-photo act-board2-1" src="images/activities/swe-booth.webp" width="700" height="960" loading="lazy" alt="A Society of Women Engineers booth with a display board, a student in a purple polo shirt standing beside it.">
-          <img class="act-photo act-board2-2" src="images/activities/cse-table.webp" width="800" height="437" loading="lazy" alt="Four Computer Science and Engineering ambassadors in black CSE shirts at a registration table, making the hook 'em hand sign.">
-          <img class="act-photo act-board2-3" src="images/activities/swe-expo.webp" width="648" height="800" loading="lazy" alt="Society of Women Engineers members in purple and lavender shirts at an Engineering EXPO 2022 table with bridge models.">
-          <img class="act-photo act-board2-4" src="images/activities/gcpsa-table.webp" width="628" height="696" loading="lazy" alt="Two students smiling at a Global Citizens table with a laptop and green Global Citizens bags.">
-          <img class="act-photo act-board2-5" src="images/activities/swe-conference.webp" width="800" height="722" loading="lazy" alt="Members of the Society of Women Engineers posing in front of a conference sponsor wall.">
-          <img class="act-photo act-board2-6" src="images/activities/swe-group.webp" width="600" height="800" loading="lazy" alt="Society of Women Engineers members posing together in front of a conference backdrop.">
-          <span class="act-label">Our tables, our events, our conference days</span>
+        <div class="thread-wrap">
+          <svg class="thread" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="twine" d="M0 0" /><path class="twist" d="M0 0" />
+          </svg>
+          <ol class="pinned">
+            <li class="pin-card pin-photo c1" tabindex="0">
+              <img class="clip-img clip-img-binder" src="images/home/clip-binder.webp" alt="" width="136" height="150" aria-hidden="true" decoding="async">
+              <img class="pin-img tall" src="images/activities/swe-award.webp" width="700" height="845" loading="lazy" decoding="async" alt="Dariya Alibi holding a framed Engineering Student of the Year certificate in front of a glass building.">
+              <h3>Engineering Student of the Year</h3>
+              <p class="muted">Society of Women Engineers, Tampa Bay Area Section, 2023 to 2024</p>
+            </li>
+            <li class="pin-card pin-photo c2" tabindex="0">
+              <img class="clip-img clip-img-tape" src="images/home/clip-tape.webp" alt="" width="185" height="64" aria-hidden="true" decoding="async">
+              <img class="pin-img" src="images/activities/swe-booth.webp" width="700" height="960" loading="lazy" decoding="async" alt="A Society of Women Engineers booth with a display board, a student in a purple polo shirt standing beside it.">
+              <h3>SWE booth</h3>
+              <p class="muted">Our display board for the section.</p>
+            </li>
+            <li class="pin-card pin-photo c3" tabindex="0">
+              <img class="clip-img clip-img-wood" src="images/home/clip-wood.webp" alt="" width="51" height="170" aria-hidden="true" decoding="async">
+              <img class="pin-img" src="images/activities/cse-table.webp" width="800" height="437" loading="lazy" decoding="async" alt="Four Computer Science and Engineering ambassadors in black CSE shirts at a registration table, making the hook 'em hand sign.">
+              <h3>CSE registration table</h3>
+              <p class="muted">CSE Ambassadors at a workshop table.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="swe-more-heading">
+      <div class="wrap">
+        <h2 id="swe-more-heading">More from SWE</h2>
+        <div class="thread-wrap">
+          <svg class="thread" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="twine" d="M0 0" /><path class="twist" d="M0 0" />
+          </svg>
+          <ol class="pinned">
+            <li class="pin-card pin-photo c1" tabindex="0">
+              <img class="clip-img clip-img-binder" src="images/home/clip-binder.webp" alt="" width="136" height="150" aria-hidden="true" decoding="async">
+              <img class="pin-img" src="images/activities/swe-stairs.webp" width="700" height="566" loading="lazy" decoding="async" alt="Society of Women Engineers members standing on a staircase in a university building, making the Hook 'em hand sign.">
+              <h3>Section members</h3>
+              <p class="muted">A group photo on the stairs in the Engineering building.</p>
+            </li>
+            <li class="pin-card pin-photo c2" tabindex="0">
+              <img class="clip-img clip-img-tape" src="images/home/clip-tape.webp" alt="" width="185" height="64" aria-hidden="true" decoding="async">
+              <img class="pin-img" src="images/activities/swe-table.webp" width="700" height="672" loading="lazy" decoding="async" alt="Four Society of Women Engineers members at an information table with a mission statement board.">
+              <h3>Info table</h3>
+              <p class="muted">Mission statement board and sign-up table.</p>
+            </li>
+            <li class="pin-card pin-photo c3" tabindex="0">
+              <img class="clip-img clip-img-wood" src="images/home/clip-wood.webp" alt="" width="51" height="170" aria-hidden="true" decoding="async">
+              <img class="pin-img" src="images/activities/swe-advisor.webp" width="700" height="595" loading="lazy" decoding="async" alt="Society of Women Engineers members in purple polo shirts posing with a woman in a white blazer and blue top.">
+              <h3>With our advisor</h3>
+              <p class="muted">SWE members with a faculty advisor.</p>
+            </li>
+          </ol>
         </div>
       </div>
     </section>
@@ -237,5 +246,46 @@
   <script src="js/landing-clips.js"></script>
   <script src="js/blur-reveal.js"></script>
   <script src="js/cursor-circle.js"></script>
+  <script>
+  /* Run each thread through the centre of its clips, so it reads as hung from them */
+  (function () {
+    var SAG_MAX = 34;
+    document.querySelectorAll('.thread-wrap').forEach(function (wrap) {
+      var svg = wrap.querySelector('.thread');
+      var twine = svg.querySelector('.twine');
+      var twist = svg.querySelector('.twist');
+      function draw() {
+        if (window.matchMedia('(max-width: 767px)').matches) return;
+        var base = wrap.getBoundingClientRect();
+        var W = base.width, H = wrap.offsetHeight;
+        var pts = [];
+        wrap.querySelectorAll('.clip-img').forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          pts.push({ x: r.left - base.left + r.width / 2, y: r.top - base.top + r.height * 0.4 });
+        });
+        if (!pts.length) return;
+        pts.sort(function (a, b) { return a.x - b.x; });
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        var first = pts[0], last = pts[pts.length - 1];
+        var nodes = [{ x: -12, y: first.y - 26 }].concat(pts, [{ x: W + 12, y: last.y - 18 }]);
+        var d = 'M ' + nodes[0].x + ' ' + nodes[0].y;
+        for (var i = 1; i < nodes.length; i++) {
+          var a = nodes[i - 1], b = nodes[i];
+          var dx = b.x - a.x, dy = b.y - a.y;
+          var sag = Math.min(SAG_MAX, Math.hypot(dx, dy) * 0.14);
+          var c1x = a.x + dx * 0.33, c1y = a.y + sag + dy * 0.1;
+          var c2x = a.x + dx * 0.67, c2y = b.y + sag - dy * 0.1;
+          d += ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + b.x + ' ' + b.y;
+        }
+        twine.setAttribute('d', d);
+        twist.setAttribute('d', d);
+      }
+      draw();
+      window.addEventListener('resize', draw);
+      window.addEventListener('load', draw);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    });
+  })();
+  </script>
 </body>
 </html>
