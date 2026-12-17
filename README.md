@@ -34,4 +34,4 @@ Checks run on every page at 320, 375, 768, and 1280 px: no sideways scrolling, n
 
 The Grace Hopper group photo was removed from the Activities page because it shows people who have not consented to it being posted.
 
-Still to do: one more work item, the AWG slides, a decision on the CSE group photo in the Activities leadership collage, and team credits for the LinkedIn vs. Instagram study.
+Still to do: one more work item and the AWG slides.
