@@ -556,6 +556,18 @@ html.entrance-active .learn-more {
   text-decoration: none; transition: background-color .2s, color .2s;
 }
 .landing-pill:hover { background: #0f0f11; color: #ffffff; }
+/* Footer: same line as the other tab pages */
+.site-footer {
+  border-top: 1px solid rgba(0,0,0,.18);
+  padding: 2rem 0;
+  color: var(--copy);
+  font-size: 0.95rem;
+}
+.site-footer .wrap {
+  width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 1.25rem;
+  display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; justify-content: space-between;
+}
+.site-footer a { color: #e0879c; text-decoration: underline; text-underline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -754,6 +766,13 @@ html.entrance-active .learn-more {
     </div>
   </section>
 </main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Dariya Alibi</span>
+    <a href="index.html#contact">Contact</a>
+  </div>
+</footer>
 
 <script>
 (function () {
