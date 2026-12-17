@@ -19,6 +19,8 @@
     .pin-card.pin-photo img.pin-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: 0 0 12px; }
     .pin-card.pin-photo img.pin-img.tall { aspect-ratio: 3 / 4; }
     .pin-card.pin-photo h3 { font-size: 1.2rem; padding: 0 6px; }
+    .pin-card.pin-photo h3.hand-label { font: 2rem/1.1 'Homemade Apple', cursive; color: #2b3d7c; }
+    .pin-card.pin-photo h3.on-photo { position: absolute; top: 58px; left: 22px; right: 22px; margin: 0; font-size: 1.7rem; color: #2b3d7c; text-shadow: 0 0 6px rgba(255,255,255,.9), 0 0 2px #fff; }
     .pin-card.pin-photo ul { padding: 0 6px 0 1.4rem; }
     .act-grid { display: grid; gap: 2.5rem; grid-template-columns: 1fr; }
     @media (min-width: 900px) { .act-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -119,19 +121,6 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="swe-board-heading">
-      <div class="wrap">
-        <h2 id="swe-board-heading">Society of Women Engineers, more photos</h2>
-        <div class="act-board">
-          <img class="act-photo act-board-swe-1" src="images/activities/swe-stairs.webp" width="700" height="566" loading="lazy" alt="Society of Women Engineers members standing on a staircase in a university building, making the Hook 'em hand sign.">
-          <img class="act-photo act-board-swe-2" src="images/activities/swe-advisor.webp" width="700" height="595" loading="lazy" alt="Society of Women Engineers members in purple polo shirts posing with a woman in a white blazer and blue top.">
-          <img class="act-photo act-board-swe-3" src="images/activities/swe-table.webp" width="700" height="672" loading="lazy" alt="Four Society of Women Engineers members at a information table with a mission statement board.">
-          <img class="act-photo act-board-swe-4" src="images/activities/swe-award.webp" width="700" height="845" loading="lazy" alt="Dariya Alibi holding a framed Engineering Student of the Year certificate in front of a glass building.">
-          <span class="act-label">Engineering Student of the Year, 2023 to 2024</span>
-        </div>
-      </div>
-    </section>
-
     <section class="section" aria-labelledby="booths-board-heading">
       <div class="wrap">
         <h2 id="booths-board-heading">Booths, tables, and conference days</h2>
@@ -143,8 +132,8 @@
             <li class="pin-card pin-photo c1" tabindex="0">
               <img class="clip-img clip-img-binder" src="images/home/clip-binder.webp" alt="" width="136" height="150" aria-hidden="true" decoding="async">
               <img class="pin-img tall" src="images/activities/swe-award.webp" width="700" height="845" loading="lazy" decoding="async" alt="Dariya Alibi holding a framed Engineering Student of the Year certificate in front of a glass building.">
-              <h3>Engineering Student of the Year</h3>
-              <p class="muted">Society of Women Engineers, Tampa Bay Area Section, 2023 to 2024</p>
+              <h3 class="hand-label on-photo">Engineering Student of the Year, 2023 to 2024</h3>
+              <p class="muted">Society of Women Engineers, Tampa Bay Area Section</p>
             </li>
             <li class="pin-card pin-photo c2" tabindex="0">
               <img class="clip-img clip-img-tape" src="images/home/clip-tape.webp" alt="" width="185" height="64" aria-hidden="true" decoding="async">
@@ -188,6 +177,31 @@
               <img class="pin-img" src="images/activities/swe-advisor.webp" width="700" height="595" loading="lazy" decoding="async" alt="Society of Women Engineers members in purple polo shirts posing with a woman in a white blazer and blue top.">
               <h3>With our advisor</h3>
               <p class="muted">SWE members with a faculty advisor.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="swe-events-heading">
+      <div class="wrap">
+        <h2 id="swe-events-heading">SWE at EXPO and the conference</h2>
+        <div class="thread-wrap">
+          <svg class="thread" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="twine" d="M0 0" /><path class="twist" d="M0 0" />
+          </svg>
+          <ol class="pinned">
+            <li class="pin-card pin-photo c1" tabindex="0">
+              <img class="clip-img clip-img-binder" src="images/home/clip-binder.webp" alt="" width="136" height="150" aria-hidden="true" decoding="async">
+              <img class="pin-img" src="images/activities/swe-expo.webp" width="648" height="800" loading="lazy" decoding="async" alt="Society of Women Engineers members in purple and lavender shirts at an Engineering EXPO 2022 table with bridge models.">
+              <h3>Engineering EXPO 2022</h3>
+              <p class="muted">Our table with student bridge models.</p>
+            </li>
+            <li class="pin-card pin-photo c2" tabindex="0">
+              <img class="clip-img clip-img-wood" src="images/home/clip-wood.webp" alt="" width="51" height="170" aria-hidden="true" decoding="async">
+              <img class="pin-img" src="images/activities/swe-group.webp" width="600" height="800" loading="lazy" decoding="async" alt="Society of Women Engineers members posing together in front of a conference backdrop.">
+              <h3>At the conference</h3>
+              <p class="muted">SWE members in front of a conference backdrop.</p>
             </li>
           </ol>
         </div>
