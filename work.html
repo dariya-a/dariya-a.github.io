@@ -14,6 +14,20 @@
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/travel-sphere.css">
   <link rel="stylesheet" href="css/landing-cinematic.css">
+  <style>
+    .collage { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; margin: 0 0 1rem; border-radius: var(--radius); }
+    .collage-img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; border-radius: var(--radius); }
+    body.site .grid .card .collage { grid-row: 1 / span 4; }
+    .collage .sticker { position: absolute; z-index: 2; pointer-events: none; height: auto; filter: drop-shadow(0 4px 6px rgba(40, 30, 20, .22)); }
+    .collage .s-welcome-text { position: absolute; z-index: 2; left: 4%; top: 6%; font: 2rem/1.05 'Homemade Apple', cursive; color: #2b3d7c; transform: rotate(-5deg); pointer-events: none; white-space: nowrap; }
+    .collage .s-star-gold { left: 2%; top: 46%; width: 22%; transform: rotate(8deg); }
+    .collage .s-hearts { left: 6%; bottom: 2%; width: 24%; transform: rotate(-6deg); }
+    .collage .s-felt { left: 76%; top: 60%; width: 16%; transform: rotate(-8deg); }
+    .collage .yt-badge { position: absolute; z-index: 3; left: 6%; top: 36%; width: 58px; height: 40px; background: #ff0000; border-radius: 12px; transform: rotate(-8deg); box-shadow: 0 4px 6px rgba(0,0,0,.22); }
+    .collage .yt-badge::after { content: ""; position: absolute; left: 22px; top: 11px; border-left: 14px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; }
+    @media (max-width: 560px) { .collage .sticker, .collage .yt-badge { display: none; } }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap" rel="stylesheet">
 </head>
 <body class="theme-analytics site home-landing landing-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -128,13 +142,20 @@
             <p>Scroll through the steps: the dough and filling, steaming, and serving.</p>
           </a>
           <a class="card theme-creative" href="work/youtube-channel.html" data-theme="creative">
-            <span class="card-plain" style="background:var(--c-pink)" aria-hidden="true"></span>
+            <span class="collage">
+              <img class="card-img collage-img" style="object-fit:contain;background:#efeeea" src="images/hobbies/youtube-card-2.webp" width="900" height="1200" loading="lazy" alt="Dariya Alibi in a dance pose outside a glass building, holding a camera.">
+              <span class="yt-badge" aria-hidden="true"></span>
+              <span class="welcome-text s-welcome-text">welcome to<br>my channel,<br>it's Dara Dark</span>
+              <img class="sticker s-star-gold" src="images/hobbies/collage/star-gold.webp" alt="" width="200" height="200" loading="lazy" decoding="async">
+              <img class="sticker s-hearts" src="images/hobbies/collage/hearts.webp" alt="" width="200" height="200" loading="lazy" decoding="async">
+              <img class="sticker s-felt" src="images/hobbies/collage/felt-creature.webp" alt="" width="200" height="200" loading="lazy" decoding="async">
+            </span>
             <span class="tag">Creative</span>
             <h3>My YouTube channel</h3>
             <p>Everyday college life, family, and friends on video, with 496 subscribers and 67 videos so far.</p>
           </a>
           <a class="card theme-creative" href="work/instagram-reels.html" data-theme="creative">
-            <span class="card-plain" style="background:var(--c-violet)" aria-hidden="true"></span>
+            <img class="card-img" src="images/hobbies/instagram-card.webp" width="900" height="1200" loading="lazy" alt="Dariya Alibi standing outside a building at night, holding a monogram bag.">
             <span class="tag">Creative</span>
             <h3>Instagram reels</h3>
             <p>Short personal videos on Instagram about everyday life, study, and travel.</p>
