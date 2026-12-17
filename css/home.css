@@ -55,6 +55,25 @@ body.site .site-nav a[aria-current="page"] {
   text-underline-offset: 6px;
 }
 
+/* Phones: the links sit in one row at the top right, as on Projects (no Menu button) */
+@media (max-width: 719px) {
+  body.site .nav-toggle { display: none; }
+  body.site .site-header .wrap { flex-wrap: nowrap; }
+  body.site .site-nav {
+    width: auto;
+    display: flex;
+    flex-direction: row;
+    gap: 0.75rem;
+    padding: 0;
+  }
+  body.site .site-nav a {
+    min-height: auto;
+    padding: 0.25rem 0;
+    font-size: 13px;
+  }
+  body.site .site-header .brand { font-size: 1.1rem; }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
