@@ -13,6 +13,24 @@
   <link rel="stylesheet" href="css/theme-creative.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/landing-cinematic.css">
+  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&display=swap" rel="stylesheet">
+  <style>
+    .act-grid { display: grid; gap: 2.5rem; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .act-grid { grid-template-columns: repeat(3, 1fr); } }
+    .act-card { margin: 0; }
+    .act-collage { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); background: #f3efe8; overflow: hidden; margin-bottom: 1rem; }
+    .act-photo { position: absolute; margin: 0; padding: 6px 6px 18px; background: #fff; box-shadow: 0 6px 14px rgba(40, 30, 20, .22); height: auto; }
+    .act-label { position: absolute; z-index: 2; font: 2rem/1 'Homemade Apple', cursive; color: #2b3d7c; white-space: nowrap; pointer-events: none; }
+    .act-swe-1 { left: 4%; top: 8%; width: 44%; transform: rotate(-4deg); }
+    .act-swe-2 { left: 52%; top: 4%; width: 36%; transform: rotate(3deg); }
+    .act-swe-3 { left: 40%; top: 50%; width: 30%; transform: rotate(-2deg); }
+    .act-swe-label { left: 6%; bottom: 6%; transform: rotate(-4deg); }
+    .act-cse-1 { left: 16%; top: 10%; width: 60%; transform: rotate(-3deg); }
+    .act-cse-label { right: 4%; bottom: 6%; transform: rotate(3deg); }
+    .act-gcpsa-1 { left: 12%; top: 8%; width: 42%; transform: rotate(-3deg); }
+    .act-gcpsa-label { right: 6%; bottom: 8%; transform: rotate(3deg); }
+    .act-card h3 { margin-top: 0; }
+  </style>
 </head>
 <body class="theme-analytics site home-landing landing-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -71,6 +89,52 @@
               <li>Ran a peer-led support group for first- and second-year CSE students and newly admitted students.</li>
               <li>Hosted events that brought students from other backgrounds into CSE, reaching over 12 CSE groups on campus.</li>
               <li>Ran social media that reached 17,000+ views and grew followers by 15%.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="collage-heading">
+      <div class="wrap">
+        <h2 id="collage-heading">Leadership, in photos</h2>
+        <div class="act-grid">
+          <article class="act-card">
+            <div class="act-collage">
+              <img class="act-photo act-swe-1" src="images/activities/swe-conference.webp" width="800" height="722" loading="lazy" alt="Members of the Society of Women Engineers posing in front of a conference sponsor wall.">
+              <img class="act-photo act-swe-2" src="images/activities/swe-expo.webp" width="648" height="800" loading="lazy" alt="Society of Women Engineers members in matching purple shirts at an Engineering EXPO 2022 table with student bridge models.">
+              <img class="act-photo act-swe-3" src="images/activities/swe-group.webp" width="600" height="800" loading="lazy" alt="Society of Women Engineers members posing together in front of a conference backdrop.">
+              <span class="act-label act-swe-label">SWE</span>
+            </div>
+            <h3>Society of Women Engineers, USF</h3>
+            <ul>
+              <li>President (2023 to 2024): oversaw an 18-member executive board and represented 400+ members.</li>
+              <li>Kept section goals, bylaws, and procedures in line with SWE's mission to empower women.</li>
+              <li>Ran Engineering EXPO liaison work with the staff and volunteers.</li>
+            </ul>
+          </article>
+          <article class="act-card">
+            <div class="act-collage">
+              <img class="act-photo act-cse-1" src="images/activities/cse-group.webp" width="800" height="787" loading="lazy" alt="A large group of women in matching black Computer Science and Engineering shirts and conference lanyards, posing on a purple staircase at Grace Hopper Celebration.">
+              <span class="act-label act-cse-label">CSE Ambassador</span>
+            </div>
+            <h3>Computer Science Ambassador, USF</h3>
+            <ul>
+              <li>Met monthly with CSE chairs and senior leadership to make the program more inclusive.</li>
+              <li>Ran a peer-led support group for first- and second-year students and newly admitted students.</li>
+              <li>Social media reached 17,000+ views and grew followers by 15%.</li>
+            </ul>
+          </article>
+          <article class="act-card">
+            <div class="act-collage">
+              <img class="act-photo act-gcpsa-1" src="images/activities/gcpsa-table.webp" width="628" height="696" loading="lazy" alt="Two students smiling at a Global Citizens table with a laptop and green Global Citizens bags.">
+              <span class="act-label act-gcpsa-label">GCPSA</span>
+            </div>
+            <h3>Global Citizens Project Student Association, USF</h3>
+            <ul>
+              <li>Student President (May 2021 to May 2022), representing the organization at university-wide events with 300+ members.</li>
+              <li>Liaised with the Global Citizens Project office staff and planned meeting agendas.</li>
+              <li>Moved events online with Microsoft Teams and handled yearly re-registration paperwork.</li>
             </ul>
           </article>
         </div>
