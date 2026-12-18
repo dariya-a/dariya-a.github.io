@@ -85,7 +85,27 @@
             <p class="score-legend"><span style="color:#2b3d7c">■</span> Governed setup, 23 of 23 correct. <span style="color:#c2185b">■</span> Naive setup, 12 of 23 correct. The governed setup gave 0 answers that quoted numbers not in the result; the naive setup gave 10.</p>
           </div>
           <p>Most of the failures were not about intelligence. They were missing knowledge, missing ways to ask or decline, and missing checks. Each fix in the governed setup targets one of those.</p>
-          <p><small>The talk used synthetic data with known answers planted in it.</small></p>
+          <h2>The workbench</h2>
+          <p>These screenshots are from the course's agent workbench. The assistant's job description, rules, and tests are plain-text files that I edited, and a checker reviews those files.</p>
+          <figure class="workbench-shot">
+            <img src="../images/awg/workbench-intro.webp" width="2000" height="1386" loading="lazy" alt="Workbench introduction titled 'You are training the Clerk', describing an assistant that answers pricing questions for Prairie Harvest Grocers, a fictional grocery co-op.">
+            <figcaption>The workbench introduction. The assistant answers pricing questions for Prairie Harvest Grocers, a fictional grocery co-op.</figcaption>
+          </figure>
+          <figure class="workbench-shot">
+            <img src="../images/awg/workbench-build.webp" width="2000" height="1390" loading="lazy" alt="Build screen for editing the assistant's files, with a checker message saying it found no problems and the Agent card open.">
+            <figcaption>The build screen, where the assistant's job description is written in plain text. The checker reported no problems in that version of the files.</figcaption>
+          </figure>
+          <figure class="workbench-shot">
+            <img src="../images/awg/workbench-scorecard.webp" width="2000" height="1439" loading="lazy" alt="Scorecard after a test run showing 24 of 27 tests passed, with pass or fail results for each question.">
+            <figcaption>The scorecard after a test run: 24 of 27 tests passed. Each question is marked pass or fail.</figcaption>
+          </figure>
+          <p><small>The talk used synthetic data with known answers planted in it. The workbench and the company, Prairie Harvest Grocers, are part of the course and are fictional.</small></p>
+
+          <style>
+            .workbench-shot { margin: 1.5rem 0; }
+            .workbench-shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #d8d9de; }
+            .workbench-shot figcaption { margin-top: 0.5rem; font-size: 0.92rem; color: #55565e; }
+          </style>
 
                     <a class="back-link" href="../projects.html">← Back to all projects</a>
           <a class="back-link" href="../index.html" style="margin-left:1.5rem">← Back to home</a>
